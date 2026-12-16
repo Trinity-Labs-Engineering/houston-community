@@ -8,6 +8,9 @@ test('Jam help teaches invert without activating live actions', async ({ page },
     const calls: string[] = [];
     (window as any).__utilityTestCalls = calls;
     const api = new Proxy({
+      loadMyPedalboardState: async () => ({ ok: true, exists: true, pedalboardState: {
+        setupComplete: true, library: [], slots: [null, null, null, null, null],
+      } }),
       loadJamState: async () => ({ ok: true, jam: {
         selectedPreset: 1, deletedSlots: [3, 4, 5],
         slots: [

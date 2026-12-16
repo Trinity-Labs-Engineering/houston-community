@@ -4,15 +4,32 @@ import { JamHelp } from '../../src/components/views/models/help/JamHelp';
 import { defaultFootswitchConfig } from '../../src/lib/footswitchConfig';
 import { useJamHelpLeds } from '../../src/lib/jamHelpLeds';
 
-function setup() {
+vi.mock('qrcode.react', () => ({
+  QRCodeSVG: ({ value }: { value: string }) => <output aria-label="QR code">{value}</output>,
+}));
+
+function setup(destination = 'Help') {
   const onClose = vi.fn();
   const onLedSlotsChange = vi.fn();
   const config = defaultFootswitchConfig();
   config.switches[0].invertAssignment = 'Toggle Global Mute';
   config.switches[1].invertAssignment = 'No Action';
   const view = render(<JamHelp config={config} activeSlotId={3} onClose={onClose} onLedSlotsChange={onLedSlotsChange} />);
+  fireEvent.click(view.getByRole('button', { name: destination, exact: true }));
   return { ...view, onClose, onLedSlotsChange };
 }
+
+describe('Jam feedback', () => {
+  it.each([
+    ['Submit Bug Report', 'bug_report.yml'],
+    ['Submit Feature Request', 'feature_request.yml'],
+  ])('opens the community issue template for %s', (label, template) => {
+    const view = setup(label);
+    expect(view.getByLabelText('QR code').textContent).toBe(
+      `https://github.com/Trinity-Labs-Engineering/artemis-os-community/issues/new?template=${template}`,
+    );
+  });
+});
 
 describe('Jam help rehearsal', () => {
   it('builds an example song with the real preset tiles and restores the actual menu presentation', () => {
