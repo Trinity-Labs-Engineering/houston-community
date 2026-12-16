@@ -1,0 +1,3783 @@
+{
+  "version": 4,
+  "models": [
+    {
+      "id": "ampeg-reverbrocket",
+      "recipeId": "ampeg_rev",
+      "name": "Super Clean",
+      "accuracy": "Restricted approximation",
+      "limitation": "Revision and output valves are unverified; the SuperSonic power circuit is a provisional substitute.",
+      "calibrationStatus": "v4: old noon-to-max drive range; measured post-amp compensation targets unity at noon and -3 to +3 dB across drive travel on the documented broadband fixture. Input and tone dependent; listening validation required.",
+      "tube": "12ax7",
+      "tonestack": "rev_rocket",
+      "poweramp": "supersonic",
+      "modules": [
+        "amp.tonestack",
+        "poweramp"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "gain",
+          "label": "Gain",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -8.0
+                ],
+                [
+                  0.5,
+                  -2.0
+                ],
+                [
+                  1,
+                  4.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -7.9
+                ],
+                [
+                  0.5,
+                  16.1
+                ],
+                [
+                  1,
+                  22.1
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "outputTrimDb": 16.1,
+      "outputCompensation": {
+        "controls": [
+          "gain"
+        ],
+        "positions": [
+          0,
+          0.25,
+          0.5,
+          0.75,
+          1
+        ],
+        "trimDb": [
+          -2.9,
+          -7.17,
+          -11.2,
+          -14.71,
+          -17.35
+        ]
+      }
+    },
+    {
+      "id": "ampeg-vl501",
+      "recipeId": "ampeg",
+      "name": "Classic Drive",
+      "accuracy": "Family approximation",
+      "limitation": "Generic preamp and Plexi power circuit substitute for the VL501.",
+      "calibrationStatus": "v4: old noon-to-max drive range; measured post-amp compensation targets unity at noon and -3 to +3 dB across drive travel on the documented broadband fixture. Input and tone dependent; listening validation required.",
+      "tube": "12ax7",
+      "tonestack": "Ampeg",
+      "poweramp": "plexiel34",
+      "modules": [
+        "amp.tonestack",
+        "poweramp",
+        "eqs"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "eqs.fs31_25": 0,
+        "eqs.freq31_25": 31.25,
+        "eqs.Qs31_25": 50,
+        "eqs.fs62_5": 0,
+        "eqs.freq62_5": 62.5,
+        "eqs.Qs62_5": 50,
+        "eqs.fs125": 0,
+        "eqs.freq125": 125,
+        "eqs.Qs125": 50,
+        "eqs.fs250": 0,
+        "eqs.freq250": 250,
+        "eqs.Qs250": 50,
+        "eqs.fs500": 0,
+        "eqs.freq500": 500,
+        "eqs.Qs500": 50,
+        "eqs.fs1k": 0,
+        "eqs.freq1k": 1000,
+        "eqs.Qs1k": 50,
+        "eqs.fs2k": 0,
+        "eqs.freq2k": 2000,
+        "eqs.Qs2k": 50,
+        "eqs.fs4k": 0,
+        "eqs.freq4k": 4000,
+        "eqs.Qs4k": 50,
+        "eqs.fs8k": 0,
+        "eqs.freq8k": 8000,
+        "eqs.Qs8k": 50,
+        "eqs.fs16k": 0,
+        "eqs.freq16k": 2000,
+        "eqs.Qs16k": 50,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "gain",
+          "label": "Gain",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -6.0
+                ],
+                [
+                  0.5,
+                  4.0
+                ],
+                [
+                  1,
+                  14.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mid",
+          "label": "Mid",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Middle",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "presence",
+          "label": "Presence",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "eqs.fs16k",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  3
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "master",
+          "label": "Master",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  0.0
+                ],
+                [
+                  0.5,
+                  10.0
+                ],
+                [
+                  1,
+                  20.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -23.6
+                ],
+                [
+                  0.5,
+                  0.4
+                ],
+                [
+                  1,
+                  6.4
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "outputTrimDb": 0.4,
+      "outputCompensation": {
+        "controls": [
+          "gain",
+          "master"
+        ],
+        "positions": [
+          0,
+          0.25,
+          0.5,
+          0.75,
+          1
+        ],
+        "trimDb": [
+          [
+            -2.8,
+            -6.68,
+            -10.29,
+            -13.45,
+            -15.89
+          ],
+          [
+            -10.87,
+            -14.06,
+            -16.53,
+            -17.92,
+            -18.33
+          ],
+          [
+            -16.66,
+            -18.29,
+            -18.87,
+            -18.82,
+            -18.48
+          ],
+          [
+            -18.83,
+            -19.14,
+            -18.98,
+            -18.57,
+            -18.02
+          ],
+          [
+            -18.75,
+            -18.78,
+            -18.46,
+            -17.95,
+            -17.34
+          ]
+        ]
+      }
+    },
+    {
+      "id": "epiphone-valve-junior",
+      "recipeId": "extra_epiphone",
+      "name": "Small Box",
+      "accuracy": "Circuit-based foundation",
+      "limitation": "Generic preamp and linked Volume are starting approximations of the complete Valve Junior.",
+      "calibrationStatus": "v4: old noon-to-max drive range; measured post-amp compensation targets unity at noon and -3 to +3 dB across drive travel on the documented broadband fixture. Input and tone dependent; listening validation required.",
+      "tube": "12ax7",
+      "tonestack": null,
+      "poweramp": "epiphone",
+      "modules": [
+        "poweramp"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "volume",
+          "label": "Volume",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -8.0
+                ],
+                [
+                  0.5,
+                  0.0
+                ],
+                [
+                  1,
+                  8.0
+                ]
+              ]
+            },
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  0.0
+                ],
+                [
+                  0.5,
+                  5.0
+                ],
+                [
+                  1,
+                  10.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -20.1
+                ],
+                [
+                  0.5,
+                  3.9
+                ],
+                [
+                  1,
+                  9.9
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "outputTrimDb": 3.9,
+      "outputCompensation": {
+        "controls": [
+          "volume"
+        ],
+        "positions": [
+          0,
+          0.25,
+          0.5,
+          0.75,
+          1
+        ],
+        "trimDb": [
+          -2.97,
+          -11.9,
+          -20.6,
+          -25.96,
+          -26.15
+        ]
+      }
+    },
+    {
+      "id": "fender-princeton-aa1164",
+      "recipeId": "princeton",
+      "name": "American 60's Clean",
+      "accuracy": "Restricted approximation",
+      "limitation": "Tone stack follows the integrated preamp and push-pull 6V6 model; this is not an exact AA1164 circuit.",
+      "calibrationStatus": "v4: old noon-to-max drive range; measured post-amp compensation targets unity at noon and -3 to +3 dB across drive travel on the documented broadband fixture. Input and tone dependent; listening validation required.",
+      "tube": "pre 12ax7/ push-pull 6V6",
+      "tonestack": "Princeton",
+      "poweramp": null,
+      "modules": [
+        "amp.tonestack"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "volume",
+          "label": "Volume",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -8.0
+                ],
+                [
+                  0.5,
+                  0.0
+                ],
+                [
+                  1,
+                  8.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "houston.amp_level",
+              "points": [
+                [
+                  0,
+                  -6.8
+                ],
+                [
+                  0.5,
+                  17.2
+                ],
+                [
+                  1,
+                  23.2
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "outputTrimDb": 17.2,
+      "outputCompensation": {
+        "controls": [
+          "volume"
+        ],
+        "positions": [
+          0,
+          0.25,
+          0.5,
+          0.75,
+          1
+        ],
+        "trimDb": [
+          -3.05,
+          -5.52,
+          -7.98,
+          -10.4,
+          -12.73
+        ]
+      }
+    },
+    {
+      "id": "fender-twin-reverb",
+      "recipeId": "twin",
+      "name": "American 70's Clean",
+      "accuracy": "Family approximation",
+      "limitation": "Generic preamp and SuperSonic power circuit are substitutes with a conservative clean drive range.",
+      "calibrationStatus": "v4: old noon-to-max drive range; measured post-amp compensation targets unity at noon and -3 to +3 dB across drive travel on the documented broadband fixture. Input and tone dependent; listening validation required.",
+      "tube": "12ax7",
+      "tonestack": "Twin Reverb",
+      "poweramp": "supersonic",
+      "modules": [
+        "amp.tonestack",
+        "poweramp"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "volume",
+          "label": "Volume",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -10.0
+                ],
+                [
+                  0.5,
+                  -5.0
+                ],
+                [
+                  1,
+                  0.0
+                ]
+              ]
+            },
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  -3.0
+                ],
+                [
+                  0.5,
+                  0.0
+                ],
+                [
+                  1,
+                  3.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mid",
+          "label": "Mid",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Middle",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -1.1
+                ],
+                [
+                  0.5,
+                  22.9
+                ],
+                [
+                  1,
+                  28.9
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "outputTrimDb": 22.9,
+      "outputCompensation": {
+        "controls": [
+          "volume"
+        ],
+        "positions": [
+          0,
+          0.25,
+          0.5,
+          0.75,
+          1
+        ],
+        "trimDb": [
+          -2.88,
+          -7.77,
+          -12.53,
+          -17.04,
+          -21.02
+        ]
+      }
+    },
+    {
+      "id": "fender-bassman-5f6a",
+      "recipeId": "bassman",
+      "name": "American Tweed",
+      "accuracy": "Family approximation",
+      "limitation": "Generic preamp omits the Bassman cathode follower; SuperSonic is a 6L6-family substitute.",
+      "calibrationStatus": "v4: old noon-to-max drive range; measured post-amp compensation targets unity at noon and -3 to +3 dB across drive travel on the documented broadband fixture. Input and tone dependent; listening validation required.",
+      "tube": "12ax7",
+      "tonestack": "Bassman",
+      "poweramp": "supersonic",
+      "modules": [
+        "amp.tonestack",
+        "poweramp",
+        "eqs"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "eqs.fs31_25": 0,
+        "eqs.freq31_25": 31.25,
+        "eqs.Qs31_25": 50,
+        "eqs.fs62_5": 0,
+        "eqs.freq62_5": 62.5,
+        "eqs.Qs62_5": 50,
+        "eqs.fs125": 0,
+        "eqs.freq125": 125,
+        "eqs.Qs125": 50,
+        "eqs.fs250": 0,
+        "eqs.freq250": 250,
+        "eqs.Qs250": 50,
+        "eqs.fs500": 0,
+        "eqs.freq500": 500,
+        "eqs.Qs500": 50,
+        "eqs.fs1k": 0,
+        "eqs.freq1k": 1000,
+        "eqs.Qs1k": 50,
+        "eqs.fs2k": 0,
+        "eqs.freq2k": 2000,
+        "eqs.Qs2k": 50,
+        "eqs.fs4k": 0,
+        "eqs.freq4k": 4000,
+        "eqs.Qs4k": 50,
+        "eqs.fs8k": 0,
+        "eqs.freq8k": 8000,
+        "eqs.Qs8k": 50,
+        "eqs.fs16k": 0,
+        "eqs.freq16k": 2000,
+        "eqs.Qs16k": 50,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "volume",
+          "label": "Volume",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -8.0
+                ],
+                [
+                  0.5,
+                  0.0
+                ],
+                [
+                  1,
+                  8.0
+                ]
+              ]
+            },
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  0.0
+                ],
+                [
+                  0.5,
+                  5.0
+                ],
+                [
+                  1,
+                  10.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mid",
+          "label": "Mid",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Middle",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "presence",
+          "label": "Presence",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "eqs.fs16k",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  3
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -17.4
+                ],
+                [
+                  0.5,
+                  6.6
+                ],
+                [
+                  1,
+                  12.6
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "outputTrimDb": 6.6,
+      "outputCompensation": {
+        "controls": [
+          "volume"
+        ],
+        "positions": [
+          0,
+          0.25,
+          0.5,
+          0.75,
+          1
+        ],
+        "trimDb": [
+          -2.74,
+          -10.39,
+          -15.62,
+          -16.94,
+          -16.27
+        ]
+      }
+    },
+    {
+      "id": "marshall-jtm45",
+      "recipeId": "jtm45",
+      "name": "British Vintage",
+      "accuracy": "Restricted approximation",
+      "limitation": "Plexi EL34 substitutes for the KT66 power section and rectifier behaviour.",
+      "calibrationStatus": "v4: old noon-to-max drive range; measured post-amp compensation targets unity at noon and -3 to +3 dB across drive travel on the documented broadband fixture. Input and tone dependent; listening validation required.",
+      "tube": "12ax7",
+      "tonestack": "JTM-45",
+      "poweramp": "plexiel34",
+      "modules": [
+        "amp.tonestack",
+        "poweramp"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "volume",
+          "label": "Volume",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -8.0
+                ],
+                [
+                  0.5,
+                  -1.0
+                ],
+                [
+                  1,
+                  6.0
+                ]
+              ]
+            },
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  0.0
+                ],
+                [
+                  0.5,
+                  7.5
+                ],
+                [
+                  1,
+                  15.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mid",
+          "label": "Mid",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Middle",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -19.6
+                ],
+                [
+                  0.5,
+                  4.4
+                ],
+                [
+                  1,
+                  10.4
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "outputTrimDb": 4.4,
+      "outputCompensation": {
+        "controls": [
+          "volume"
+        ],
+        "positions": [
+          0,
+          0.25,
+          0.5,
+          0.75,
+          1
+        ],
+        "trimDb": [
+          -2.77,
+          -11.26,
+          -18.12,
+          -21.01,
+          -20.66
+        ]
+      }
+    },
+    {
+      "id": "marshall-jcm800",
+      "recipeId": "jcm800",
+      "name": "British Lead",
+      "accuracy": "Circuit-based foundation",
+      "limitation": "Dedicated JCM800 preamp with a related Plexi power circuit.",
+      "calibrationStatus": "v4: old noon-to-max drive range; measured post-amp compensation targets unity at noon and -3 to +3 dB across drive travel on the documented broadband fixture. Input and tone dependent; listening validation required.",
+      "tube": "noamp",
+      "tonestack": "JCM-800",
+      "poweramp": "plexiel34",
+      "modules": [
+        "JCM800Pre",
+        "amp.tonestack",
+        "poweramp"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "gain",
+          "label": "Gain",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "JCM800Pre.P6v",
+              "points": [
+                [
+                  0,
+                  0.5
+                ],
+                [
+                  0.5,
+                  0.75
+                ],
+                [
+                  1,
+                  1.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mid",
+          "label": "Mid",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Middle",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "master",
+          "label": "Master",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  0.0
+                ],
+                [
+                  0.5,
+                  10.0
+                ],
+                [
+                  1,
+                  20.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -24
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "outputTrimDb": 0,
+      "outputCompensation": {
+        "controls": [
+          "gain",
+          "master"
+        ],
+        "positions": [
+          0,
+          0.25,
+          0.5,
+          0.75,
+          1
+        ],
+        "trimDb": [
+          [
+            -10.61,
+            -13.91,
+            -16.56,
+            -18.11,
+            -18.55
+          ],
+          [
+            -11.93,
+            -14.98,
+            -17.21,
+            -18.16,
+            -18.21
+          ],
+          [
+            -12.29,
+            -15.17,
+            -17.11,
+            -17.77,
+            -17.65
+          ],
+          [
+            -12.19,
+            -14.94,
+            -16.67,
+            -17.17,
+            -16.98
+          ],
+          [
+            -12.32,
+            -14.85,
+            -16.22,
+            -16.52,
+            -16.26
+          ]
+        ]
+      }
+    },
+    {
+      "id": "marshall-jcm900",
+      "recipeId": "extra_jcm900",
+      "name": "Modern Crunch",
+      "accuracy": "Restricted approximation",
+      "limitation": "JCM800 preamp substitutes for the JCM900 gain and clipping circuits.",
+      "calibrationStatus": "v4: old noon-to-max drive range; measured post-amp compensation targets unity at noon and -3 to +3 dB across drive travel on the documented broadband fixture. Input and tone dependent; listening validation required.",
+      "tube": "noamp",
+      "tonestack": "JCM-800",
+      "poweramp": "plexiel34",
+      "modules": [
+        "JCM800Pre",
+        "amp.tonestack",
+        "poweramp"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "gain",
+          "label": "Gain",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "JCM800Pre.P6v",
+              "points": [
+                [
+                  0,
+                  0.5
+                ],
+                [
+                  0.5,
+                  0.75
+                ],
+                [
+                  1,
+                  1.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mid",
+          "label": "Mid",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Middle",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "master",
+          "label": "Master",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  0.0
+                ],
+                [
+                  0.5,
+                  10.0
+                ],
+                [
+                  1,
+                  20.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -24
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "outputTrimDb": 0,
+      "outputCompensation": {
+        "controls": [
+          "gain",
+          "master"
+        ],
+        "positions": [
+          0,
+          0.25,
+          0.5,
+          0.75,
+          1
+        ],
+        "trimDb": [
+          [
+            -10.61,
+            -13.91,
+            -16.56,
+            -18.11,
+            -18.55
+          ],
+          [
+            -11.93,
+            -14.98,
+            -17.21,
+            -18.16,
+            -18.21
+          ],
+          [
+            -12.29,
+            -15.17,
+            -17.11,
+            -17.77,
+            -17.65
+          ],
+          [
+            -12.19,
+            -14.94,
+            -16.67,
+            -17.17,
+            -16.98
+          ],
+          [
+            -12.32,
+            -14.85,
+            -16.22,
+            -16.52,
+            -16.26
+          ]
+        ]
+      }
+    },
+    {
+      "id": "marshall-superlead",
+      "recipeId": "extra_plexi",
+      "name": "Vintage Lead",
+      "accuracy": "Circuit-based foundation",
+      "limitation": "Generic preamp and provisional JCM800-family EQ are not the complete Super Lead circuit.",
+      "calibrationStatus": "v4: old noon-to-max drive range; measured post-amp compensation targets unity at noon and -3 to +3 dB across drive travel on the documented broadband fixture. Input and tone dependent; listening validation required.",
+      "tube": "12ax7",
+      "tonestack": "JCM-800",
+      "poweramp": "plexiel34",
+      "modules": [
+        "amp.tonestack",
+        "poweramp"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "volume",
+          "label": "Volume",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -8.0
+                ],
+                [
+                  0.5,
+                  0.0
+                ],
+                [
+                  1,
+                  8.0
+                ]
+              ]
+            },
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  0.0
+                ],
+                [
+                  0.5,
+                  7.5
+                ],
+                [
+                  1,
+                  15.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mid",
+          "label": "Mid",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Middle",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -19.6
+                ],
+                [
+                  0.5,
+                  4.4
+                ],
+                [
+                  1,
+                  10.4
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "outputTrimDb": 4.4,
+      "outputCompensation": {
+        "controls": [
+          "volume"
+        ],
+        "positions": [
+          0,
+          0.25,
+          0.5,
+          0.75,
+          1
+        ],
+        "trimDb": [
+          -2.76,
+          -12.12,
+          -19.28,
+          -21.46,
+          -20.81
+        ]
+      }
+    },
+    {
+      "id": "orange-dark-terror",
+      "recipeId": "extra_orange",
+      "name": "British Heavy",
+      "accuracy": "Circuit-based foundation",
+      "limitation": "Generic preamp with a Marshall JCM800 bass/middle/treble tone stack and the Orange power circuit; not the original Dark Terror tone network.",
+      "calibrationStatus": "v4: old noon-to-max drive range; measured post-amp compensation targets unity at noon and -3 to +3 dB across drive travel on the documented broadband fixture. Input and tone dependent; listening validation required.",
+      "tube": "12ax7",
+      "tonestack": "JCM-800",
+      "poweramp": "orangedarkterror",
+      "modules": [
+        "amp.tonestack",
+        "poweramp"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "gain",
+          "label": "Gain",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -5.0
+                ],
+                [
+                  0.5,
+                  4.5
+                ],
+                [
+                  1,
+                  14.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mid",
+          "label": "Mid",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Middle",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "master",
+          "label": "Master",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  0.0
+                ],
+                [
+                  0.5,
+                  10.0
+                ],
+                [
+                  1,
+                  20.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -24
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "outputTrimDb": 0,
+      "outputCompensation": {
+        "controls": [
+          "gain",
+          "master"
+        ],
+        "positions": [
+          0,
+          0.25,
+          0.5,
+          0.75,
+          1
+        ],
+        "trimDb": [
+          [
+            -2.71,
+            -6.35,
+            -9.57,
+            -12.06,
+            -13.31
+          ],
+          [
+            -9.75,
+            -12.39,
+            -13.84,
+            -14.22,
+            -14.04
+          ],
+          [
+            -13.98,
+            -14.65,
+            -14.61,
+            -14.23,
+            -13.67
+          ],
+          [
+            -14.81,
+            -14.67,
+            -14.25,
+            -13.67,
+            -13.02
+          ],
+          [
+            -14.35,
+            -14.07,
+            -13.58,
+            -12.97,
+            -12.29
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sovtek-mig100",
+      "recipeId": "sovtek",
+      "name": "Mother Russia",
+      "accuracy": "Restricted approximation",
+      "limitation": "JCM800 preamp and Fender-derived SuperSonic power circuit substitute for MIG100H circuitry.",
+      "calibrationStatus": "v4: old noon-to-max drive range; measured post-amp compensation targets unity at noon and -3 to +3 dB across drive travel on the documented broadband fixture. Input and tone dependent; listening validation required.",
+      "tube": "noamp",
+      "tonestack": "MIG 100 H",
+      "poweramp": "supersonic",
+      "modules": [
+        "JCM800Pre",
+        "amp.tonestack",
+        "poweramp",
+        "eqs"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "eqs.fs31_25": 0,
+        "eqs.freq31_25": 31.25,
+        "eqs.Qs31_25": 50,
+        "eqs.fs62_5": 0,
+        "eqs.freq62_5": 62.5,
+        "eqs.Qs62_5": 50,
+        "eqs.fs125": 0,
+        "eqs.freq125": 125,
+        "eqs.Qs125": 50,
+        "eqs.fs250": 0,
+        "eqs.freq250": 250,
+        "eqs.Qs250": 50,
+        "eqs.fs500": 0,
+        "eqs.freq500": 500,
+        "eqs.Qs500": 50,
+        "eqs.fs1k": 0,
+        "eqs.freq1k": 1000,
+        "eqs.Qs1k": 50,
+        "eqs.fs2k": 0,
+        "eqs.freq2k": 2000,
+        "eqs.Qs2k": 50,
+        "eqs.fs4k": 0,
+        "eqs.freq4k": 4000,
+        "eqs.Qs4k": 50,
+        "eqs.fs8k": 0,
+        "eqs.freq8k": 8000,
+        "eqs.Qs8k": 50,
+        "eqs.fs16k": 0,
+        "eqs.freq16k": 2000,
+        "eqs.Qs16k": 50,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "gain",
+          "label": "Gain",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "JCM800Pre.P6v",
+              "points": [
+                [
+                  0,
+                  0.5
+                ],
+                [
+                  0.5,
+                  0.75
+                ],
+                [
+                  1,
+                  1.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mid",
+          "label": "Mid",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Middle",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "presence",
+          "label": "Presence",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "eqs.fs16k",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  3
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "master",
+          "label": "Master",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  0.0
+                ],
+                [
+                  0.5,
+                  10.0
+                ],
+                [
+                  1,
+                  20.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -24
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "outputTrimDb": 0,
+      "outputCompensation": {
+        "controls": [
+          "gain",
+          "master"
+        ],
+        "positions": [
+          0,
+          0.25,
+          0.5,
+          0.75,
+          1
+        ],
+        "trimDb": [
+          [
+            -10.97,
+            -13.0,
+            -13.97,
+            -14.15,
+            -13.89
+          ],
+          [
+            -11.61,
+            -13.18,
+            -13.71,
+            -13.63,
+            -13.22
+          ],
+          [
+            -11.37,
+            -12.72,
+            -13.09,
+            -12.89,
+            -12.41
+          ],
+          [
+            -10.67,
+            -11.94,
+            -12.26,
+            -12.03,
+            -11.54
+          ],
+          [
+            -10.16,
+            -11.22,
+            -11.43,
+            -11.16,
+            -10.65
+          ]
+        ]
+      }
+    },
+    {
+      "id": "vox-ac15",
+      "recipeId": "ac15",
+      "name": "British Chime 15",
+      "accuracy": "Family approximation",
+      "limitation": "Orange push-pull EL84 power circuit is a substitute; target AC15 revision remains unspecified.",
+      "calibrationStatus": "v4: old noon-to-max drive range; measured post-amp compensation targets unity at noon and -3 to +3 dB across drive travel on the documented broadband fixture. Input and tone dependent; listening validation required.",
+      "tube": "12ax7",
+      "tonestack": "AC-15",
+      "poweramp": "orangedarkterror",
+      "modules": [
+        "amp.tonestack",
+        "poweramp"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "gain",
+          "label": "Gain",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -8.0
+                ],
+                [
+                  0.5,
+                  0.0
+                ],
+                [
+                  1,
+                  8.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "master",
+          "label": "Master",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  0.0
+                ],
+                [
+                  0.5,
+                  10.0
+                ],
+                [
+                  1,
+                  20.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -17.8
+                ],
+                [
+                  0.5,
+                  6.2
+                ],
+                [
+                  1,
+                  12.2
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "selectable": false,
+      "outputTrimDb": 6.2,
+      "outputCompensation": {
+        "controls": [
+          "gain",
+          "master"
+        ],
+        "positions": [
+          0,
+          0.25,
+          0.5,
+          0.75,
+          1
+        ],
+        "trimDb": [
+          [
+            -2.61,
+            -6.57,
+            -10.3,
+            -13.68,
+            -16.47
+          ],
+          [
+            -9.24,
+            -12.79,
+            -15.86,
+            -18.06,
+            -19.02
+          ],
+          [
+            -14.95,
+            -17.63,
+            -19.15,
+            -19.57,
+            -19.41
+          ],
+          [
+            -18.72,
+            -19.73,
+            -19.87,
+            -19.57,
+            -19.06
+          ],
+          [
+            -19.86,
+            -19.92,
+            -19.59,
+            -19.07,
+            -18.44
+          ]
+        ]
+      }
+    },
+    {
+      "id": "vox-ac30",
+      "recipeId": "ac30",
+      "name": "British Classic",
+      "accuracy": "Family approximation",
+      "limitation": "Orange EL84 circuit differs in bias, feedback, phase inversion and supply behaviour.",
+      "calibrationStatus": "v4: old noon-to-max drive range; measured post-amp compensation targets unity at noon and -3 to +3 dB across drive travel on the documented broadband fixture. Input and tone dependent; listening validation required.",
+      "tube": "12ax7",
+      "tonestack": "AC-30",
+      "poweramp": "orangedarkterror",
+      "modules": [
+        "amp.tonestack",
+        "poweramp"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "gain",
+          "label": "Gain",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -10.0
+                ],
+                [
+                  0.5,
+                  -2.0
+                ],
+                [
+                  1,
+                  6.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "master",
+          "label": "Master",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  0.0
+                ],
+                [
+                  0.5,
+                  10.0
+                ],
+                [
+                  1,
+                  20.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -8.6
+                ],
+                [
+                  0.5,
+                  15.4
+                ],
+                [
+                  1,
+                  21.4
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "outputTrimDb": 15.4,
+      "outputCompensation": {
+        "controls": [
+          "gain",
+          "master"
+        ],
+        "positions": [
+          0,
+          0.25,
+          0.5,
+          0.75,
+          1
+        ],
+        "trimDb": [
+          [
+            -2.99,
+            -7.12,
+            -11.19,
+            -15.12,
+            -18.82
+          ],
+          [
+            -9.99,
+            -13.98,
+            -17.79,
+            -21.28,
+            -24.26
+          ],
+          [
+            -16.63,
+            -20.28,
+            -23.5,
+            -26.0,
+            -27.22
+          ],
+          [
+            -22.3,
+            -25.24,
+            -27.13,
+            -27.82,
+            -27.77
+          ],
+          [
+            -26.18,
+            -27.65,
+            -28.06,
+            -27.89,
+            -27.44
+          ]
+        ]
+      }
+    },
+    {
+      "id": "peavey-5150-ii-lead",
+      "recipeId": "meridian",
+      "name": "Meridian Lead",
+      "accuracy": "Circuit-modeled preamp, approximate power stage",
+      "limitation": "Tamgamp models the Peavey 5150 II lead channel. The Guitarix push-pull 6L6 power stage approximates the output section.",
+      "calibrationStatus": "Measured at 48 kHz against the bypassed lane on the documented nine-tone fixture.",
+      "tube": "noamp",
+      "tonestack": null,
+      "poweramp": "supersonic",
+      "modules": [
+        "meridian",
+        "poweramp"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "gain",
+          "label": "Gain",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "meridian.gain",
+              "points": [
+                [
+                  0,
+                  0.01
+                ],
+                [
+                  0.5,
+                  0.6
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "meridian.bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mid",
+          "label": "Mid",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "meridian.mid",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "meridian.treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -24
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "outputTrimDb": 0,
+      "outputCompensation": {
+        "controls": [
+          "gain"
+        ],
+        "positions": [
+          0,
+          0.0025,
+          0.005,
+          0.01,
+          0.0175,
+          0.025,
+          0.0375,
+          0.044,
+          0.045,
+          0.05,
+          0.0625,
+          0.07,
+          0.072,
+          0.075,
+          0.097,
+          0.1,
+          0.125,
+          0.1875,
+          0.25,
+          0.5,
+          0.75,
+          1
+        ],
+        "trimDb": [
+          -3.47,
+          -4.86,
+          -5.84,
+          -7.1,
+          -8.1,
+          -8.63,
+          -9.1,
+          -9.24,
+          -8.38,
+          -8.46,
+          -8.59,
+          -8.64,
+          -8.37,
+          -8.39,
+          -8.44,
+          -8.31,
+          -8.21,
+          -7.93,
+          -7.6,
+          -6.05,
+          -4.33,
+          -2.47
+        ]
+      }
+    },
+    {
+      "id": "mesa-dual-rectifier-red",
+      "recipeId": "rectified",
+      "name": "Rectified Red",
+      "accuracy": "Circuit-modeled preamp, approximate power stage",
+      "limitation": "Tamgamp models the Mesa Dual Rectifier red channel. The Guitarix push-pull 6L6 power stage approximates the output section.",
+      "calibrationStatus": "Measured at 48 kHz against the bypassed lane on the documented nine-tone fixture.",
+      "tube": "noamp",
+      "tonestack": null,
+      "poweramp": "supersonic",
+      "modules": [
+        "rectified",
+        "poweramp"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "gain",
+          "label": "Gain",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "rectified.gain",
+              "points": [
+                [
+                  0,
+                  0.01
+                ],
+                [
+                  0.5,
+                  0.6
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "rectified.bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mid",
+          "label": "Mid",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "rectified.mid",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "rectified.treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -24
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "outputTrimDb": 0,
+      "outputCompensation": {
+        "controls": [
+          "gain"
+        ],
+        "positions": [
+          0,
+          0.0025,
+          0.005,
+          0.01,
+          0.0175,
+          0.025,
+          0.0375,
+          0.044,
+          0.045,
+          0.05,
+          0.0625,
+          0.07,
+          0.072,
+          0.075,
+          0.097,
+          0.1,
+          0.125,
+          0.1875,
+          0.25,
+          0.5,
+          0.75,
+          1
+        ],
+        "trimDb": [
+          3.41,
+          0.18,
+          -2.05,
+          -4.86,
+          -7.02,
+          -8.12,
+          -9.01,
+          -9.26,
+          -8.15,
+          -8.29,
+          -8.5,
+          -8.57,
+          -8.25,
+          -8.27,
+          -8.33,
+          -8.19,
+          -8.07,
+          -7.74,
+          -7.36,
+          -5.6,
+          -3.71,
+          -1.88
+        ]
+      }
+    },
+    {
+      "id": "mesa-dc3-lead",
+      "recipeId": "caliber",
+      "name": "Caliber Lead",
+      "accuracy": "Circuit-modeled preamp, approximate power stage",
+      "limitation": "Tamgamp models the Mesa DC-3 lead channel. The Guitarix push-pull EL84 power stage approximates the output section.",
+      "calibrationStatus": "Measured at 48 kHz against the bypassed lane on the documented nine-tone fixture.",
+      "tube": "noamp",
+      "tonestack": null,
+      "poweramp": "orangedarkterror",
+      "modules": [
+        "caliber",
+        "poweramp"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "gain",
+          "label": "Gain",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "caliber.gain",
+              "points": [
+                [
+                  0,
+                  0.01
+                ],
+                [
+                  0.5,
+                  0.6
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "caliber.bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mid",
+          "label": "Mid",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "caliber.mid",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "caliber.treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -24
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "outputTrimDb": 0,
+      "outputCompensation": {
+        "controls": [
+          "gain"
+        ],
+        "positions": [
+          0,
+          0.0025,
+          0.005,
+          0.01,
+          0.0175,
+          0.025,
+          0.0375,
+          0.044,
+          0.045,
+          0.05,
+          0.0625,
+          0.07,
+          0.072,
+          0.075,
+          0.097,
+          0.1,
+          0.125,
+          0.1875,
+          0.25,
+          0.5,
+          0.75,
+          1
+        ],
+        "trimDb": [
+          2.13,
+          0.29,
+          -1.11,
+          -3.17,
+          -5.25,
+          -6.69,
+          -8.38,
+          -9.03,
+          -5.38,
+          -5.84,
+          -6.78,
+          -7.23,
+          -5.45,
+          -5.61,
+          -6.59,
+          -5.48,
+          -5.38,
+          -5.32,
+          -5.08,
+          -3.52,
+          -2.0,
+          -0.44
+        ]
+      }
+    }
+  ]
+}

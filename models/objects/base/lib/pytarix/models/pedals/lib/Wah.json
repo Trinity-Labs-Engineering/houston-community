@@ -1,0 +1,112 @@
+[
+    {
+        "name": "GCB 95",
+        "pots": [
+            {
+                "display_name": "Volume",
+                "gtx_name": "GCB_95.Volume",
+                "pot_type": "Pot",
+                "min_val": -10.0,
+                "max_val": 4.0
+            },
+            {
+                "display_name": "Hotpotz",
+                "gtx_name": "GCB_95.hotpotz",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            }
+        ]
+    },
+    {
+        "name": "Tear Child",
+        "legacy_name": "Crybaby",
+        "id": "wah2",
+        "source_id": "wah-crybaby",
+        "pots": [
+            {
+                "display_name": "Level",
+                "gtx_name": "crybaby.level",
+                "pot_type": "Pot",
+                "min_val": 5.06639e-09,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Wah",
+                "gtx_name": "crybaby.wah",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Mix",
+                "gtx_name": "crybaby.wet_dry",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 100.0
+            }
+        ]
+    },
+    {
+        "name": "Wau",
+        "legacy_name": "Roland Wah",
+        "id": "wah3",
+        "source_id": "wah-roland-wah",
+        "pots": [
+            {
+                "display_name": "Fuzz",
+                "gtx_name": "rolandwah.Fuzz",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Wah",
+                "gtx_name": "rolandwah.Wah",
+                "pot_type": "Pot",
+                "min_val": 0.02,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "BPM",
+                "gtx_name": "rolandwah.lfobpm",
+                "pot_type": "Tap Pot",
+                "min_val": 24.0,
+                "max_val": 360.0
+            },
+            {
+                "display_name": "Mix",
+                "gtx_name": "rolandwah.wet_dry",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 100.0
+            }
+        ]
+    },
+    {
+        "name": "Wah",
+        "pots": [
+            {
+                "display_name": "Wah",
+                "gtx_name": "wah.Wah",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Freq",
+                "gtx_name": "wah.freq",
+                "pot_type": "Pot",
+                "min_val": 24.0,
+                "max_val": 360.0
+            },
+            {
+                "display_name": "Mix",
+                "gtx_name": "wah.wet_dry",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 100.0
+            }
+        ]
+    }
+]

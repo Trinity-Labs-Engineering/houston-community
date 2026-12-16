@@ -1,0 +1,32 @@
+.pedal-dialog-preview-block { width: 11rem; height: 11rem; }
+
+@media (max-width: 1150px) {
+  .pedal-dialog-layout {
+    gap: 12px;
+    padding: 12px;
+    overflow-y: auto;
+  }
+  .pedal-dialog-layout [aria-label="Pedal preview"] { padding: 5px; }
+  .pedal-dialog-preview-block {
+    width: clamp(90px, 15vw, 164px);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .pedal-dialog-fields { gap: 8px; }
+  .pedal-dialog-fields > div { grid-template-columns: 5.5rem minmax(0, 1fr); gap: 8px; }
+  .pedal-dialog-fields label { font-size: 1rem; }
+  .pedal-dialog-name-actions { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .pedal-dialog-name-actions input { height: 2.6rem; padding-inline: .6rem; }
+  .pedal-dialog-name-actions button {
+    min-height: 2.6rem !important;
+    padding: .3rem .75rem;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .pedal-dialog-layout { align-items: start; gap: 8px; }
+  .pedal-dialog-layout [aria-label="Pedal preview"] { align-self: start; }
+  .pedal-dialog-fields > div, .pedal-dialog-name-actions { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .pedal-dialog-fields label { justify-content: start; }
+}

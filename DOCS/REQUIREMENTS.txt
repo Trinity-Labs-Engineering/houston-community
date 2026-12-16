@@ -1,0 +1,14 @@
+Houston build and runtime dependencies
+
+bin/init.sh installs the Debian packages used on Artemis. The backend uses
+Python 3 and pySerial. The capture transport builds with a C compiler, JACK
+and libsndfile. Chromium displays the kiosk.
+
+The UI uses Node.js 20 or later. ui/package.json lists the application and
+development dependencies, and ui/package-lock.json pins the versions.
+The Artemis OS checkout supplies the sibling onscreen-keyboard and waveforms
+packages. DOCS/ARTWORK.md explains how to initialise the artwork submodule.
+
+The native meter and tuner list their JUCE, JACK and cpp-httplib requirements
+in plugins/meter/CMakeLists.txt and plugins/yin-tuner/CMakeLists.txt.
+COPYING/README.md lists their authors and licence notices.

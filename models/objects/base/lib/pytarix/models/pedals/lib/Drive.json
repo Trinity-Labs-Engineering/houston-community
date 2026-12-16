@@ -1,0 +1,373 @@
+[
+    {
+        "name": "JCM800 Preamp",
+        "pots": [
+            {
+                "display_name": "Volume",
+                "gtx_name": "JCM800Pre.P6v",
+                "pot_type": "Pot",
+                "min_val": 0.5,
+                "max_val": 1.0
+            }
+        ]
+    },
+    {
+        "name": "A-Clipper",
+        "pots": [
+            {
+                "display_name": "Drive",
+                "gtx_name": "aclipper.drive",
+                "pot_type": "Pot",
+                "min_val": 0.3,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Level",
+                "gtx_name": "aclipper.level",
+                "pot_type": "Pot",
+                "min_val": -12.0,
+                "max_val": 8.0
+            },
+            {
+                "display_name": "Tone",
+                "gtx_name": "aclipper.tone",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            }
+        ]
+    },
+    {
+        "name": "B-Boom",
+        "pots": [
+            {
+                "display_name": "Drive",
+                "gtx_name": "bboom.Drive",
+                "pot_type": "Pot",
+                "min_val": 0.5,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Gain",
+                "gtx_name": "bboom.Gain",
+                "pot_type": "Pot",
+                "min_val": -15.0,
+                "max_val": 4.0
+            }
+        ]
+    },
+    {
+        "name": "Astrofuzz",
+        "pots": [
+            {
+                "display_name": "Attack",
+                "gtx_name": "astrofuzz.Attack",
+                "pot_type": "Pot",
+                "min_val": 0.4,
+                "max_val": 0.8
+            },
+            {
+                "display_name": "Tone",
+                "gtx_name": "astrofuzz.Tone",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Volume",
+                "gtx_name": "astrofuzz.Volume",
+                "pot_type": "Pot",
+                "min_val": 0.4,
+                "max_val": 1.0
+            }
+        ]
+    },
+    {
+        "name": "Bit-Crusher",
+        "pots": [
+            {
+                "display_name": "Bit Down",
+                "gtx_name": "bitdowner.bit_down",
+                "pot_type": "Pot",
+                "min_val": 1.075,
+                "max_val": 16.0
+            },
+            {
+                "display_name": "Downsampling",
+                "gtx_name": "bitdowner.downsampling",
+                "pot_type": "Pot",
+                "min_val": 1.0,
+                "max_val": 200.0
+            },
+            {
+                "display_name": "Gain",
+                "gtx_name": "bitdowner.input_gain",
+                "pot_type": "Pot",
+                "min_val": -20.0,
+                "max_val": 10.0
+            },
+            {
+                "display_name": "Level",
+                "gtx_name": "bitdowner.volume",
+                "pot_type": "Pot",
+                "min_val": -10.0,
+                "max_val": 12.0
+            }
+        ]
+    },
+    {
+        "name": "Tube Screamer",
+        "pots": [
+            {
+                "display_name": "Drive",
+                "gtx_name": "ts9sim.drive",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Level",
+                "gtx_name": "ts9sim.level",
+                "pot_type": "Pot",
+                "min_val": -12.0,
+                "max_val": 2.0
+            },
+            {
+                "display_name": "Tone",
+                "gtx_name": "ts9sim.tone",
+                "pot_type": "Pot",
+                "min_val": 100.0,
+                "max_val": 1000.0
+            }
+        ]
+    },
+    {
+        "id": "klon_centaur",
+        "name": "Klon Centaur",
+        "pots": [
+            {
+                "key": "gain",
+                "display_name": "Gain",
+                "gtx_name": "klon_centaur.gain",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0.35,
+                "step": 0.01
+            },
+            {
+                "key": "treble",
+                "display_name": "Treble",
+                "gtx_name": "klon_centaur.treble",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "level",
+                "display_name": "Level",
+                "gtx_name": "klon_centaur.level",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0.5,
+                "step": 0.01
+            }
+        ]
+    },
+    {
+        "id": "audition_mouse",
+        "name": "Mouse Drive",
+        "pots": [
+            {
+                "key": "distortion",
+                "display_name": "Distortion",
+                "gtx_name": "audition_mouse.distortion",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "filter",
+                "display_name": "Filter",
+                "gtx_name": "audition_mouse.filter",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.4,
+                "step": 0.01
+            },
+            {
+                "key": "level",
+                "display_name": "Level",
+                "gtx_name": "audition_mouse.level",
+                "pot_type": "Pot",
+                "min_val": -24.0,
+                "max_val": 12.0,
+                "default_val": -12.0,
+                "step": 0.1
+            }
+        ]
+    },
+    {
+        "id": "audition_flapjack",
+        "name": "Flapjack",
+        "pots": [
+            {
+                "key": "drive",
+                "display_name": "Drive",
+                "gtx_name": "audition_flapjack.drive",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.75,
+                "step": 0.01
+            },
+            {
+                "key": "presence",
+                "display_name": "Presence",
+                "gtx_name": "audition_flapjack.presence",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "low_cut",
+                "display_name": "Low Cut",
+                "gtx_name": "audition_flapjack.low_cut",
+                "pot_type": "Pot",
+                "min_val": 20.0,
+                "max_val": 750.0,
+                "default_val": 100.0,
+                "step": 1.0
+            },
+            {
+                "key": "level",
+                "display_name": "Level",
+                "gtx_name": "audition_flapjack.level",
+                "pot_type": "Pot",
+                "min_val": -24.0,
+                "max_val": 12.0,
+                "default_val": -14.0,
+                "step": 0.1
+            },
+            {
+                "key": "mode",
+                "display_name": "Mode",
+                "gtx_name": "audition_flapjack.mode",
+                "pot_type": "Stepped Pot",
+                "min_val": 0.0,
+                "max_val": 2.0,
+                "default_val": 1.0,
+                "step": 1.0,
+                "value_labels": [
+                    "Fizzy",
+                    "Bluesberry",
+                    "Peachy"
+                ]
+            }
+        ]
+    },
+    {
+        "id": "audition_yen",
+        "name": "Yen Drive",
+        "pots": [
+            {
+                "key": "gain",
+                "display_name": "Gain",
+                "gtx_name": "audition_yen.gain",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "voice",
+                "display_name": "Voice",
+                "gtx_name": "audition_yen.voice",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "tone",
+                "display_name": "Tone",
+                "gtx_name": "audition_yen.tone",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.6,
+                "step": 0.01
+            },
+            {
+                "key": "level",
+                "display_name": "Level",
+                "gtx_name": "audition_yen.level",
+                "pot_type": "Pot",
+                "min_val": -24.0,
+                "max_val": 12.0,
+                "default_val": -6.0,
+                "step": 0.1
+            }
+        ]
+    },
+    {
+        "id": "audition_ocd",
+        "name": "OCD Drive",
+        "pots": [
+            {
+                "key": "drive",
+                "display_name": "Drive",
+                "gtx_name": "audition_ocd.drive",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0.4,
+                "step": 0.01
+            },
+            {
+                "key": "tone",
+                "display_name": "Tone",
+                "gtx_name": "audition_ocd.tone",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "level",
+                "display_name": "Level",
+                "gtx_name": "audition_ocd.level",
+                "pot_type": "Pot",
+                "min_val": -24,
+                "max_val": 12,
+                "default_val": 0,
+                "step": 0.1
+            },
+            {
+                "key": "hp",
+                "display_name": "HP Mode",
+                "gtx_name": "audition_ocd.hp",
+                "pot_type": "Stepped Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 1,
+                "step": 1,
+                "value_labels": [
+                    "LP",
+                    "HP"
+                ]
+            }
+        ]
+    }
+]

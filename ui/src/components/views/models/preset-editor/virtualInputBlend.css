@@ -1,0 +1,34 @@
+.virtual-input-blend {
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  min-width: 0;
+  height: 100%;
+  padding: 12px;
+  border: 2px solid var(--bypass-signal-color);
+  border-radius: 22px;
+  background: var(--app-surface);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.virtual-input-blend .capture-tone-pot { width: 108px; flex: none; }
+.virtual-input-blend [aria-disabled="true"] { opacity: .55; }
+
+.virtual-blend-end {
+  display: grid;
+  place-content: center;
+  gap: 4px;
+  min-width: 94px;
+  min-height: 94px;
+  border-radius: 12px;
+  background: var(--app-surface-raised);
+  color: var(--app-text-secondary);
+  font-size: 28px;
+  touch-action: manipulation;
+}
+
+.virtual-blend-end strong { color: var(--app-text-primary); font-variant-numeric: tabular-nums; }
+.virtual-blend-end:last-child strong { color: var(--tap-color); }
+.virtual-blend-end:active { background: var(--app-border-strong); }
+.virtual-input-blend :focus-visible { outline: 3px solid var(--tap-color); outline-offset: 2px; }

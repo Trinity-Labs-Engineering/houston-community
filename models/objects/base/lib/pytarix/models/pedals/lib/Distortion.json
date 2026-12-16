@@ -1,0 +1,33 @@
+[
+    {
+        "name": "El-Distortion",
+        "pots": [
+            {
+                "display_name": "Drive",
+                "gtx_name": "eldist.Drive",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            }
+        ]
+    },
+    {
+        "name": "MXR Distortion",
+        "pots": [
+            {
+                "display_name": "Volume",
+                "gtx_name": "mxrdis.Volume",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Drive",
+                "gtx_name": "mxrdis.drive",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            }
+        ]
+    }
+]

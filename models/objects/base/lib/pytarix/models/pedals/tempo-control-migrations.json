@@ -1,0 +1,90 @@
+{
+  "duckDelay.time": {
+    "gtx_name": "duckDelay.bpm",
+    "label": "Time (ms)",
+    "min": 24,
+    "max": 6000,
+    "default_value": 120,
+    "pot_type": "Pot",
+    "conversion": "ms",
+    "legacy_min": 1,
+    "legacy_max": 2000
+  },
+  "reversedelay.time": {
+    "gtx_name": "reversedelay.bpm",
+    "label": "Time (ms)",
+    "min": 24,
+    "max": 6000,
+    "default_value": 120,
+    "pot_type": "Pot",
+    "conversion": "ms",
+    "legacy_min": 200,
+    "legacy_max": 2000
+  },
+  "chorus_mono.freq": {
+    "gtx_name": "chorus_mono.bpm",
+    "label": "BPM",
+    "min": 6,
+    "max": 360,
+    "default_value": 120,
+    "pot_type": "Tap Pot",
+    "conversion": "hz",
+    "legacy_min": 0,
+    "legacy_max": 10
+  },
+  "flanger_mono.level": {
+    "gtx_name": "flanger_mono.depth",
+    "label": "Depth",
+    "min": 0,
+    "max": 1,
+    "default_value": 0.5,
+    "pot_type": "Pot",
+    "conversion": "depth",
+    "legacy_min": -10,
+    "legacy_max": 10
+  },
+  "flanger_mono_gx.freq": {
+    "gtx_name": "flanger_mono_gx.bpm",
+    "label": "BPM",
+    "min": 3,
+    "max": 360,
+    "default_value": 6,
+    "pot_type": "Tap Pot",
+    "conversion": "hz",
+    "legacy_min": 3.37512,
+    "legacy_max": 10
+  },
+  "phaser_mono.level": {
+    "gtx_name": "phaser_mono.depth",
+    "label": "Depth",
+    "min": 0,
+    "max": 1,
+    "default_value": 0.5,
+    "pot_type": "Pot",
+    "conversion": "depth",
+    "legacy_min": -10,
+    "legacy_max": 10
+  },
+  "tremolo.freq": {
+    "gtx_name": "tremolo.bpm",
+    "label": "BPM",
+    "min": 6,
+    "max": 360,
+    "default_value": 240,
+    "pot_type": "Tap Pot",
+    "conversion": "hz",
+    "legacy_min": 0.1,
+    "legacy_max": 50
+  },
+  "univibe_mono.freq": {
+    "gtx_name": "univibe_mono.bpm",
+    "label": "BPM",
+    "min": 24,
+    "max": 360,
+    "default_value": 264,
+    "pot_type": "Tap Pot",
+    "conversion": "hz",
+    "legacy_min": 0.1,
+    "legacy_max": 10
+  }
+}

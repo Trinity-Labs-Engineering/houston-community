@@ -1,0 +1,23 @@
+.houston-wifi-dialog { height: 80dvh; }
+
+.houston-wifi-frame {
+  position: absolute;
+  inset: 0 auto 0 calc(-1 * var(--dropdown-edge));
+  width: 100vw;
+  height: calc(100dvh - var(--dropdown-top));
+  border: 0;
+  /* The panel takes up 80% of the screen. The OSK can use the full width. */
+  clip-path: polygon(
+    var(--dropdown-edge) 0,
+    calc(100% - var(--dropdown-edge)) 0,
+    calc(100% - var(--dropdown-edge)) calc(100% - var(--wifi-keyboard-height)),
+    100% calc(100% - var(--wifi-keyboard-height)),
+    100% 100%, 0 100%,
+    0 calc(100% - var(--wifi-keyboard-height)),
+    var(--dropdown-edge) calc(100% - var(--wifi-keyboard-height))
+  );
+}
+
+.houston-wifi-frame[data-keyboard-open="false"] {
+  clip-path: inset(0 var(--dropdown-edge) max(8px, calc(100% - 80dvh)));
+}

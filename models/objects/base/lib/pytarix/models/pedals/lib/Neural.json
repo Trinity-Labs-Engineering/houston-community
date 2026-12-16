@@ -1,0 +1,331 @@
+[
+    {
+        "name": "Multi NAM",
+        "pots": [
+            {
+                "display_name": "Gain A",
+                "gtx_name": "mnam.input",
+                "pot_type": "Pot",
+                "min_val": -10.0,
+                "max_val": 6.0
+            },
+            {
+                "display_name": "Gain B",
+                "gtx_name": "mnam.inputb",
+                "pot_type": "Pot",
+                "min_val": -10.0,
+                "max_val": 6.0
+            },
+            {
+                "display_name": "Delta Delay",
+                "gtx_name": "mnam.cdelay",
+                "pot_type": "Pot",
+                "min_val": -4096.0,
+                "max_val": 4096.0
+            },
+            {
+                "display_name": "A/B Mix",
+                "gtx_name": "mnam.mix",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Master",
+                "gtx_name": "mnam.output",
+                "pot_type": "Pot",
+                "min_val": -20,
+                "max_val": 20
+            },
+            {
+                "display_name": "Tone A Bass",
+                "gtx_name": "mnam.tone_a_bass",
+                "pot_type": "Pot",
+                "min_val": -12,
+                "max_val": 12,
+                "default_value": 0,
+                "step": 0.1,
+                "hidden": true
+            },
+            {
+                "display_name": "Tone A Middle",
+                "gtx_name": "mnam.tone_a_middle",
+                "pot_type": "Pot",
+                "min_val": -12,
+                "max_val": 12,
+                "default_value": 0,
+                "step": 0.1,
+                "hidden": true
+            },
+            {
+                "display_name": "Tone A Treble",
+                "gtx_name": "mnam.tone_a_treble",
+                "pot_type": "Pot",
+                "min_val": -12,
+                "max_val": 12,
+                "default_value": 0,
+                "step": 0.1,
+                "hidden": true
+            },
+            {
+                "display_name": "Tone B Bass",
+                "gtx_name": "mnam.tone_b_bass",
+                "pot_type": "Pot",
+                "min_val": -12,
+                "max_val": 12,
+                "default_value": 0,
+                "step": 0.1,
+                "hidden": true
+            },
+            {
+                "display_name": "Tone B Middle",
+                "gtx_name": "mnam.tone_b_middle",
+                "pot_type": "Pot",
+                "min_val": -12,
+                "max_val": 12,
+                "default_value": 0,
+                "step": 0.1,
+                "hidden": true
+            },
+            {
+                "display_name": "Tone B Treble",
+                "gtx_name": "mnam.tone_b_treble",
+                "pot_type": "Pot",
+                "min_val": -12,
+                "max_val": 12,
+                "default_value": 0,
+                "step": 0.1,
+                "hidden": true
+            }
+        ]
+    },
+    {
+        "name": "NAM",
+        "pots": [
+            {
+                "display_name": "Input",
+                "gtx_name": "nam.input",
+                "pot_type": "Pot",
+                "min_val": -40.0,
+                "max_val": 20.0
+            },
+            {
+                "display_name": "Output",
+                "gtx_name": "nam.output",
+                "pot_type": "Pot",
+                "min_val": -40.0,
+                "max_val": 20.0
+            },
+            {
+                "display_name": "Tone Bass",
+                "gtx_name": "nam.tone_bass",
+                "pot_type": "Pot",
+                "min_val": -12,
+                "max_val": 12,
+                "default_value": 0,
+                "step": 0.1,
+                "hidden": true
+            },
+            {
+                "display_name": "Tone Middle",
+                "gtx_name": "nam.tone_middle",
+                "pot_type": "Pot",
+                "min_val": -12,
+                "max_val": 12,
+                "default_value": 0,
+                "step": 0.1,
+                "hidden": true
+            },
+            {
+                "display_name": "Tone Treble",
+                "gtx_name": "nam.tone_treble",
+                "pot_type": "Pot",
+                "min_val": -12,
+                "max_val": 12,
+                "default_value": 0,
+                "step": 0.1,
+                "hidden": true
+            }
+        ]
+    },
+    {
+        "name": "Multi RTNAM",
+        "pots": [
+            {
+                "display_name": "Gain A",
+                "gtx_name": "mrtneural.input",
+                "pot_type": "Pot",
+                "min_val": -10.0,
+                "max_val": 6.0
+            },
+            {
+                "display_name": "Gain B",
+                "gtx_name": "mrtneural.inputb",
+                "pot_type": "Pot",
+                "min_val": -10.0,
+                "max_val": 6.0
+            },
+            {
+                "display_name": "Delta Delay",
+                "gtx_name": "mrtneural.cdelay",
+                "pot_type": "Pot",
+                "min_val": -4096.0,
+                "max_val": 4096.0
+            },
+            {
+                "display_name": "A/B Mix",
+                "gtx_name": "mrtneural.mix",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Master",
+                "gtx_name": "mrtneural.output",
+                "pot_type": "Pot",
+                "min_val": -20,
+                "max_val": 20
+            }
+        ]
+    },
+    {
+        "name": "SRTNAM",
+        "pots": [
+            {
+                "display_name": "Input",
+                "gtx_name": "srtneural.input",
+                "pot_type": "Pot",
+                "min_val": -10.0,
+                "max_val": 6.0
+            },
+            {
+                "display_name": "Output",
+                "gtx_name": "srtneural.output",
+                "pot_type": "Pot",
+                "min_val": -10.0,
+                "max_val": 6
+            }
+        ]
+    },
+    {
+        "name": "RTNAM",
+        "pots": [
+            {
+                "display_name": "Input",
+                "gtx_name": "rtneural.input",
+                "pot_type": "Pot",
+                "min_val": -10.0,
+                "max_val": 6
+            },
+            {
+                "display_name": "Output",
+                "gtx_name": "rtneural.output",
+                "pot_type": "Pot",
+                "min_val": -10.0,
+                "max_val": 6
+            }
+        ]
+    },
+    {
+        "id": "neural-snam",
+        "name": "SNAM",
+        "pots": [
+            {
+                "display_name": "Input",
+                "gtx_name": "snam.input",
+                "pot_type": "Pot",
+                "min_val": -40.0,
+                "max_val": 20.0
+            },
+            {
+                "display_name": "Output",
+                "gtx_name": "snam.output",
+                "pot_type": "Pot",
+                "min_val": -40.0,
+                "max_val": 20.0
+            },
+            {
+                "display_name": "Tone Bass",
+                "gtx_name": "snam.tone_bass",
+                "pot_type": "Pot",
+                "min_val": -12,
+                "max_val": 12,
+                "default_value": 0,
+                "step": 0.1,
+                "hidden": true
+            },
+            {
+                "display_name": "Tone Middle",
+                "gtx_name": "snam.tone_middle",
+                "pot_type": "Pot",
+                "min_val": -12,
+                "max_val": 12,
+                "default_value": 0,
+                "step": 0.1,
+                "hidden": true
+            },
+            {
+                "display_name": "Tone Treble",
+                "gtx_name": "snam.tone_treble",
+                "pot_type": "Pot",
+                "min_val": -12,
+                "max_val": 12,
+                "default_value": 0,
+                "step": 0.1,
+                "hidden": true
+            }
+        ]
+    },
+    {
+        "id": "neural-inline-ir",
+        "name": "Inline IR",
+        "pots": [
+            {
+                "display_name": "Gain",
+                "gtx_name": "inline_ir.gain",
+                "pot_type": "Pot",
+                "min_val": -20,
+                "max_val": 20,
+                "default_value": 0
+            },
+            {
+                "display_name": "Wet/Dry",
+                "gtx_name": "inline_ir.wet_dry",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 100,
+                "default_value": 100
+            },
+            {
+                "display_name": "Tone Bass",
+                "gtx_name": "inline_ir.tone_bass",
+                "pot_type": "Pot",
+                "min_val": -12,
+                "max_val": 12,
+                "default_value": 0,
+                "step": 0.1,
+                "hidden": true
+            },
+            {
+                "display_name": "Tone Middle",
+                "gtx_name": "inline_ir.tone_middle",
+                "pot_type": "Pot",
+                "min_val": -12,
+                "max_val": 12,
+                "default_value": 0,
+                "step": 0.1,
+                "hidden": true
+            },
+            {
+                "display_name": "Tone Treble",
+                "gtx_name": "inline_ir.tone_treble",
+                "pot_type": "Pot",
+                "min_val": -12,
+                "max_val": 12,
+                "default_value": 0,
+                "step": 0.1,
+                "hidden": true
+            }
+        ]
+    }
+]

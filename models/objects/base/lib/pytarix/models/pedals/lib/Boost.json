@@ -1,0 +1,114 @@
+[
+    {
+        "name": "Gain",
+        "pots": [
+            {
+                "display_name": "Gain",
+                "gtx_name": "gain.gain",
+                "pot_type": "Pot",
+                "min_val": -10.0,
+                "max_val": 20.0
+            }
+        ]
+    },
+    {
+        "name": "Linear Power Booster",
+        "pots": [
+            {
+                "display_name": "Boost",
+                "gtx_name": "lpbboost.Boost",
+                "pot_type": "Pot",
+                "min_val": 0.2,
+                "max_val": 0.7
+            }
+        ]
+    },
+    {
+        "name": "EHX Hogsfoot",
+        "pots": [
+            {
+                "display_name": "Volume",
+                "gtx_name": "hogsfoot.Volume",
+                "pot_type": "Pot",
+                "min_val": 0.5,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Mix",
+                "gtx_name": "hogsfoot.wet_dry",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 100.0
+            }
+        ]
+    },
+    {
+        "name": "EHX Mole",
+        "pots": [
+            {
+                "display_name": "Boost",
+                "gtx_name": "mole.Boost",
+                "pot_type": "Pot",
+                "min_val": 0.5,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Mix",
+                "gtx_name": "mole.wet_dry",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 100.0
+            }
+        ]
+    },
+    {
+        "name": "High Freq Booster I",
+        "pots": [
+            {
+                "display_name": "Level",
+                "gtx_name": "highbooster.Level",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 10.0
+            }
+        ]
+    },
+    {
+        "name": "High Freq Booster II",
+        "pots": [
+            {
+                "display_name": "Intensity",
+                "gtx_name": "hfb.Intensity",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Volume",
+                "gtx_name": "hfb.Volume",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            }
+        ]
+    },
+    {
+        "name": "Rangemaster",
+        "pots": [
+            {
+                "display_name": "Boost",
+                "gtx_name": "rangem.Boost",
+                "pot_type": "Pot",
+                "min_val": 0.5,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Mix",
+                "gtx_name": "rangem.wet_dry",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 100.0
+            }
+        ]
+    }
+]

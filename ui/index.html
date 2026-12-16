@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="./src/index.css" />
+    <title>Houston</title>
+    <script>
+      if (new URLSearchParams(location.search).get('releaseNotes') === '1') {
+        document.documentElement.classList.add('boot-release-pending');
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root">
+      <div class="houston-startup" role="status">
+        <h1>Starting Houston</h1>
+        <p>Preparing Audio and Routing…</p>
+      </div>
+    </div>
+    <script type="module" src="./src/bootstrap.ts"></script>
+  </body>
+</html>

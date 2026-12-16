@@ -1,0 +1,226 @@
+{
+  "Drive": {
+    "primary": [
+      {
+        "id": "virtual-amp-stack",
+        "name": "Virtual Amp",
+        "type": "amp",
+        "color": "#E63946",
+        "instance_id": "virtual-amp-stack-loop1",
+        "parameters": {
+          "gain": -2.8828125,
+          "treble": 0.6133789062499999,
+          "middle": 0.40947265625,
+          "bass": 0.651171875,
+          "master": -10.0,
+          "pre_gain": -8.75,
+          "drive_mix": 23.984375,
+          "drive": 0.16162109375,
+          "reverb": 0.0,
+          "reverb_2": 0.0,
+          "bass_2": 1.0,
+          "mnam_gain_a": 2.765625,
+          "mnam_gain_b": 6.0,
+          "mnam_delta_delay": 921.6,
+          "mnam_a_b_mix": 0.5,
+          "mnam_master": 20.0,
+          "ir_gain": -2.8828125,
+          "ir_mix": 50.0
+        },
+        "metadata": {
+          "amp_stage_config": {
+            "head": {
+              "enabled": true,
+              "tubeIndex": 17
+            },
+            "nam": {
+              "enabled": true,
+              "dualMode": false,
+              "fileA": "/data/artemis/houston/data/NAM/Amps/Ampeg B15 Sum - U47 and M80.nam",
+              "fileB": "/data/artemis/houston/data/NAM/Amps/Ampeg SVT - MD 421.nam"
+            },
+            "ir": {
+              "enabled": true,
+              "cabFile": "/data/artemis/houston/data/IR/M25 LL 1960TV 4x12 M201 1.50in 0.0in VP28.wav",
+              "micFile": ""
+            }
+          }
+        }
+      }
+    ],
+    "secondary": [
+      {
+        "id": "neural-nam",
+        "name": "NAM",
+        "type": "neural",
+        "color": "#2563EB",
+        "instance_id": "neural-nam-1787841948885-s9wvfg",
+        "parameters": {
+          "input": 3.896484375,
+          "output": 6.26953125
+        },
+        "metadata": {
+          "nam_path": "/data/artemis/houston/data/NAM/Pedals/Sansamp Para Driver (FLAT).nam"
+        }
+      },
+      {
+        "id": "virtual-amp-stack",
+        "name": "Virtual Amp",
+        "type": "amp",
+        "color": "#E63946",
+        "instance_id": "virtual-amp-stack-loop2",
+        "parameters": {
+          "gain": 0.0,
+          "treble": 0.5,
+          "middle": 0.5,
+          "bass": 0.5,
+          "master": 0.0,
+          "pre_gain": -8.75,
+          "drive_mix": 50.0,
+          "drive": 0.5,
+          "reverb": 0.0,
+          "reverb_2": 0.0,
+          "bass_2": 0.0,
+          "mnam_gain_a": -2.0,
+          "mnam_gain_b": -2.0,
+          "mnam_delta_delay": 0.0,
+          "mnam_a_b_mix": 0.5,
+          "mnam_master": 0.0,
+          "ir_gain": 0.0,
+          "ir_mix": 50.0
+        },
+        "metadata": {
+          "amp_stage_config": {
+            "head": {
+              "enabled": true,
+              "tubeIndex": 10
+            },
+            "nam": {
+              "enabled": true,
+              "dualMode": false,
+              "fileA": "",
+              "fileB": ""
+            },
+            "ir": {
+              "enabled": false,
+              "cabFile": "",
+              "micFile": ""
+            }
+          }
+        }
+      }
+    ]
+  },
+  "Fuzz": {
+    "primary": [
+      {
+        "id": "virtual-amp-stack",
+        "name": "Virtual Amp",
+        "type": "amp",
+        "color": "#E63946",
+        "instance_id": "virtual-amp-stack-loop1",
+        "parameters": {
+          "gain": -2.8828125,
+          "treble": 0.6133789062499999,
+          "middle": 0.40947265625,
+          "bass": 0.651171875,
+          "master": 0.0,
+          "pre_gain": -8.75,
+          "drive_mix": 23.984375,
+          "drive": 0.16162109375,
+          "reverb": 0.0,
+          "reverb_2": 0.0,
+          "bass_2": 1.0,
+          "mnam_gain_a": 2.765625,
+          "mnam_gain_b": 6.0,
+          "mnam_delta_delay": 921.6,
+          "mnam_a_b_mix": 0.5,
+          "mnam_master": 20.0,
+          "ir_gain": -2.8828125,
+          "ir_mix": 50.0
+        },
+        "metadata": {
+          "amp_stage_config": {
+            "head": {
+              "enabled": true,
+              "tubeIndex": 17
+            },
+            "nam": {
+              "enabled": true,
+              "dualMode": false,
+              "fileA": "/data/artemis/houston/data/NAM/Amps/Ampeg B15 Sum - U47 and M80.nam",
+              "fileB": "/data/artemis/houston/data/NAM/Amps/Ampeg SVT - MD 421.nam"
+            },
+            "ir": {
+              "enabled": true,
+              "cabFile": "/data/artemis/houston/data/IR/M25 LL 1960TV 4x12 M201 1.50in 0.0in VP28.wav",
+              "micFile": ""
+            }
+          }
+        }
+      }
+    ],
+    "secondary": [
+      {
+        "id": "neural-nam",
+        "name": "NAM",
+        "type": "neural",
+        "color": "#71717A",
+        "instance_id": "neural-nam-1788271650972-ly8b02",
+        "parameters": {
+          "input": 10.0,
+          "output": 10.0
+        },
+        "metadata": {
+          "nam_path": "/data/artemis/houston/data/NAM/Pedals/Sansamp Para Driver (FLAT).nam"
+        }
+      },
+      {
+        "id": "virtual-amp-stack",
+        "name": "Virtual Amp",
+        "type": "amp",
+        "color": "#E63946",
+        "instance_id": "virtual-amp-stack-loop2",
+        "parameters": {
+          "gain": 0.0,
+          "treble": 0.5,
+          "middle": 0.5,
+          "bass": 0.5,
+          "master": 0.0,
+          "pre_gain": -8.75,
+          "drive_mix": 50.0,
+          "drive": 0.5,
+          "reverb": 0.0,
+          "reverb_2": 0.0,
+          "bass_2": 0.0,
+          "mnam_gain_a": -2.0,
+          "mnam_gain_b": -2.0,
+          "mnam_delta_delay": 0.0,
+          "mnam_a_b_mix": 0.5,
+          "mnam_master": 0.0,
+          "ir_gain": 0.0,
+          "ir_mix": 50.0
+        },
+        "metadata": {
+          "amp_stage_config": {
+            "head": {
+              "enabled": true,
+              "tubeIndex": 18
+            },
+            "nam": {
+              "enabled": true,
+              "dualMode": false,
+              "fileA": "",
+              "fileB": ""
+            },
+            "ir": {
+              "enabled": false,
+              "cabFile": "",
+              "micFile": ""
+            }
+          }
+        }
+      }
+    ]
+  }
+}

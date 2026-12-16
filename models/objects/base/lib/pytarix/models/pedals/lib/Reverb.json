@@ -1,0 +1,302 @@
+[
+    {
+        "name": "Freeverb",
+        "pots": [
+            {
+                "display_name": "Size",
+                "gtx_name": "freeverb.RoomSize",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Damp",
+                "gtx_name": "freeverb.damp",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Mix",
+                "gtx_name": "freeverb.wet_dry",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 100.0
+            }
+        ]
+    },
+    {
+        "name": "Mono J-Conv",
+        "pots": [
+            {
+                "display_name": "Gain",
+                "gtx_name": "jconv_mono.gain",
+                "pot_type": "Pot",
+                "min_val": -20.0,
+                "max_val": 20.0
+            },
+            {
+                "display_name": "Mix",
+                "gtx_name": "jconv_mono.wet_dry",
+                "pot_type": "Pot",
+                "default_val": 50.0,
+                "min_val": 0.0,
+                "max_val": 100.0
+            },
+            {
+                "display_name": "Tone Bass",
+                "gtx_name": "jconv_mono.tone_bass",
+                "pot_type": "Pot",
+                "min_val": -12,
+                "max_val": 12,
+                "default_value": 0,
+                "step": 0.1,
+                "hidden": true
+            },
+            {
+                "display_name": "Tone Middle",
+                "gtx_name": "jconv_mono.tone_middle",
+                "pot_type": "Pot",
+                "min_val": -12,
+                "max_val": 12,
+                "default_value": 0,
+                "step": 0.1,
+                "hidden": true
+            },
+            {
+                "display_name": "Tone Treble",
+                "gtx_name": "jconv_mono.tone_treble",
+                "pot_type": "Pot",
+                "min_val": -12,
+                "max_val": 12,
+                "default_value": 0,
+                "step": 0.1,
+                "hidden": true
+            }
+        ]
+    },
+    {
+        "id": "spring_reverb",
+        "name": "Spring Reverb",
+        "pots": [
+            {
+                "key": "dwell",
+                "display_name": "Dwell",
+                "gtx_name": "spring_reverb.dwell",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "tone",
+                "display_name": "Tone",
+                "gtx_name": "spring_reverb.tone",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "tension",
+                "display_name": "Tension",
+                "gtx_name": "spring_reverb.tension",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "character",
+                "display_name": "Character",
+                "gtx_name": "spring_reverb.character",
+                "pot_type": "Stepped Pot",
+                "min_val": 0,
+                "max_val": 2,
+                "default_val": 2,
+                "step": 1
+            },
+            {
+                "key": "mix",
+                "display_name": "Mix",
+                "gtx_name": "spring_reverb.mix",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 100,
+                "default_val": 30,
+                "step": 1
+            }
+        ]
+    },
+    {
+        "id": "plate_reverb",
+        "name": "Dattorro Plate",
+        "pots": [
+            {
+                "key": "decay",
+                "display_name": "Decay",
+                "gtx_name": "plate_reverb.decay",
+                "pot_type": "Pot",
+                "min_val": 0.1,
+                "max_val": 0.95,
+                "default_val": 0.65,
+                "step": 0.01
+            },
+            {
+                "key": "damping",
+                "display_name": "Damping",
+                "gtx_name": "plate_reverb.damping",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 0.95,
+                "default_val": 0.3,
+                "step": 0.01
+            },
+            {
+                "key": "predelay",
+                "display_name": "Predelay (ms)",
+                "gtx_name": "plate_reverb.predelay",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 100,
+                "default_val": 15,
+                "step": 1
+            },
+            {
+                "key": "mix",
+                "display_name": "Mix",
+                "gtx_name": "plate_reverb.mix",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 100,
+                "default_val": 25,
+                "step": 1
+            }
+        ]
+    },
+    {
+        "id": "hall_reverb",
+        "name": "Zita Hall",
+        "pots": [
+            {
+                "key": "decay",
+                "display_name": "Decay (s)",
+                "gtx_name": "hall_reverb.decay",
+                "pot_type": "Pot",
+                "min_val": 0.2,
+                "max_val": 10,
+                "default_val": 2.5,
+                "step": 0.1
+            },
+            {
+                "key": "bass",
+                "display_name": "Bass Decay",
+                "gtx_name": "hall_reverb.bass",
+                "pot_type": "Pot",
+                "min_val": 0.5,
+                "max_val": 2,
+                "default_val": 1.25,
+                "step": 0.05
+            },
+            {
+                "key": "damping",
+                "display_name": "HF Damping (Hz)",
+                "gtx_name": "hall_reverb.damping",
+                "pot_type": "Pot",
+                "min_val": 1500,
+                "max_val": 16000,
+                "default_val": 6000,
+                "step": 100
+            },
+            {
+                "key": "predelay",
+                "display_name": "Predelay (ms)",
+                "gtx_name": "hall_reverb.predelay",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 100,
+                "default_val": 20,
+                "step": 1
+            },
+            {
+                "key": "mix",
+                "display_name": "Mix",
+                "gtx_name": "hall_reverb.mix",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 100,
+                "default_val": 25,
+                "step": 1
+            }
+        ]
+    },
+    {
+        "id": "ambient_reverb",
+        "name": "JP Ambient",
+        "pots": [
+            {
+                "key": "decay",
+                "display_name": "Decay (s)",
+                "gtx_name": "ambient_reverb.decay",
+                "pot_type": "Pot",
+                "min_val": 0.2,
+                "max_val": 20,
+                "default_val": 4,
+                "step": 0.1
+            },
+            {
+                "key": "damping",
+                "display_name": "Damping",
+                "gtx_name": "ambient_reverb.damping",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 0.95,
+                "default_val": 0.3,
+                "step": 0.01
+            },
+            {
+                "key": "size",
+                "display_name": "Size",
+                "gtx_name": "ambient_reverb.size",
+                "pot_type": "Pot",
+                "min_val": 0.5,
+                "max_val": 3,
+                "default_val": 1.5,
+                "step": 0.05
+            },
+            {
+                "key": "depth",
+                "display_name": "Mod Depth",
+                "gtx_name": "ambient_reverb.depth",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0.3,
+                "step": 0.01
+            },
+            {
+                "key": "rate",
+                "display_name": "Mod Rate (Hz)",
+                "gtx_name": "ambient_reverb.rate",
+                "pot_type": "Pot",
+                "min_val": 0.1,
+                "max_val": 3,
+                "default_val": 0.4,
+                "step": 0.05
+            },
+            {
+                "key": "mix",
+                "display_name": "Mix",
+                "gtx_name": "ambient_reverb.mix",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 100,
+                "default_val": 30,
+                "step": 1
+            }
+        ]
+    }
+]

@@ -1,0 +1,93 @@
+{
+    "name": "amp",
+    "pots": [
+        {
+            "display_name": "Gain",
+            "gtx_name": "amp2.stage2.gain1",
+            "pot_type": "Pot",
+            "min_val": -10.0,
+            "max_val": 10.0,
+            "default_val": -6.0
+        },
+        {
+            "display_name": "Treble",
+            "gtx_name": "amp.tonestack.Treble",
+            "pot_type": "Pot",
+            "min_val": 0.0,
+            "max_val": 1.0,
+            "default_val": 0.5
+        },
+        {
+            "display_name": "Middle",
+            "gtx_name": "amp.tonestack.Middle",
+            "pot_type": "Pot",
+            "min_val": 0.0,
+            "max_val": 1.0,
+            "default_val": 0.5
+        },
+        {
+            "display_name": "Bass",
+            "gtx_name": "amp.tonestack.Bass",
+            "pot_type": "Pot",
+            "min_val": 0.0,
+            "max_val": 1.0,
+            "default_val": 0.5
+        },
+        {
+            "display_name": "Master",
+            "gtx_name": "amp.out_master",
+            "pot_type": "Pot",
+            "min_val": -20.0,
+            "max_val": 0.0,
+            "default_val": 0.0
+        },
+        {
+            "display_name": "Pre Gain",
+            "gtx_name": "amp2.stage1.Pregain",
+            "pot_type": "Pot",
+            "min_val": -20.0,
+            "max_val": 2.5,
+            "default_val": -6.0
+        },
+        {
+            "display_name": "Drive Mix",
+            "gtx_name": "gxdistortion.wet_dry",
+            "pot_type": "Pot",
+            "min_val": 0.0,
+            "max_val": 100.0,
+            "default_val": 100.0
+        },
+        {
+            "display_name": "Drive",
+            "gtx_name": "gxdistortion.drive",
+            "pot_type": "Pot",
+            "min_val": 0.0,
+            "max_val": 1.0,
+            "default_val": 0.35
+        },
+        {
+            "display_name": "Reverb",
+            "gtx_name": "amp.wet_dry",
+            "pot_type": "Pot",
+            "min_val": -1.0,
+            "max_val": 1.0,
+            "default_val": 0.0
+        },
+        {
+            "display_name": "Reverb",
+            "gtx_name": "amp.feed_on_off",
+            "pot_type": "Toggle",
+            "min_val": 0.0,
+            "max_val": 1.0,
+            "default_val": 0.0
+        },
+        {
+            "display_name": "Bass",
+            "gtx_name": "amp.highgain",
+            "pot_type": "Toggle",
+            "min_val": 0.0,
+            "max_val": 1.0,
+            "default_val": 0.0
+        }
+    ]
+}

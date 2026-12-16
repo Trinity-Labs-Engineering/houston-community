@@ -1,0 +1,155 @@
+{
+  "sampleRate": 48000,
+  "stimulusRms": 0.08485,
+  "engineSha256": "15bd0f0ce3771d27b0e458b18aa6156104263d74e3e2aeb11f14eff9d827801e",
+  "phaseSeed": 20261110,
+  "frequencies": [
+    83,
+    127,
+    191,
+    283,
+    419,
+    631,
+    947,
+    1423,
+    2137
+  ],
+  "capture": "Isolated JACK; one-second captures with no capture XRUNs. First seven models and remaining seven measured in separate runs; failed capture excluded.",
+  "models": [
+    {
+      "id": "ampeg-reverbrocket",
+      "noonDb": -0.0013,
+      "minimumDriveDb": -2.998,
+      "maximumDriveDb": 2.9983,
+      "maximumInterpolationErrorDb": 0.1259,
+      "sampleCount": 7
+    },
+    {
+      "id": "ampeg-vl501",
+      "noonDb": -0.0018,
+      "minimumDriveDb": -2.9995,
+      "maximumDriveDb": 2.9999,
+      "maximumInterpolationErrorDb": 0.6654,
+      "sampleCount": 17
+    },
+    {
+      "id": "epiphone-valve-junior",
+      "noonDb": -0.0026,
+      "minimumDriveDb": -3.0028,
+      "maximumDriveDb": 2.9991,
+      "maximumInterpolationErrorDb": 0.9005,
+      "sampleCount": 7
+    },
+    {
+      "id": "fender-princeton-aa1164",
+      "noonDb": 0.0001,
+      "minimumDriveDb": -3.0039,
+      "maximumDriveDb": 2.9961,
+      "maximumInterpolationErrorDb": 0.0195,
+      "sampleCount": 7
+    },
+    {
+      "id": "fender-twin-reverb",
+      "noonDb": 0.0017,
+      "minimumDriveDb": -2.9977,
+      "maximumDriveDb": 3.0006,
+      "maximumInterpolationErrorDb": 0.0858,
+      "sampleCount": 7
+    },
+    {
+      "id": "fender-bassman-5f6a",
+      "noonDb": 0.0046,
+      "minimumDriveDb": -2.9971,
+      "maximumDriveDb": 2.996,
+      "maximumInterpolationErrorDb": 0.4393,
+      "sampleCount": 7
+    },
+    {
+      "id": "marshall-jtm45",
+      "noonDb": -0.0037,
+      "minimumDriveDb": -3.0004,
+      "maximumDriveDb": 2.9999,
+      "maximumInterpolationErrorDb": 0.6263,
+      "sampleCount": 7
+    },
+    {
+      "id": "marshall-jcm800",
+      "noonDb": 0.0045,
+      "minimumDriveDb": -3.0012,
+      "maximumDriveDb": 3.0418,
+      "maximumInterpolationErrorDb": 0.2233,
+      "sampleCount": 17
+    },
+    {
+      "id": "marshall-jcm900",
+      "noonDb": 0.0045,
+      "minimumDriveDb": -3.0012,
+      "maximumDriveDb": 3.0418,
+      "maximumInterpolationErrorDb": 0.2233,
+      "sampleCount": 17
+    },
+    {
+      "id": "marshall-superlead",
+      "noonDb": -0.0015,
+      "minimumDriveDb": -3.0046,
+      "maximumDriveDb": 2.9968,
+      "maximumInterpolationErrorDb": 0.6464,
+      "sampleCount": 7
+    },
+    {
+      "id": "orange-dark-terror",
+      "noonDb": 0.0045,
+      "minimumDriveDb": -2.9964,
+      "maximumDriveDb": 3.0003,
+      "maximumInterpolationErrorDb": 0.4738,
+      "sampleCount": 17
+    },
+    {
+      "id": "sovtek-mig100",
+      "noonDb": -0.0048,
+      "minimumDriveDb": -3.0034,
+      "maximumDriveDb": 2.9968,
+      "maximumInterpolationErrorDb": 0.2598,
+      "sampleCount": 17
+    },
+    {
+      "id": "vox-ac15",
+      "noonDb": 0.0017,
+      "minimumDriveDb": -2.9969,
+      "maximumDriveDb": 2.9979,
+      "maximumInterpolationErrorDb": 0.5137,
+      "sampleCount": 17
+    },
+    {
+      "id": "vox-ac30",
+      "noonDb": 0.0017,
+      "minimumDriveDb": -3.0175,
+      "maximumDriveDb": 3.0,
+      "maximumInterpolationErrorDb": 0.5314,
+      "sampleCount": 17
+    }
+  ],
+  "quieterInputCheck": {
+    "stimulusRms": 0.042425,
+    "models": [
+      {
+        "id": "ampeg-vl501",
+        "noonDb": 4.6502,
+        "minimumDriveDb": -2.7129,
+        "maximumDriveDb": 8.9901
+      },
+      {
+        "id": "epiphone-valve-junior",
+        "noonDb": 0.279,
+        "minimumDriveDb": -2.9654,
+        "maximumDriveDb": 8.3786
+      },
+      {
+        "id": "fender-princeton-aa1164",
+        "noonDb": 0.0529,
+        "minimumDriveDb": -2.9779,
+        "maximumDriveDb": 3.2203
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+/* Matches Launchpad's confirmation dialog and action styles. */
+.usb-confirm-overlay { position: fixed; inset: 0; z-index: 380; background: rgba(18, 18, 18, .82); }
+.usb-confirm-dialog {
+  position: fixed; z-index: 381; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: grid; gap: clamp(1.25rem, 3.5vh, 1.75rem); width: min(calc(100% - 2rem), 52rem);
+  max-height: calc(100dvh - 2rem); overflow-y: auto; box-sizing: border-box;
+  padding: clamp(1.15rem, 3.2vw, 2rem); border: 1px solid rgba(248,248,248,.12);
+  border-radius: 1.1rem; background: #121212; color: #fff; text-align: center;
+  box-shadow: 0 1.5rem 4rem rgba(0,0,0,.55);
+}
+.usb-confirm-heading { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(1.2rem, 2.8vw, 2rem); }
+.usb-confirm-heading > svg { color: #f15025; width: clamp(2.7rem, 6vh, 4.25rem); height: clamp(2.7rem, 6vh, 4.25rem); }
+.usb-confirm-heading h2 { margin: 0; overflow-wrap: anywhere; font-size: clamp(1.65rem, min(5.2vw, 8.5vh), 3.3rem); line-height: 1.04; text-align: center; text-wrap: balance; font-weight: 700; }
+.usb-confirm-heading p { margin: .35rem 0 0; color: rgba(248,248,248,.68); font-weight: 700; font-size: clamp(1.05rem, min(2.4vw, 3.8vh), 1.7rem); line-height: 1.4; }
+.usb-confirm-warning { color: #fdba74; font-weight: 700; }
+.usb-confirm-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.usb-confirm-actions button { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 5.6rem; padding: .75rem 1rem; border: 1px solid rgba(241,80,37,.72); border-radius: .95rem; background: #f15025; color: #fff; font-size: clamp(1.5rem, 6vh, 2.4rem); font-weight: 850; line-height: 1.15; cursor: pointer; }
+.usb-confirm-actions button:first-child { border: 3px solid #fff; background: #121212; }
+.usb-confirm-actions button:active { transform: translateY(1px); }

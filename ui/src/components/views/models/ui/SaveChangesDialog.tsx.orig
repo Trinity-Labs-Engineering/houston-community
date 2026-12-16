@@ -1,0 +1,232 @@
+import { useEffect, useId, type KeyboardEventHandler, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { LogOut, Save, X } from 'lucide-react';
+import { dismissOnScreenKeyboard } from '@artemis-os/on-screen-keyboard';
+import { FLAME_THEME_COLOR } from '../../../../lib/themeColorChoices';
+import { usePinnedOskSafeArea } from '../../../../lib/usePinnedOskSafeArea';
+import {
+  EDIT_DIALOG_MAX_HEIGHT,
+  EDIT_DIALOG_RADIUS,
+  EDIT_DIALOG_WIDTH,
+} from './EditDialogTheme';
+
+interface SaveChangesDialogProps {
+  open: boolean;
+  itemName?: string;
+  saveLabel?: string;
+  dontSaveLabel?: string;
+  busy?: boolean;
+  canSave?: boolean;
+  error?: string;
+  children?: ReactNode;
+  onBack: () => void;
+  onDontSave: () => void;
+  onSave: () => void;
+}
+
+interface SaveChangesNameFieldProps {
+  label: string;
+  value: string;
+  maxLength?: number;
+  onChange: (value: string) => void;
+  onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
+}
+
+export function SaveChangesNameField({
+  label,
+  value,
+  maxLength = 48,
+  onChange,
+  onKeyDown,
+}: SaveChangesNameFieldProps) {
+  return (
+    <label
+      className="grid min-w-0 grid-cols-[9.5rem_minmax(0,1fr)] items-center gap-4 text-[1.2rem] font-semibold"
+      style={{ color: 'var(--app-text-secondary, rgba(255, 255, 255, 0.78))' }}
+    >
+      <span className="whitespace-nowrap text-right tracking-wide">{label}</span>
+      <input
+        type="text"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        onKeyDown={onKeyDown}
+        maxLength={maxLength}
+        aria-label={label}
+        className="h-14 min-w-0 w-full rounded-2xl border px-5 text-[1.3rem] font-semibold shadow-inner placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-[#F15025]"
+        style={{
+          borderColor: 'rgba(255, 255, 255, 0.2)',
+          backgroundColor: '#141419',
+          color: '#FFFFFF',
+          caretColor: '#FFFFFF',
+          boxShadow: 'inset 0 2px 8px rgba(0, 0, 0, 0.32)',
+        }}
+      />
+    </label>
+  );
+}
+
+export function SaveChangesDialog({
+  open,
+  itemName = 'your changes',
+  saveLabel = 'Save',
+  dontSaveLabel = "Don't save",
+  busy = false,
+  canSave = true,
+  error = '',
+  children,
+  onBack,
+  onDontSave,
+  onSave,
+}: SaveChangesDialogProps) {
+  const dialogSafeArea = usePinnedOskSafeArea(open);
+  const titleId = useId();
+  const dismissKeyboardAndRun = (action: () => void) => {
+    dismissOnScreenKeyboard();
+    action();
+  };
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || busy) return;
+      event.preventDefault();
+      dismissKeyboardAndRun(onBack);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [busy, onBack, open]);
+
+  if (!open || typeof document === 'undefined') return null;
+
+  return createPortal(
+    <div
+      data-save-changes-overlay
+      data-osk-overlay="true"
+      data-osk-persistent="true"
+      data-osk-no-scroll="true"
+      className="fixed inset-0 z-[400] flex items-center justify-center overflow-hidden bg-black/75 backdrop-blur-sm transition-[padding] duration-200 ease-out"
+      style={{
+        ['--osk-safe-area' as '--osk-safe-area']: dialogSafeArea,
+        paddingTop: 'var(--dialog-edge-gap)',
+        paddingRight: 'var(--dialog-edge-gap)',
+        paddingBottom: `calc(${dialogSafeArea} + var(--dialog-edge-gap))`,
+        paddingLeft: 'var(--dialog-edge-gap)',
+      }}
+      onClick={() => {
+        if (!busy) dismissKeyboardAndRun(onBack);
+      }}
+    >
+      <section
+        data-save-changes-dialog
+        data-osk-modal="true"
+        data-osk-persistent="true"
+        data-osk-no-scroll="true"
+        data-osk-keep-controls="true"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        data-save-changes-layout="wide"
+        className="relative min-h-0 w-full overflow-hidden border shadow-2xl"
+        style={{
+          width: EDIT_DIALOG_WIDTH,
+          maxWidth: EDIT_DIALOG_WIDTH,
+          maxHeight: EDIT_DIALOG_MAX_HEIGHT,
+          borderRadius: EDIT_DIALOG_RADIUS,
+          borderColor: 'rgba(241, 80, 37, 0.34)',
+          background: 'linear-gradient(145deg, rgba(31, 31, 36, 0.99) 0%, rgba(12, 12, 15, 0.99) 100%)',
+          color: 'var(--app-text-primary, #ffffff)',
+          boxShadow: '0 28px 80px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.04)',
+        }}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <header
+          className="flex min-w-0 items-center gap-4 border-b px-5 py-4 lg:px-6"
+          style={{
+            borderColor: 'rgba(255, 255, 255, 0.09)',
+            background: 'linear-gradient(90deg, rgba(241, 80, 37, 0.08), transparent 48%)',
+          }}
+        >
+          <div
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white"
+            style={{
+              backgroundColor: FLAME_THEME_COLOR,
+              boxShadow: '0 8px 22px rgba(241, 80, 37, 0.28)',
+            }}
+          >
+            <Save className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <h2 id={titleId} className="min-w-0 flex-1 text-[1.9rem] font-bold leading-tight tracking-tight">
+            Save {itemName}?
+          </h2>
+          <button
+            type="button"
+            data-osk-dismiss="true"
+            disabled={busy}
+            onClick={() => dismissKeyboardAndRun(onBack)}
+            aria-label="Close save dialog"
+            title="Keep editing"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 transition hover:brightness-125 disabled:opacity-45"
+            style={{
+              borderColor: FLAME_THEME_COLOR,
+              backgroundColor: 'rgba(241, 80, 37, 0.12)',
+              color: FLAME_THEME_COLOR,
+            }}
+          >
+            <X className="h-6 w-6" aria-hidden="true" />
+          </button>
+        </header>
+
+        <div data-save-changes-editor className="grid min-w-0 gap-3 px-5 py-4 lg:px-6 lg:py-5">
+          {children}
+          {error ? (
+            <div className={children ? 'grid grid-cols-[9.5rem_minmax(0,1fr)] gap-4' : ''}>
+              {children ? <span aria-hidden="true" /> : null}
+              <p role="alert" className="m-0 text-center text-base font-semibold text-red-300">{error}</p>
+            </div>
+          ) : null}
+          <footer
+            data-save-changes-actions
+            className={children ? 'grid min-w-0 grid-cols-[9.5rem_minmax(0,1fr)] gap-4' : 'mx-auto w-full max-w-2xl'}
+          >
+            {children ? <span aria-hidden="true" /> : null}
+            <div className="grid min-w-0 grid-cols-2 gap-3">
+              <button
+                type="button"
+                data-osk-dismiss="true"
+                disabled={busy}
+                onClick={() => dismissKeyboardAndRun(onDontSave)}
+                className="flex min-h-14 items-center justify-center rounded-2xl border px-4 text-[1.15rem] font-bold transition hover:brightness-125 disabled:opacity-45"
+                style={{
+                  borderColor: 'rgba(255, 255, 255, 0.18)',
+                  backgroundColor: 'rgba(255, 255, 255, 0.065)',
+                  color: '#FFFFFF',
+                }}
+              >
+                <LogOut className="mr-2 h-5 w-5" aria-hidden="true" />
+                {dontSaveLabel}
+              </button>
+              <button
+                data-save-changes-primary
+                data-osk-dismiss="true"
+                autoFocus
+                type="button"
+                disabled={busy || !canSave}
+                onClick={() => dismissKeyboardAndRun(onSave)}
+                className="flex min-h-14 items-center justify-center rounded-2xl border border-transparent px-4 text-[1.15rem] font-black text-white transition hover:brightness-110 focus-visible:ring-2 focus-visible:ring-white disabled:opacity-45"
+                style={{
+                  backgroundColor: FLAME_THEME_COLOR,
+                  color: '#FFFFFF',
+                  boxShadow: '0 8px 22px rgba(241, 80, 37, 0.24)',
+                }}
+              >
+                <Save className="mr-2 h-5 w-5" aria-hidden="true" />
+                {busy ? 'Saving…' : saveLabel}
+              </button>
+            </div>
+          </footer>
+        </div>
+      </section>
+    </div>,
+    document.body,
+  );
+}

@@ -1,0 +1,499 @@
+@source "../../plugins/**/*.{ts,tsx,js,jsx}";
+
+@custom-variant dark (&:is(.dark *));
+
+@font-face {
+  font-family: "Creato Display";
+  src: url("../assets/fonts/CreatoDisplay-Black.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --platinum: #ececec;
+  --platinum-rgb: 236, 236, 236;
+  --font-size: 19.2px; /* 20% larger than 16px */
+  --font-ui: "Creato Display", sans-serif;
+  --font-display: var(--font-ui);
+  --global-settings-bg: #121212;
+  --global-settings-ink: #ececec;
+  --global-settings-border: #f15025;
+  --osk-safe-area: 0px;
+  --app-topbar: #121212;
+  --app-topbar-rgb: 18, 18, 18;
+  --app-topbar-soft: #121212;
+  --app-topbar-border: rgba(248, 248, 248, 0.12);
+  --app-topbar-text: var(--platinum);
+  --app-surface: #121212;
+  --app-surface-rgb: 18, 18, 18;
+  --app-surface-raised: #2d2d2d;
+  --app-surface-panel: #151515;
+  --app-surface-inset: #111111;
+  --app-surface-gradient-start: #121212;
+  --app-surface-gradient-end: #121212;
+  --app-emphasis: #6f4627;
+  --app-emphasis-rgb: 111, 70, 39;
+  --app-emphasis-soft: rgba(111, 70, 39, 0.22);
+  --app-emphasis-contrast: #f8f8f8;
+  --app-highlight: #ff9500;
+  --app-highlight-rgb: 255, 149, 0;
+  --app-highlight-soft: rgba(255, 149, 0, 0.16);
+  --app-highlight-strong: #ffa11a;
+  --app-highlight-contrast: #111111;
+  --app-border: rgba(248, 248, 248, 0.12);
+  --app-border-strong: rgba(255, 149, 0, 0.4);
+  --app-text-primary: var(--platinum);
+  --app-text-secondary: rgba(var(--platinum-rgb), 0.76);
+  --app-text-muted: rgba(var(--platinum-rgb), 0.6);
+  --app-overlay: rgba(0, 0, 0, 0.68);
+  --background: #ffffff;
+  --foreground: var(--platinum);
+  --card: #ffffff;
+  --card-foreground: var(--platinum);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--platinum);
+  --primary: #030213;
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.95 0.0058 264.53);
+  --secondary-foreground: #030213;
+  --muted: #ececf0;
+  --muted-foreground: rgba(var(--platinum-rgb), 0.6);
+  --accent: #e9ebef;
+  --accent-foreground: #030213;
+  --destructive: #d4183d;
+  --destructive-foreground: #ffffff;
+  --border: rgba(0, 0, 0, 0.1);
+  --input: transparent;
+  --input-background: #f3f3f5;
+  --switch-background: #cbced4;
+  --font-weight-medium: 500;
+  --font-weight-normal: 400;
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --radius: 0.625rem;
+  --dialog-edge-gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  --dialog-corner-radius: 1.25rem;
+  --dialog-control-radius: 0.95rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: var(--platinum);
+  --sidebar-primary: #030213;
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: var(--platinum);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+:root .global-settings-surface {
+  background: var(--global-settings-bg);
+  color: var(--global-settings-ink);
+  border: 2px solid var(--global-settings-border);
+}
+
+.global-settings-label {
+  font-size: 16px;
+  line-height: 1.2;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--global-settings-ink);
+}
+
+.dark {
+  --background: #1a1a1a;
+  --foreground: var(--platinum);
+  --card: #1a1a1a;
+  --card-foreground: var(--platinum);
+  --popover: #2d2d2d;
+  --popover-foreground: var(--platinum);
+  --primary: var(--platinum);
+  --primary-foreground: #1a1a1a;
+  --secondary: #2d2d2d;
+  --secondary-foreground: var(--platinum);
+  --muted: #3a3a3c;
+  --muted-foreground: rgba(var(--platinum-rgb), 0.6);
+  --accent: #ff9500;
+  --accent-foreground: #1a1a1a;
+  --destructive: #ff453a;
+  --destructive-foreground: #ffffff;
+  --border: #3a3a3c;
+  --input: #3a3a3c;
+  --ring: #ff9500;
+  --font-weight-medium: 500;
+  --font-weight-normal: 400;
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: #2d2d2d;
+  --sidebar-foreground: var(--platinum);
+  --sidebar-primary: #ff9500;
+  --sidebar-primary-foreground: #1a1a1a;
+  --sidebar-accent: #3a3a3c;
+  --sidebar-accent-foreground: var(--platinum);
+  --sidebar-border: #3a3a3c;
+  --sidebar-ring: #ff9500;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-background: var(--input-background);
+  --color-switch-background: var(--switch-background);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    user-select: none; /* Prevent text selection */
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    -webkit-touch-callout: none; /* Prevent iOS callout */
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-ui);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden; /* Prevent body scrolling */
+    background: linear-gradient(180deg, var(--app-surface-gradient-start) 0%, var(--app-surface) 52%, var(--app-surface-gradient-end) 100%);
+    color: var(--app-text-primary);
+  }
+
+  /* Chromium kiosk zoom is a page gesture, so disable it at the app root. */
+  html,
+  body,
+  #root {
+    touch-action: none;
+  }
+  
+  /* Allow text selection in input fields */
+  input, textarea {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button:focus-visible, [role="button"]:focus-visible, select:focus-visible {
+    outline: 2px solid var(--app-highlight);
+    outline-offset: -3px;
+  }
+
+  /* Improve touch ergonomics across the UI */
+  button,
+  [role="button"],
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"] {
+    min-width: 44px;
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+
+  .swipe-scroll-viewport {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .swipe-scroll-viewport::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .swipe-scroll-viewport button,
+  .swipe-scroll-viewport [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Keep on-screen keyboard geometry controlled by its own stylesheet */
+  .osk-root button,
+  .osk-root [role="button"] {
+    min-width: unset;
+    min-height: unset;
+  }
+
+  .app-dialog-control {
+    min-height: 3.35rem;
+    border-radius: var(--dialog-control-radius);
+    border: 1px solid var(--app-border);
+    padding: 0.65rem 1rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.1;
+    transition: filter 120ms ease, transform 120ms ease, opacity 120ms ease;
+  }
+
+  .app-dialog-control:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .app-dialog-control:active {
+    transform: translateY(1px);
+  }
+
+  .app-dialog-control--neutral {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--app-text-secondary);
+  }
+
+  .app-dialog-control--primary {
+    border-color: var(--dialog-primary-border, rgba(var(--dialog-accent-rgb, var(--app-emphasis-rgb)), 0.35));
+    background-color: var(--dialog-primary-background, var(--dialog-accent-color, var(--app-emphasis)));
+    color: var(--dialog-primary-foreground, var(--dialog-accent-contrast, var(--app-emphasis-contrast)));
+  }
+
+  .app-dialog-control--danger {
+    border-color: rgba(239, 68, 68, 0.4);
+    background-color: #ef4444;
+    color: #ffffff;
+  }
+
+  .app-dialog-control--nav {
+    min-height: 3.75rem;
+    border-radius: 1.05rem;
+    font-size: 1.62rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  /* Keep keyboard touch acknowledgements; drop decorative button animations. */
+  html.touch-optimised [class*="transition"]:not(.osk-key),
+  html.touch-optimised [class*="duration-"]:not(.osk-key),
+  html.touch-optimised button:not(.osk-key),
+  html.touch-optimised [role="button"]:not(.osk-key),
+  html.touch-optimised a {
+    transition-property: none !important;
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+
+  /* Expensive blur and shadow layers do not add much in the reduced-cost UI */
+  html.touch-optimised [class*="backdrop-blur"],
+  html.touch-optimised [style*="backdrop-filter"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  html.touch-optimised [class*=" blur"],
+  html.touch-optimised [class^="blur"],
+  html.touch-optimised [class*="blur-"] {
+    filter: none !important;
+  }
+
+  html.touch-optimised [class*="shadow"],
+  html.touch-optimised [style*="box-shadow"] {
+    box-shadow: none !important;
+  }
+
+  /* Decorative pulse/glow loops cost frames without improving touch affordance */
+  html.touch-optimised .animate-pulse,
+  html.touch-optimised [class*="animate-pulse"] {
+    animation: none !important;
+  }
+  
+  /* Keep scroll interactions while hiding scrollbar chrome across the app. */
+  * {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none !important;
+    width: 0;
+    height: 0;
+  }
+
+  [data-slot="scroll-area-scrollbar"] {
+    display: none !important;
+  }
+}
+
+/**
+ * Base typography. This is not applied to elements which have an ancestor with a Tailwind text class.
+ */
+@layer base {
+  :where(:not(:has([class*=' text-']), :not(:has([class^='text-'])))) {
+    h1 {
+      font-size: var(--text-2xl);
+      font-weight: var(--font-weight-medium);
+      line-height: 1.5;
+    }
+
+    h2 {
+      font-size: var(--text-xl);
+      font-weight: var(--font-weight-medium);
+      line-height: 1.5;
+    }
+
+    h3 {
+      font-size: var(--text-lg);
+      font-weight: var(--font-weight-medium);
+      line-height: 1.5;
+    }
+
+    h4 {
+      font-size: var(--text-base);
+      font-weight: var(--font-weight-medium);
+      line-height: 1.5;
+    }
+
+    label {
+      font-size: var(--text-base);
+      font-weight: var(--font-weight-medium);
+      line-height: 1.5;
+    }
+
+    button {
+      font-size: var(--text-base);
+      font-weight: var(--font-weight-medium);
+      line-height: 1.5;
+    }
+
+    input {
+      font-size: var(--text-base);
+      font-weight: var(--font-weight-normal);
+      line-height: 1.5;
+    }
+  }
+}
+
+html {
+  font-size: var(--font-size);
+}
+
+/* Shared top navigation geometry; popup menus keep their own layout. */
+[data-houston-navbar] { --navbar-size: 100px; --navbar-height: 5rem; --navbar-corner-size: 5rem; }
+/* Draw the divider over the edge so every header keeps a full square row. */
+header[data-houston-navbar] { border-bottom-width: 0; }
+header[data-houston-navbar]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--app-topbar-border);
+  pointer-events: none;
+}
+[data-houston-navbar] nav { padding-inline: .75rem; }
+[data-houston-navbar] nav.pr-0 { padding-right: 0; }
+[data-houston-navbar] :is(.border-l, .border-r) { border-inline-width: 0; }
+[data-houston-navbar] :is(.w-20, .w-28) { width: var(--navbar-size); flex-shrink: 0; }
+[data-houston-navbar] .navbar-action {
+  width: var(--navbar-size, 5rem);
+  height: var(--navbar-height, 5rem);
+  border: 0 !important;
+  border-radius: 0;
+  box-shadow: none !important;
+}
+[data-houston-navbar] [data-editor-nav-group] { background: transparent; }
+
+/* Bezel space belongs to the end controls, including their selected fill. */
+[data-houston-navbar] :is(nav > button:first-child, nav > .w-20:first-child > button),
+[data-focus-navigation-bar] > button:first-child {
+  width: calc(var(--navbar-corner-size) + .75rem);
+  margin-left: -.75rem;
+  padding-left: .75rem;
+  flex-shrink: 0;
+}
+[data-houston-navbar] :is(nav:not(.pr-0) > button:last-child, nav:not(.pr-0) > div:last-child > button.navbar-action:last-child, nav:not(.pr-0) > div:last-child > div:last-child > button.navbar-action),
+[data-focus-navigation-bar] > div:last-child > button,
+[data-focus-navigation-bar] > div:last-child > div > button.navbar-action {
+  width: calc(var(--navbar-corner-size) + .75rem);
+  margin-right: -.75rem;
+  padding-right: .75rem;
+  flex-shrink: 0;
+}
+/* Resize glyphs without transforming them: tap animations retain their origin. */
+[data-houston-navbar] button > svg.h-8 { width: 3rem; height: 3rem; }
+[data-houston-navbar] button > svg.h-9 { width: 3.375rem; height: 3.375rem; }
+[data-houston-navbar] button > svg.h-7 { width: 2.625rem; height: 2.625rem; }
+[data-houston-navbar] button > svg.h-6 { width: 2.25rem; height: 2.25rem; }
+[data-houston-navbar] [data-navbar-letter] { font-size: 2.475rem; }
+[data-houston-navbar] button.navbar-action.text-\[1\.5rem\] { font-size: 2.25rem; }
+
+/* Keep the original corner footprint while widening only the inner controls. */
+[data-houston-navbar] nav > .w-20:first-child,
+[data-houston-navbar] nav > .w-20:last-child,
+[data-houston-navbar] nav > div:last-child > .w-20:last-child,
+[data-focus-navigation-bar] > div:last-child > .w-20 {
+  width: var(--navbar-corner-size);
+}
+[data-houston-navbar] nav > button:not(:first-child):not(:last-child) {
+  padding-inline: 0;
+}
+
+button.update-shortcut {
+  position: relative;
+  --update-color: #eab308;
+  color: var(--update-color);
+  background-color: #121212;
+}
+button.update-shortcut[data-update="current"] { --update-color: #00c46e; }
+button.update-shortcut[data-update="available"] {
+  --update-color: #e63946;
+  animation: update-available 2s steps(1, end) infinite;
+}
+button.update-shortcut .update-badge {
+  position: absolute;
+  /* Both glyphs share the button centre. Nest the badge beside the arrow stem. */
+  left: 50%;
+  bottom: 50%;
+  width: min(38px, 43%);
+  height: auto;
+  aspect-ratio: 1;
+  translate: 13% -10%;
+  pointer-events: none;
+}
+.update-shortcut[data-update="checking"] .update-badge { animation: update-spin 1s linear infinite; }
+@keyframes update-spin { to { transform: rotate(360deg); } }
+@keyframes update-available {
+  0%, 100% { color: #e63946; background-color: #121212; }
+  50% { color: #121212; background-color: #e63946; }
+}

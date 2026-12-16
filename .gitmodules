@@ -1,0 +1,10 @@
+[submodule "plugins/meter"]
+	path = plugins/meter
+	url = https://github.com/Trinity-Labs-Engineering/meter-community.git
+[submodule "plugins/yin-tuner"]
+	path = plugins/yin-tuner
+	url = https://github.com/Trinity-Labs-Engineering/yin-tuner-community.git
+	branch = main
+[submodule "ui/src/assets/artemis-ui-assets"]
+	path = ui/src/assets/artemis-ui-assets
+	url = https://github.com/Trinity-Labs-Engineering/artemis-ui-assets-community.git

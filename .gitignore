@@ -1,0 +1,72 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.python-version
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+*/.venv/
+*/venv/
+
+# Node / frontend dependencies
+node_modules/
+*/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Frontend build artifacts
+dist/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Qt/web runtime generated directories
+conv/.web_runtime_build/
+conv/web_runtime/dist/
+conv/web_runtime/src/target
+
+# Environment/local config
+.env
+.env.*
+!.env.example
+
+# Archives and temp files
+*.zip
+*.tmp
+*.temp
+yin-tuner/
+plugins/tuner/bin/*
+!plugins/tuner/bin/houston_tuner_service
+plugins/recorder8/bin/*
+!plugins/recorder8/bin/recorder8
+
+# User data
+prompts/
+data/
+oldsten/
+archive/
+/test-results/
+clone.sh

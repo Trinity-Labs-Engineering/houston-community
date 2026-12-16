@@ -1,0 +1,229 @@
+[
+  {
+    "name": "11-Band Graphic EQ",
+    "pots": [
+      {
+        "display_name": "Low Cut",
+        "gtx_name": "graphiceq.g1",
+        "pot_type": "Fader",
+        "min_val": -30.0,
+        "max_val": 10.0
+      },
+      {
+        "display_name": "62",
+        "gtx_name": "graphiceq.g2",
+        "pot_type": "Fader",
+        "min_val": -10.0,
+        "max_val": 10.0
+      },
+      {
+        "display_name": "125",
+        "gtx_name": "graphiceq.g3",
+        "pot_type": "Fader",
+        "min_val": -10.0,
+        "max_val": 10.0
+      },
+      {
+        "display_name": "250",
+        "gtx_name": "graphiceq.g4",
+        "pot_type": "Fader",
+        "min_val": -10.0,
+        "max_val": 10.0
+      },
+      {
+        "display_name": "500",
+        "gtx_name": "graphiceq.g5",
+        "pot_type": "Fader",
+        "min_val": -10.0,
+        "max_val": 10.0
+      },
+      {
+        "display_name": "1k",
+        "gtx_name": "graphiceq.g6",
+        "pot_type": "Fader",
+        "min_val": -10.0,
+        "max_val": 10.0
+      },
+      {
+        "display_name": "2k",
+        "gtx_name": "graphiceq.g7",
+        "pot_type": "Fader",
+        "min_val": -10.0,
+        "max_val": 10.0
+      },
+      {
+        "display_name": "4k",
+        "gtx_name": "graphiceq.g8",
+        "pot_type": "Fader",
+        "min_val": -10.0,
+        "max_val": 10.0
+      },
+      {
+        "display_name": "8k",
+        "gtx_name": "graphiceq.g9",
+        "pot_type": "Fader",
+        "min_val": -10.0,
+        "max_val": 10.0
+      },
+      {
+        "display_name": "16k",
+        "gtx_name": "graphiceq.g10",
+        "pot_type": "Fader",
+        "min_val": -10.0,
+        "max_val": 10.0
+      },
+      {
+        "display_name": "High Cut",
+        "gtx_name": "graphiceq.g11",
+        "pot_type": "Fader",
+        "min_val": -30.0,
+        "max_val": 10.0
+      }
+    ]
+  },
+  {
+    "name": "11-Band Parametric EQ",
+    "pots": [
+      {
+        "display_name": "Low Cut",
+        "gtx_name": "eqs.fs31_25",
+        "pot_type": "Fader",
+        "min_val": -40,
+        "max_val": 10.0
+      },
+      {
+        "display_name": "62",
+        "gtx_name": "eqs.fs62_5",
+        "pot_type": "Fader",
+        "min_val": -10,
+        "max_val": 10.0
+      },
+      {
+        "display_name": "125",
+        "gtx_name": "eqs.fs125",
+        "pot_type": "Fader",
+        "min_val": -10,
+        "max_val": 10.0
+      },
+      {
+        "display_name": "250",
+        "gtx_name": "eqs.fs250",
+        "pot_type": "Fader",
+        "min_val": -10,
+        "max_val": 10.0
+      },
+      {
+        "display_name": "500",
+        "gtx_name": "eqs.fs500",
+        "pot_type": "Fader",
+        "min_val": -10,
+        "max_val": 10.0
+      },
+      {
+        "display_name": "1k",
+        "gtx_name": "eqs.fs1k",
+        "pot_type": "Fader",
+        "min_val": -10,
+        "max_val": 10.0
+      },
+      {
+        "display_name": "2k",
+        "gtx_name": "eqs.fs2k",
+        "pot_type": "Fader",
+        "min_val": -10,
+        "max_val": 10.0
+      },
+      {
+        "display_name": "4k",
+        "gtx_name": "eqs.fs4k",
+        "pot_type": "Fader",
+        "min_val": -10,
+        "max_val": 10.0
+      },
+      {
+        "display_name": "8k",
+        "gtx_name": "eqs.fs8k",
+        "pot_type": "Fader",
+        "min_val": -10,
+        "max_val": 10.0
+      },
+      {
+        "display_name": "High Cut",
+        "gtx_name": "eqs.fs16k",
+        "pot_type": "Fader",
+        "min_val": -40,
+        "max_val": 10.0
+      },
+      {
+        "display_name": "Q-31",
+        "gtx_name": "eqs.Qs31_25",
+        "pot_type": "Pot",
+        "min_val": 1.0,
+        "max_val": 100.0
+      },
+      {
+        "display_name": "Q-62",
+        "gtx_name": "eqs.Qs62_5",
+        "pot_type": "Pot",
+        "min_val": 1.0,
+        "max_val": 100.0
+      },
+      {
+        "display_name": "Q-125",
+        "gtx_name": "eqs.Qs125",
+        "pot_type": "Pot",
+        "min_val": 1.0,
+        "max_val": 100.0
+      },
+      {
+        "display_name": "Q-250",
+        "gtx_name": "eqs.Qs250",
+        "pot_type": "Pot",
+        "min_val": 1.0,
+        "max_val": 100.0
+      },
+      {
+        "display_name": "Q-500",
+        "gtx_name": "eqs.Qs500",
+        "pot_type": "Pot",
+        "min_val": 1.0,
+        "max_val": 100.0
+      },
+      {
+        "display_name": "Q-1k",
+        "gtx_name": "eqs.Qs1k",
+        "pot_type": "Pot",
+        "min_val": 1.0,
+        "max_val": 100.0
+      },
+      {
+        "display_name": "Q-2k",
+        "gtx_name": "eqs.Qs2k",
+        "pot_type": "Pot",
+        "min_val": 1.0,
+        "max_val": 100.0
+      },
+      {
+        "display_name": "Q-4k",
+        "gtx_name": "eqs.Qs4k",
+        "pot_type": "Pot",
+        "min_val": 1.0,
+        "max_val": 100.0
+      },
+      {
+        "display_name": "Q-8K",
+        "gtx_name": "eqs.Qs8k",
+        "pot_type": "Pot",
+        "min_val": 1.0,
+        "max_val": 100.0
+      },
+      {
+        "display_name": "Q-16k",
+        "gtx_name": "eqs.Qs16k",
+        "pot_type": "Pot",
+        "min_val": 1.0,
+        "max_val": 100.0
+      }
+    ]
+  }
+]

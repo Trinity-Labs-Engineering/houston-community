@@ -1,0 +1,191 @@
+import { expect, test } from '@playwright/test';
+
+test('links Helix, edits names, sends typed messages and returns to the board', async ({ page }) => {
+  await page.goto('/tests/browser/midi-harness.html');
+  await page.getByRole('button', { name: 'MIDI Devices', exact: true }).click();
+  const library = page.getByRole('button', { name: 'MIDI Librarian', exact: true });
+  await expect(library).toBeInViewport();
+  await library.click();
+  const search = page.getByRole('textbox', { name: 'Search MIDI devices' });
+  await expect(search).toBeInViewport();
+  await search.fill('Line 6 Helix');
+  await expect(page.getByRole('button', { name: 'Link Other Device' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Favourite Helix LT' }).click();
+  await expect(page.getByRole('button', { name: 'Favourite Helix LT' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Edit Helix LT' }).click();
+  await page.getByRole('button', { name: /Snapshot Select/ }).click();
+  await page.getByRole('textbox', { name: 'Display Name', exact: true }).fill('Snapshots');
+  await page.getByRole('button', { name: 'Save Device', exact: true }).click();
+  await page.getByRole('button', { name: 'Link Helix LT', exact: true }).click();
+  await expect(page.getByRole('group', { name: 'Channel for Helix LT' }).getByText('1', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Next: Physical Pedal for Helix LT' }).click();
+  await expect(page.getByRole('status')).toHaveText('Saved');
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.getByLabel('L1: MIDI Capable', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Jam Page' }).click();
+  await page.getByRole('button', { name: 'MIDI Library Mode' }).click();
+  await page.getByRole('combobox', { name: 'MIDI message 1 device', exact: true }).click();
+  await page.getByRole('option', { name: 'Helix LT · Channel 1', exact: true }).click();
+  await page.getByRole('combobox', { name: 'MIDI message 1 function', exact: true }).click();
+  await page.getByRole('option', { name: 'Snapshots', exact: true }).click();
+  await page.getByRole('combobox', { name: 'MIDI message 1 value', exact: true }).click();
+  await page.getByRole('option', { name: 'Snapshot 3', exact: true }).click();
+  const send = page.getByRole('button', { name: 'Send MIDI message 1', exact: true });
+  await expect(send).toBeInViewport();
+  await send.click();
+  await expect.poll(() => page.evaluate(() => (window as any).lastMidiSend)).toEqual(['1,69,2']);
+  await page.getByRole('button', { name: 'MIDI Library Mode' }).click();
+  await expect(page.getByLabel('MIDI message 1 control change', { exact: true })).toHaveValue('69');
+  await page.getByRole('combobox', { name: 'MIDI message 2 type', exact: true }).click();
+  await page.getByRole('option', { name: 'PC', exact: true }).click();
+  await expect(page.getByLabel('MIDI message 2 control change', { exact: true })).toHaveCount(0);
+  await page.getByLabel('MIDI message 2 channel', { exact: true }).fill('1');
+  await page.getByLabel('MIDI message 2 program change', { exact: true }).fill('7');
+  await page.getByRole('button', { name: 'Send MIDI message 2', exact: true }).click();
+  await expect.poll(() => page.evaluate(() => (window as any).lastMidiSend)).toEqual(['1,7']);
+  await page.screenshot({ path: '/tmp/artemis-midi-send.png' });
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  const firstLoop = await page.locator('[data-pedalboard-drop-kind="slot"][data-pedalboard-drop-index="0"]').boundingBox();
+  const fixedLoop = await page.locator('[data-pedalboard-drop-kind="fixed"][data-pedalboard-drop-index="0"]').boundingBox();
+  expect(Math.abs(firstLoop!.y - fixedLoop!.y)).toBeLessThanOrEqual(2);
+  const legend = page.getByLabel('Loop routing legend');
+  expect(await legend.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  await page.screenshot({ path: '/tmp/artemis-midi-board.png' });
+});
+
+test('creates and links a local library device', async ({ page }) => {
+  await page.goto('/tests/browser/midi-harness.html');
+  await page.getByRole('button', { name: 'MIDI Devices', exact: true }).click();
+  await page.getByRole('button', { name: 'MIDI Librarian', exact: true }).click();
+  await page.getByRole('button', { name: 'New MIDI Device', exact: true }).click();
+  await page.getByLabel('Manufacturer', { exact: true }).fill('Custom');
+  await page.getByLabel('Device Name', { exact: true }).fill('My Pedal');
+  await page.getByRole('button', { name: 'Add Function', exact: true }).click();
+  await page.getByLabel('Function Name', { exact: true }).fill('Bypass');
+  await page.getByLabel('Display Name', { exact: true }).fill('Bypass');
+  await page.getByLabel('Function number', { exact: true }).fill('80');
+  await page.getByRole('button', { name: 'Save Device', exact: true }).click();
+  await page.getByLabel('Search MIDI devices').fill('My Pedal');
+  await page.getByRole('button', { name: 'Link My Pedal', exact: true }).click();
+  await expect(page.getByRole('group', { name: 'Channel for My Pedal' }).getByText('1', { exact: true })).toBeVisible();
+});
+
+test('assigns favourite devices on the board and offers only assigned channels in library mode', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/tests/browser/midi-harness.html?keyboard=1');
+  await page.getByRole('button', { name: 'MIDI Devices', exact: true }).click();
+  await page.getByRole('button', { name: 'MIDI Librarian', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Search MIDI devices' }).fill('Helix');
+  await page.getByRole('button', { name: 'Favourite Helix LT' }).click();
+  await page.getByRole('textbox', { name: 'Search MIDI devices' }).fill('Other Device');
+  await page.getByRole('button', { name: 'Favourite Other Device' }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).last().click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+
+  const helix = page.getByRole('textbox', { name: 'MIDI channel for Helix LT' });
+  const other = page.getByRole('textbox', { name: 'MIDI channel for Other Device' });
+  await expect(helix).toHaveAttribute('placeholder', 'Not Assigned');
+  await helix.click();
+  const keyboard = page.locator('.osk-root--visible');
+  await expect(keyboard).toBeVisible();
+  await keyboard.getByRole('button', { name: '1', exact: true }).click();
+  await keyboard.getByRole('button', { name: '6', exact: true }).click();
+  await keyboard.getByRole('button', { name: 'HIDE' }).click();
+  await expect(helix).toHaveValue('16');
+  await helix.fill('99');
+  await helix.blur();
+  await expect(helix).toHaveValue('16');
+  await other.fill('16');
+  await other.blur();
+  await expect(page.getByRole('alert')).toContainText('Channel 16 is already assigned');
+  await expect(other).toHaveValue('');
+
+  await page.getByRole('button', { name: 'Jam Page' }).click();
+  await page.getByRole('button', { name: 'MIDI Library Mode' }).click();
+  await page.getByRole('combobox', { name: 'MIDI message 1 device' }).click();
+  await expect(page.getByRole('option', { name: 'Helix LT · Channel 16' })).toBeVisible();
+  await expect(page.getByRole('option', { name: /Other Device|Channel 1$/ })).toHaveCount(0);
+  await page.getByRole('option', { name: 'Helix LT · Channel 16' }).click();
+  await expect(page.getByRole('combobox', { name: 'MIDI message 1 device' })).toContainText('Helix LT');
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(helix).toHaveValue('16');
+  await helix.fill('');
+  await helix.blur();
+  await page.getByRole('button', { name: 'Jam Page' }).click();
+  await page.getByRole('combobox', { name: 'MIDI message 1 device' }).click();
+  await expect(page.getByRole('option', { name: /Helix LT/ })).toHaveCount(0);
+});
+
+test('favourite MIDI assignments page in channel order and remain visible above the numpad', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/tests/browser/midi-harness.html?keyboard=1&assignment-pages=1');
+  const section = page.getByRole('region', { name: 'Favourite MIDI devices' });
+  const pages = page.getByLabel('MIDI device assignment pages');
+  const firstPage = pages.locator('[data-midi-assignment-page="1"]');
+  const secondPage = pages.locator('[data-midi-assignment-page="2"]');
+  await expect(firstPage.locator('[data-midi-assignment-name]')).toHaveText(['Other Device', 'Third Device']);
+  await expect(secondPage.locator('[data-midi-assignment-name]')).toHaveText(['Helix LT', 'Fifth Device']);
+  expect(await firstPage.locator(':scope > *').count()).toBe(4);
+  const widths = await firstPage.locator(':scope > *').evaluateAll((items) => items.map((item) => item.getBoundingClientRect().width));
+  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
+  expect((await section.boundingBox())!.height).toBeGreaterThan(130);
+
+  const session = await page.context().newCDPSession(page);
+  const box = (await pages.boundingBox())!;
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width * 0.85, y: box.y + box.height / 2, id: 1 }] });
+  for (let fraction = 0.7; fraction >= 0.15; fraction -= 0.1) {
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: box.x + box.width * fraction, y: box.y + box.height / 2, id: 1 }] });
+  }
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect.poll(() => pages.evaluate((element) => Math.round(element.scrollLeft / element.clientWidth))).toBe(1);
+  await expect(page.getByRole('button', { name: 'Previous MIDI devices page' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Previous MIDI devices page' }).click();
+  await expect.poll(() => pages.evaluate((element) => Math.round(element.scrollLeft / element.clientWidth))).toBe(0);
+
+  const third = page.getByRole('textbox', { name: 'MIDI channel for Third Device' });
+  await third.click();
+  const keyboard = page.locator('.osk-root--visible');
+  await expect(keyboard).toBeVisible();
+  await expect.poll(async () => { const box = (await section.boundingBox())!; return box.y + box.height <= (await keyboard.boundingBox())!.y; }).toBe(true);
+  expect((await section.boundingBox())!.height).toBeGreaterThanOrEqual(110);
+  await third.fill('1');
+  await keyboard.getByRole('button', { name: 'HIDE' }).click();
+  await expect(firstPage.locator('[data-midi-assignment-name]')).toHaveText(['Third Device', 'Other Device']);
+});
+
+test('assignment cells remain usable above the numpad on the compact display', async ({ page }) => {
+  await page.goto('/tests/browser/midi-harness.html?keyboard=1&assignment-pages=1');
+  const input = page.getByRole('textbox', { name: 'MIDI channel for Other Device' });
+  await input.click();
+  const keyboard = page.locator('.osk-root--visible');
+  const section = page.getByRole('region', { name: 'Favourite MIDI devices' });
+  await expect(keyboard).toBeVisible();
+  await expect.poll(async () => { const box = (await section.boundingBox())!; return box.y + box.height <= (await keyboard.boundingBox())!.y; }).toBe(true);
+  const box = (await input.boundingBox())!;
+  expect(box.height).toBeGreaterThan(60);
+});
+
+test('assigns the Artemis receive channel and opens the librarian from an empty row', async ({ page }) => {
+  await page.goto('/tests/browser/midi-harness.html?keyboard=1');
+  const artemis = page.getByRole('textbox', { name: 'Artemis MIDI receive channel' });
+  await expect(artemis).toHaveValue('1');
+  await expect(artemis).toHaveCSS('background-color', 'rgb(241, 80, 37)');
+  await artemis.click();
+  const keyboard = page.locator('.osk-root--visible');
+  await keyboard.getByRole('button', { name: 'DEL' }).click();
+  await keyboard.getByRole('button', { name: '8', exact: true }).click();
+  await keyboard.getByRole('button', { name: 'HIDE' }).click();
+  await expect(artemis).toHaveValue('8');
+  await page.getByRole('button', { name: 'Open MIDI Librarian' }).click();
+  await expect(page.getByRole('textbox', { name: 'Search MIDI devices' })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Search MIDI devices' }).fill('Helix');
+  await page.getByRole('button', { name: 'Link Helix LT' }).click();
+  await expect(page.getByRole('group', { name: 'Channel for Helix LT' }).getByText('1', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(artemis).toHaveValue('8');
+  await expect(page.getByRole('textbox', { name: 'MIDI channel for Helix LT' })).toHaveValue('1');
+  await page.getByRole('button', { name: 'Jam Page' }).click();
+  await page.getByRole('button', { name: 'MIDI Library Mode' }).click();
+  await page.getByRole('combobox', { name: 'MIDI message 1 device' }).click();
+  await expect(page.getByRole('option', { name: 'Helix LT · Channel 1' })).toBeVisible();
+});

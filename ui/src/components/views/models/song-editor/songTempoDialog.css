@@ -1,0 +1,182 @@
+.song-tempo-overlay {
+  padding: 0.75rem 0.75rem calc(var(--osk-visible-height, 0px) + 0.75rem);
+}
+
+.song-tempo-dialog {
+  --song-tempo-flame: var(--global-settings-border);
+  --song-tempo-padding: clamp(12px, 2vw, 28px);
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 1180px);
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  border-radius: 24px;
+  background: var(--app-surface-panel);
+  color: var(--app-text-primary);
+  font-family: var(--font-ui);
+}
+
+.song-tempo-dialog :is(input, button) {
+  font-family: inherit;
+}
+
+.song-tempo-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+  align-items: stretch;
+  scrollbar-width: none;
+  gap: 16px;
+  min-height: 0;
+  padding: var(--song-tempo-padding);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.song-tempo-content section {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 16px;
+  border: 2px solid var(--app-border);
+  border-radius: 16px;
+  background: var(--app-surface-inset);
+}
+
+.song-tempo-content .song-tempo-global {
+  border-color: var(--song-tempo-flame);
+}
+
+.song-tempo-content h2 {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 36px);
+  line-height: 1.1;
+}
+
+.song-tempo-global h2 {
+  color: var(--song-tempo-flame);
+}
+
+.song-tempo-dialog .song-tempo-bpm input {
+  height: clamp(88px, 17vh, 124px);
+  border: 2px solid var(--app-border);
+  border-radius: 16px;
+  background: var(--app-surface-raised);
+  font-size: clamp(48px, 5vw, 72px);
+  line-height: 1;
+}
+
+.song-tempo-dialog .song-tempo-bpm input:focus {
+  outline: 2px solid var(--app-text-primary);
+  outline-offset: -4px;
+  box-shadow: none;
+}
+
+.song-tempo-content p {
+  margin: 0;
+  color: var(--app-text-secondary);
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.25;
+}
+
+.song-tempo-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  flex-shrink: 0;
+  padding: calc(var(--song-tempo-padding) / 2) var(--song-tempo-padding);
+  border-top: 1px solid var(--app-border);
+}
+
+.song-tempo-dialog button {
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 3px solid var(--app-border);
+  border-radius: 16px;
+  background: var(--app-surface-raised);
+  color: inherit;
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.song-tempo-global .song-tempo-switch[aria-checked='true'] {
+  border-color: var(--song-tempo-flame);
+}
+
+.song-tempo-dialog .song-tempo-apply {
+  background: var(--app-text-primary);
+  color: var(--app-surface);
+}
+
+.song-tempo-dialog button:focus-visible {
+  outline: 2px solid var(--app-text-primary);
+  outline-offset: -5px;
+}
+
+.song-tempo-dialog button:disabled {
+  opacity: .45;
+}
+
+.song-tempo-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+}
+
+.song-io-circles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.song-io-circles label {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.song-io-circles button {
+  width: 3.5rem;
+  height: 3.5rem;
+  min-height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  border-color: currentColor;
+  color: #facc15;
+}
+
+.song-io-circles button:is([data-route="2"], [data-route="BUSB"]) {
+  color: #60a5fa;
+}
+
+.song-io-circles button[data-route="MIX"] {
+  color: #4ade80;
+  font-size: 1rem;
+}
+
+p.song-tempo-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #fca5a5;
+}
+
+@media (max-width: 580px) {
+  .song-tempo-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-height: 550px) {
+  .song-tempo-actions button {
+    min-height: 60px;
+  }
+}

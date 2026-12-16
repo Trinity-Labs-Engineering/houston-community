@@ -1,0 +1,156 @@
+{
+  "version": 2,
+  "source": "https://github.com/brummer10/guitarix/blob/master/trunk/src/gx_head/engine/gx_internal_plugins.cpp",
+  "models": [
+    {
+      "id": "4x12",
+      "name": "4x12",
+      "selectorId": "4x12",
+      "outputTrimDb": -2.15
+    },
+    {
+      "id": "2x12",
+      "name": "2x12",
+      "selectorId": "2x12",
+      "outputTrimDb": -2.57
+    },
+    {
+      "id": "1x12",
+      "name": "1x12",
+      "selectorId": "1x12",
+      "outputTrimDb": 2.67
+    },
+    {
+      "id": "4x10",
+      "name": "4x10",
+      "selectorId": "4x10",
+      "outputTrimDb": 0.43
+    },
+    {
+      "id": "2x10",
+      "name": "2x10",
+      "selectorId": "2x10",
+      "outputTrimDb": 2.18
+    },
+    {
+      "id": "highgain",
+      "selectable": false,
+      "name": "HighGain",
+      "selectorId": "HighGain",
+      "outputTrimDb": -2.92
+    },
+    {
+      "id": "twin",
+      "selectable": false,
+      "name": "Twin",
+      "selectorId": "Twin",
+      "outputTrimDb": 0.36
+    },
+    {
+      "id": "bassman",
+      "name": "Bassman",
+      "selectorId": "Bassman",
+      "outputTrimDb": -3.25
+    },
+    {
+      "id": "marshall",
+      "name": "Marshall",
+      "selectorId": "Marshall",
+      "outputTrimDb": -3.05
+    },
+    {
+      "id": "ac-30",
+      "name": "AC-30",
+      "selectorId": "AC-30",
+      "outputTrimDb": -3.01
+    },
+    {
+      "id": "princeton",
+      "name": "Princeton",
+      "selectorId": "Princeton",
+      "outputTrimDb": 13.15
+    },
+    {
+      "id": "a2",
+      "selectable": false,
+      "name": "A2",
+      "selectorId": "A2",
+      "outputTrimDb": -11.53
+    },
+    {
+      "id": "1x15",
+      "name": "1x15",
+      "selectorId": "1x15",
+      "outputTrimDb": -7.97
+    },
+    {
+      "id": "mesa-boogie",
+      "name": "Mesa Boogie",
+      "selectorId": "Mesa Boogie",
+      "outputTrimDb": -3.23
+    },
+    {
+      "id": "briliant",
+      "selectable": false,
+      "name": "Briliant",
+      "selectorId": "Briliant",
+      "outputTrimDb": -1.05
+    },
+    {
+      "id": "vitalize",
+      "selectable": false,
+      "name": "Vitalize",
+      "selectorId": "Vitalize",
+      "outputTrimDb": -7.77
+    },
+    {
+      "id": "charisma",
+      "selectable": false,
+      "name": "Charisma",
+      "selectorId": "Charisma",
+      "outputTrimDb": -2.19
+    }
+  ],
+  "controls": [
+    {
+      "key": "cab_bass",
+      "gtx_name": "cab.bass",
+      "label": "Bass",
+      "display_name": "Bass",
+      "min": -10.0,
+      "max": 10.0,
+      "default": 0.0,
+      "step": 0.5,
+      "pot_type": "Pot"
+    },
+    {
+      "key": "cab_treble",
+      "gtx_name": "cab.treble",
+      "label": "Treble",
+      "display_name": "Treble",
+      "min": -10.0,
+      "max": 10.0,
+      "default": 0.0,
+      "step": 0.5,
+      "pot_type": "Pot"
+    },
+    {
+      "key": "cab_level_db",
+      "gtx_name": "cab.output",
+      "label": "Level",
+      "display_name": "Level",
+      "min": -24.0,
+      "max": 24.0,
+      "default": 0.0,
+      "step": 0.5,
+      "pot_type": "Pot"
+    }
+  ],
+  "calibration": {
+    "sampleRate": 48000,
+    "stimulus": "periodic pink spectrum, 60\u201312000 Hz, 0.05 FS RMS",
+    "reference": "tests/fixtures/cab_gain_v2_baseline.json",
+    "nativeLevel": 1.0,
+    "targetDb": 0.0
+  }
+}

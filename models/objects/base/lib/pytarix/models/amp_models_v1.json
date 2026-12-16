@@ -1,0 +1,2890 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "ampeg-reverbrocket",
+      "recipeId": "ampeg_rev",
+      "name": "Ampeg Reverbrocket-style",
+      "accuracy": "Restricted approximation",
+      "limitation": "Revision and output valves are unverified; the SuperSonic power circuit is a provisional substitute.",
+      "calibrationStatus": "Engineering starting point; listening and hardware performance validation pending.",
+      "tube": "12ax7",
+      "tonestack": "rev_rocket",
+      "poweramp": "supersonic",
+      "modules": [
+        "amp.tonestack",
+        "poweramp"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "gain",
+          "label": "Gain",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -20
+                ],
+                [
+                  0.5,
+                  -8
+                ],
+                [
+                  1,
+                  4
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.8,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -24
+                ],
+                [
+                  0.5,
+                  -9
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ampeg-vl501",
+      "recipeId": "ampeg",
+      "name": "Ampeg VL501-style",
+      "accuracy": "Family approximation",
+      "limitation": "Generic preamp and Plexi power circuit substitute for the VL501.",
+      "calibrationStatus": "Engineering starting point; listening and hardware performance validation pending.",
+      "tube": "12ax7",
+      "tonestack": "Ampeg",
+      "poweramp": "plexiel34",
+      "modules": [
+        "amp.tonestack",
+        "poweramp",
+        "eqs"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "eqs.fs31_25": 0,
+        "eqs.freq31_25": 31.25,
+        "eqs.Qs31_25": 50,
+        "eqs.fs62_5": 0,
+        "eqs.freq62_5": 62.5,
+        "eqs.Qs62_5": 50,
+        "eqs.fs125": 0,
+        "eqs.freq125": 125,
+        "eqs.Qs125": 50,
+        "eqs.fs250": 0,
+        "eqs.freq250": 250,
+        "eqs.Qs250": 50,
+        "eqs.fs500": 0,
+        "eqs.freq500": 500,
+        "eqs.Qs500": 50,
+        "eqs.fs1k": 0,
+        "eqs.freq1k": 1000,
+        "eqs.Qs1k": 50,
+        "eqs.fs2k": 0,
+        "eqs.freq2k": 2000,
+        "eqs.Qs2k": 50,
+        "eqs.fs4k": 0,
+        "eqs.freq4k": 4000,
+        "eqs.Qs4k": 50,
+        "eqs.fs8k": 0,
+        "eqs.freq8k": 8000,
+        "eqs.Qs8k": 50,
+        "eqs.fs16k": 0,
+        "eqs.freq16k": 2000,
+        "eqs.Qs16k": 50,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "gain",
+          "label": "Gain",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -20
+                ],
+                [
+                  0.5,
+                  -6
+                ],
+                [
+                  1,
+                  14
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mid",
+          "label": "Mid",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Middle",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "presence",
+          "label": "Presence",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "eqs.fs16k",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  3
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "master",
+          "label": "Master",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  -30
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  20
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.8,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -24
+                ],
+                [
+                  0.5,
+                  -9
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "epiphone-valve-junior",
+      "recipeId": "extra_epiphone",
+      "name": "Epiphone Valve Junior-style",
+      "accuracy": "Circuit-based foundation",
+      "limitation": "Generic preamp and linked Volume are starting approximations of the complete Valve Junior.",
+      "calibrationStatus": "Engineering starting point; listening and hardware performance validation pending.",
+      "tube": "12ax7",
+      "tonestack": null,
+      "poweramp": "epiphone",
+      "modules": [
+        "poweramp"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "volume",
+          "label": "Volume",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -20
+                ],
+                [
+                  0.5,
+                  -8
+                ],
+                [
+                  1,
+                  8
+                ]
+              ]
+            },
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  -20
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  10
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.8,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -24
+                ],
+                [
+                  0.5,
+                  -9
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fender-princeton-aa1164",
+      "recipeId": "princeton",
+      "name": "Fender Princeton AA1164",
+      "accuracy": "Restricted approximation",
+      "limitation": "Tone stack follows the integrated preamp and push-pull 6V6 model; this is not an exact AA1164 circuit.",
+      "calibrationStatus": "Engineering starting point; listening and hardware performance validation pending.",
+      "tube": "pre 12ax7/ push-pull 6V6",
+      "tonestack": "Princeton",
+      "poweramp": null,
+      "modules": [
+        "amp.tonestack"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "volume",
+          "label": "Volume",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -20
+                ],
+                [
+                  0.5,
+                  -8
+                ],
+                [
+                  1,
+                  8
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.8,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "houston.amp_level",
+              "points": [
+                [
+                  0,
+                  -24
+                ],
+                [
+                  0.5,
+                  -9
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fender-twin-reverb",
+      "recipeId": "twin",
+      "name": "Fender Twin Reverb AA270",
+      "accuracy": "Family approximation",
+      "limitation": "Generic preamp and SuperSonic power circuit are substitutes with a conservative clean drive range.",
+      "calibrationStatus": "Engineering starting point; listening and hardware performance validation pending.",
+      "tube": "12ax7",
+      "tonestack": "Twin Reverb",
+      "poweramp": "supersonic",
+      "modules": [
+        "amp.tonestack",
+        "poweramp"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "volume",
+          "label": "Volume",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -20
+                ],
+                [
+                  0.5,
+                  -10
+                ],
+                [
+                  1,
+                  0
+                ]
+              ]
+            },
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  -20
+                ],
+                [
+                  0.5,
+                  -3
+                ],
+                [
+                  1,
+                  3
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mid",
+          "label": "Mid",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Middle",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.8,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -24
+                ],
+                [
+                  0.5,
+                  -9
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fender-bassman-5f6a",
+      "recipeId": "bassman",
+      "name": "Fender Bassman 5F6-A",
+      "accuracy": "Family approximation",
+      "limitation": "Generic preamp omits the Bassman cathode follower; SuperSonic is a 6L6-family substitute.",
+      "calibrationStatus": "Engineering starting point; listening and hardware performance validation pending.",
+      "tube": "12ax7",
+      "tonestack": "Bassman",
+      "poweramp": "supersonic",
+      "modules": [
+        "amp.tonestack",
+        "poweramp",
+        "eqs"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "eqs.fs31_25": 0,
+        "eqs.freq31_25": 31.25,
+        "eqs.Qs31_25": 50,
+        "eqs.fs62_5": 0,
+        "eqs.freq62_5": 62.5,
+        "eqs.Qs62_5": 50,
+        "eqs.fs125": 0,
+        "eqs.freq125": 125,
+        "eqs.Qs125": 50,
+        "eqs.fs250": 0,
+        "eqs.freq250": 250,
+        "eqs.Qs250": 50,
+        "eqs.fs500": 0,
+        "eqs.freq500": 500,
+        "eqs.Qs500": 50,
+        "eqs.fs1k": 0,
+        "eqs.freq1k": 1000,
+        "eqs.Qs1k": 50,
+        "eqs.fs2k": 0,
+        "eqs.freq2k": 2000,
+        "eqs.Qs2k": 50,
+        "eqs.fs4k": 0,
+        "eqs.freq4k": 4000,
+        "eqs.Qs4k": 50,
+        "eqs.fs8k": 0,
+        "eqs.freq8k": 8000,
+        "eqs.Qs8k": 50,
+        "eqs.fs16k": 0,
+        "eqs.freq16k": 2000,
+        "eqs.Qs16k": 50,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "volume",
+          "label": "Volume",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -20
+                ],
+                [
+                  0.5,
+                  -8
+                ],
+                [
+                  1,
+                  8
+                ]
+              ]
+            },
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  -20
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  10
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mid",
+          "label": "Mid",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Middle",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "presence",
+          "label": "Presence",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "eqs.fs16k",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  3
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.8,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -24
+                ],
+                [
+                  0.5,
+                  -9
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marshall-jtm45",
+      "recipeId": "jtm45",
+      "name": "Marshall JTM45-style",
+      "accuracy": "Restricted approximation",
+      "limitation": "Plexi EL34 substitutes for the KT66 power section and rectifier behaviour.",
+      "calibrationStatus": "Engineering starting point; listening and hardware performance validation pending.",
+      "tube": "12ax7",
+      "tonestack": "JTM-45",
+      "poweramp": "plexiel34",
+      "modules": [
+        "amp.tonestack",
+        "poweramp",
+        "eqs"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "eqs.fs31_25": 0,
+        "eqs.freq31_25": 31.25,
+        "eqs.Qs31_25": 50,
+        "eqs.fs62_5": 0,
+        "eqs.freq62_5": 62.5,
+        "eqs.Qs62_5": 50,
+        "eqs.fs125": 0,
+        "eqs.freq125": 125,
+        "eqs.Qs125": 50,
+        "eqs.fs250": 0,
+        "eqs.freq250": 250,
+        "eqs.Qs250": 50,
+        "eqs.fs500": 0,
+        "eqs.freq500": 500,
+        "eqs.Qs500": 50,
+        "eqs.fs1k": 0,
+        "eqs.freq1k": 1000,
+        "eqs.Qs1k": 50,
+        "eqs.fs2k": 0,
+        "eqs.freq2k": 2000,
+        "eqs.Qs2k": 50,
+        "eqs.fs4k": 0,
+        "eqs.freq4k": 4000,
+        "eqs.Qs4k": 50,
+        "eqs.fs8k": 0,
+        "eqs.freq8k": 8000,
+        "eqs.Qs8k": 50,
+        "eqs.fs16k": 0,
+        "eqs.freq16k": 2000,
+        "eqs.Qs16k": 50,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "volume",
+          "label": "Volume",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -20
+                ],
+                [
+                  0.5,
+                  -8
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            },
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  -20
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  15
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mid",
+          "label": "Mid",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Middle",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "presence",
+          "label": "Presence",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "eqs.fs16k",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  3
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.8,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -24
+                ],
+                [
+                  0.5,
+                  -9
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marshall-jcm800",
+      "recipeId": "jcm800",
+      "name": "Marshall JCM800 Lead 2203",
+      "accuracy": "Circuit-based foundation",
+      "limitation": "Dedicated JCM800 preamp with a related Plexi power circuit; Presence approximates feedback with EQ.",
+      "calibrationStatus": "Engineering starting point; listening and hardware performance validation pending.",
+      "tube": "noamp",
+      "tonestack": "JCM-800",
+      "poweramp": "plexiel34",
+      "modules": [
+        "JCM800Pre",
+        "amp.tonestack",
+        "poweramp",
+        "eqs"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "eqs.fs31_25": 0,
+        "eqs.freq31_25": 31.25,
+        "eqs.Qs31_25": 50,
+        "eqs.fs62_5": 0,
+        "eqs.freq62_5": 62.5,
+        "eqs.Qs62_5": 50,
+        "eqs.fs125": 0,
+        "eqs.freq125": 125,
+        "eqs.Qs125": 50,
+        "eqs.fs250": 0,
+        "eqs.freq250": 250,
+        "eqs.Qs250": 50,
+        "eqs.fs500": 0,
+        "eqs.freq500": 500,
+        "eqs.Qs500": 50,
+        "eqs.fs1k": 0,
+        "eqs.freq1k": 1000,
+        "eqs.Qs1k": 50,
+        "eqs.fs2k": 0,
+        "eqs.freq2k": 2000,
+        "eqs.Qs2k": 50,
+        "eqs.fs4k": 0,
+        "eqs.freq4k": 4000,
+        "eqs.Qs4k": 50,
+        "eqs.fs8k": 0,
+        "eqs.freq8k": 8000,
+        "eqs.Qs8k": 50,
+        "eqs.fs16k": 0,
+        "eqs.freq16k": 2000,
+        "eqs.Qs16k": 50,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "gain",
+          "label": "Gain",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "JCM800Pre.P6v",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mid",
+          "label": "Mid",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Middle",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "presence",
+          "label": "Presence",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "eqs.fs16k",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  3
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "master",
+          "label": "Master",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  -30
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  20
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.8,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -24
+                ],
+                [
+                  0.5,
+                  -9
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marshall-jcm900",
+      "recipeId": "extra_jcm900",
+      "name": "Marshall JCM900 Master 2100-style",
+      "accuracy": "Restricted approximation",
+      "limitation": "JCM800 preamp substitutes for the JCM900 gain and clipping circuits.",
+      "calibrationStatus": "Engineering starting point; listening and hardware performance validation pending.",
+      "tube": "noamp",
+      "tonestack": "JCM-800",
+      "poweramp": "plexiel34",
+      "modules": [
+        "JCM800Pre",
+        "amp.tonestack",
+        "poweramp",
+        "eqs"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "eqs.fs31_25": 0,
+        "eqs.freq31_25": 31.25,
+        "eqs.Qs31_25": 50,
+        "eqs.fs62_5": 0,
+        "eqs.freq62_5": 62.5,
+        "eqs.Qs62_5": 50,
+        "eqs.fs125": 0,
+        "eqs.freq125": 125,
+        "eqs.Qs125": 50,
+        "eqs.fs250": 0,
+        "eqs.freq250": 250,
+        "eqs.Qs250": 50,
+        "eqs.fs500": 0,
+        "eqs.freq500": 500,
+        "eqs.Qs500": 50,
+        "eqs.fs1k": 0,
+        "eqs.freq1k": 1000,
+        "eqs.Qs1k": 50,
+        "eqs.fs2k": 0,
+        "eqs.freq2k": 2000,
+        "eqs.Qs2k": 50,
+        "eqs.fs4k": 0,
+        "eqs.freq4k": 4000,
+        "eqs.Qs4k": 50,
+        "eqs.fs8k": 0,
+        "eqs.freq8k": 8000,
+        "eqs.Qs8k": 50,
+        "eqs.fs16k": 0,
+        "eqs.freq16k": 2000,
+        "eqs.Qs16k": 50,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "gain",
+          "label": "Gain",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "JCM800Pre.P6v",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mid",
+          "label": "Mid",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Middle",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "presence",
+          "label": "Presence",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "eqs.fs16k",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  3
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "master",
+          "label": "Master",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  -30
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  20
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.8,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -24
+                ],
+                [
+                  0.5,
+                  -9
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marshall-superlead",
+      "recipeId": "extra_plexi",
+      "name": "Marshall Super Lead / Plexi-style",
+      "accuracy": "Circuit-based foundation",
+      "limitation": "Generic preamp and provisional JCM800-family EQ are not the complete Super Lead circuit.",
+      "calibrationStatus": "Engineering starting point; listening and hardware performance validation pending.",
+      "tube": "12ax7",
+      "tonestack": "JCM-800",
+      "poweramp": "plexiel34",
+      "modules": [
+        "amp.tonestack",
+        "poweramp",
+        "eqs"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "eqs.fs31_25": 0,
+        "eqs.freq31_25": 31.25,
+        "eqs.Qs31_25": 50,
+        "eqs.fs62_5": 0,
+        "eqs.freq62_5": 62.5,
+        "eqs.Qs62_5": 50,
+        "eqs.fs125": 0,
+        "eqs.freq125": 125,
+        "eqs.Qs125": 50,
+        "eqs.fs250": 0,
+        "eqs.freq250": 250,
+        "eqs.Qs250": 50,
+        "eqs.fs500": 0,
+        "eqs.freq500": 500,
+        "eqs.Qs500": 50,
+        "eqs.fs1k": 0,
+        "eqs.freq1k": 1000,
+        "eqs.Qs1k": 50,
+        "eqs.fs2k": 0,
+        "eqs.freq2k": 2000,
+        "eqs.Qs2k": 50,
+        "eqs.fs4k": 0,
+        "eqs.freq4k": 4000,
+        "eqs.Qs4k": 50,
+        "eqs.fs8k": 0,
+        "eqs.freq8k": 8000,
+        "eqs.Qs8k": 50,
+        "eqs.fs16k": 0,
+        "eqs.freq16k": 2000,
+        "eqs.Qs16k": 50,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "volume",
+          "label": "Volume",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -20
+                ],
+                [
+                  0.5,
+                  -8
+                ],
+                [
+                  1,
+                  8
+                ]
+              ]
+            },
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  -20
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  15
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mid",
+          "label": "Mid",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Middle",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "presence",
+          "label": "Presence",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "eqs.fs16k",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  3
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.8,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -24
+                ],
+                [
+                  0.5,
+                  -9
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orange-dark-terror",
+      "recipeId": "extra_orange",
+      "name": "Orange Dark Terror-style",
+      "accuracy": "Circuit-based foundation",
+      "limitation": "Generic preamp; Shape is an approximate continuous multiband EQ macro, not the original circuit.",
+      "calibrationStatus": "Engineering starting point; listening and hardware performance validation pending.",
+      "tube": "12ax7",
+      "tonestack": null,
+      "poweramp": "orangedarkterror",
+      "modules": [
+        "eqs",
+        "poweramp"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "eqs.fs31_25": 0,
+        "eqs.freq31_25": 31.25,
+        "eqs.Qs31_25": 50,
+        "eqs.fs62_5": 0,
+        "eqs.freq62_5": 62.5,
+        "eqs.Qs62_5": 50,
+        "eqs.fs125": 0,
+        "eqs.freq125": 125,
+        "eqs.Qs125": 50,
+        "eqs.fs250": 0,
+        "eqs.freq250": 250,
+        "eqs.Qs250": 50,
+        "eqs.fs500": 0,
+        "eqs.freq500": 500,
+        "eqs.Qs500": 50,
+        "eqs.fs1k": 0,
+        "eqs.freq1k": 1000,
+        "eqs.Qs1k": 50,
+        "eqs.fs2k": 0,
+        "eqs.freq2k": 2000,
+        "eqs.Qs2k": 50,
+        "eqs.fs4k": 0,
+        "eqs.freq4k": 4000,
+        "eqs.Qs4k": 50,
+        "eqs.fs8k": 0,
+        "eqs.freq8k": 8000,
+        "eqs.Qs8k": 50,
+        "eqs.fs16k": 0,
+        "eqs.freq16k": 16000,
+        "eqs.Qs16k": 50,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "gain",
+          "label": "Gain",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -20
+                ],
+                [
+                  0.5,
+                  -5
+                ],
+                [
+                  1,
+                  14
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "shape",
+          "label": "Shape",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "eqs.fs125",
+              "points": [
+                [
+                  0,
+                  -3
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  3
+                ]
+              ]
+            },
+            {
+              "parameter": "eqs.fs500",
+              "points": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  -4
+                ]
+              ]
+            },
+            {
+              "parameter": "eqs.fs1k",
+              "points": [
+                [
+                  0,
+                  4
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  -8
+                ]
+              ]
+            },
+            {
+              "parameter": "eqs.fs4k",
+              "points": [
+                [
+                  0,
+                  -3
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  3
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "master",
+          "label": "Master",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  -30
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  20
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.8,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -24
+                ],
+                [
+                  0.5,
+                  -9
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sovtek-mig100",
+      "recipeId": "sovtek",
+      "name": "Sovtek MIG100H-style",
+      "accuracy": "Restricted approximation",
+      "limitation": "JCM800 preamp and Fender-derived SuperSonic power circuit substitute for MIG100H circuitry.",
+      "calibrationStatus": "Engineering starting point; listening and hardware performance validation pending.",
+      "tube": "noamp",
+      "tonestack": "MIG 100 H",
+      "poweramp": "supersonic",
+      "modules": [
+        "JCM800Pre",
+        "amp.tonestack",
+        "poweramp",
+        "eqs"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "eqs.fs31_25": 0,
+        "eqs.freq31_25": 31.25,
+        "eqs.Qs31_25": 50,
+        "eqs.fs62_5": 0,
+        "eqs.freq62_5": 62.5,
+        "eqs.Qs62_5": 50,
+        "eqs.fs125": 0,
+        "eqs.freq125": 125,
+        "eqs.Qs125": 50,
+        "eqs.fs250": 0,
+        "eqs.freq250": 250,
+        "eqs.Qs250": 50,
+        "eqs.fs500": 0,
+        "eqs.freq500": 500,
+        "eqs.Qs500": 50,
+        "eqs.fs1k": 0,
+        "eqs.freq1k": 1000,
+        "eqs.Qs1k": 50,
+        "eqs.fs2k": 0,
+        "eqs.freq2k": 2000,
+        "eqs.Qs2k": 50,
+        "eqs.fs4k": 0,
+        "eqs.freq4k": 4000,
+        "eqs.Qs4k": 50,
+        "eqs.fs8k": 0,
+        "eqs.freq8k": 8000,
+        "eqs.Qs8k": 50,
+        "eqs.fs16k": 0,
+        "eqs.freq16k": 2000,
+        "eqs.Qs16k": 50,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "gain",
+          "label": "Gain",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "JCM800Pre.P6v",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mid",
+          "label": "Mid",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Middle",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "presence",
+          "label": "Presence",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "eqs.fs16k",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  3
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "master",
+          "label": "Master",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  -30
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  20
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.8,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -24
+                ],
+                [
+                  0.5,
+                  -9
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vox-ac15",
+      "recipeId": "ac15",
+      "name": "Vox AC15-style",
+      "accuracy": "Family approximation",
+      "limitation": "Orange push-pull EL84 power circuit is a substitute; target AC15 revision remains unspecified.",
+      "calibrationStatus": "Engineering starting point; listening and hardware performance validation pending.",
+      "tube": "12ax7",
+      "tonestack": "AC-15",
+      "poweramp": "orangedarkterror",
+      "modules": [
+        "amp.tonestack",
+        "poweramp"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "gain",
+          "label": "Gain",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -20
+                ],
+                [
+                  0.5,
+                  -8
+                ],
+                [
+                  1,
+                  8
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "master",
+          "label": "Master",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  -30
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  20
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.8,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -24
+                ],
+                [
+                  0.5,
+                  -9
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vox-ac30",
+      "recipeId": "ac30",
+      "name": "Vox AC30-style",
+      "accuracy": "Family approximation",
+      "limitation": "Orange EL84 circuit differs in bias, feedback, phase inversion and supply behaviour.",
+      "calibrationStatus": "Engineering starting point; listening and hardware performance validation pending.",
+      "tube": "12ax7",
+      "tonestack": "AC-30",
+      "poweramp": "orangedarkterror",
+      "modules": [
+        "amp.tonestack",
+        "poweramp"
+      ],
+      "fixed": {
+        "gxdistortion.drive": 0,
+        "gxdistortion.wet_dry": 0,
+        "amp2.stage1.Pregain": -6,
+        "amp2.stage2.gain1": 0,
+        "amp.tonestack.Bass": 0.5,
+        "amp.tonestack.Middle": 0.5,
+        "amp.tonestack.Treble": 0.5,
+        "poweramp.Pregain": 0,
+        "poweramp.Gain": 0,
+        "amp.highgain": 0,
+        "amp.bass_boost.on_off": 0,
+        "amp.feed_on_off": 0,
+        "noise_gate.on_off": 0,
+        "antyfizz.on_off": 0,
+        "pre.on_off": 0
+      },
+      "controls": [
+        {
+          "id": "gain",
+          "label": "Gain",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp2.stage1.Pregain",
+              "points": [
+                [
+                  0,
+                  -20
+                ],
+                [
+                  0.5,
+                  -10
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "label": "Bass",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Bass",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treble",
+          "label": "Treble",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "amp.tonestack.Treble",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "master",
+          "label": "Master",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Pregain",
+              "points": [
+                [
+                  0,
+                  -30
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  1,
+                  20
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level",
+          "label": "Level",
+          "default": 0.8,
+          "min": 0,
+          "max": 1,
+          "step": 0.001,
+          "targets": [
+            {
+              "parameter": "poweramp.Gain",
+              "points": [
+                [
+                  0,
+                  -24
+                ],
+                [
+                  0.5,
+                  -9
+                ],
+                [
+                  1,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

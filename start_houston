@@ -1,0 +1,177 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+default_artemis_home() {
+  if [[ -n "${ARTEMIS_HOME:-}" ]]; then
+    printf '%s\n' "$ARTEMIS_HOME"
+  elif [[ -n "${HOME:-}" && "$HOME" != "/root" ]]; then
+    printf '%s\n' "$HOME"
+  elif getent passwd artemis >/dev/null 2>&1; then
+    getent passwd artemis | cut -d: -f6
+  else
+    printf '%s\n' "${HOME:-.}"
+  fi
+}
+
+export ARTEMIS_HOME="$(default_artemis_home)"
+ROTATE_SCRIPT="${HOUSTON_ROTATE_SCRIPT:-$ARTEMIS_HOME/rotate.sh}"
+
+log() {
+  printf '[%s] %s\n' "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" "$*"
+}
+
+setting_disabled() {
+  case "${1:-}" in
+    0|false|False|FALSE|no|No|NO|off|Off|OFF)
+      return 0
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+}
+
+wayland_output() {
+  local output="${HOUSTON_WAYLAND_OUTPUT:-${ARTEMIS_WAYLAND_OUTPUT:-}}"
+
+  if [[ -z "$output" ]] && command -v wlr-randr >/dev/null 2>&1; then
+    output="$(wlr-randr | awk '/^[^[:space:]]/ { print $1; exit }')"
+  fi
+
+  printf '%s\n' "$output"
+}
+
+rotate_wayland_display() {
+  if [[ -z "${WAYLAND_DISPLAY:-}" ]]; then
+    return 0
+  fi
+
+  if setting_disabled "${HOUSTON_WAYLAND_ROTATION:-1}"; then
+    log "Wayland display rotation disabled"
+    return 0
+  fi
+
+  if ! command -v wlr-randr >/dev/null 2>&1; then
+    log "wlr-randr not found; skipping Wayland display rotation"
+    return 0
+  fi
+
+  local transform="${HOUSTON_WAYLAND_TRANSFORM:-${ARTEMIS_WAYLAND_TRANSFORM:-}}"
+  if [[ -z "$transform" ]]; then
+    log "No Wayland display rotation configured; skipping display rotation"
+    return 0
+  fi
+
+  local output
+  output="$(wayland_output)"
+
+  if [[ -z "$output" ]]; then
+    log "No Wayland output found; skipping display rotation"
+    return 0
+  fi
+
+  log "Applying Wayland display rotation: output=$output transform=$transform"
+  wlr-randr --output "$output" --transform "$transform"
+}
+
+configure_labwc_touch() {
+  if [[ -z "${WAYLAND_DISPLAY:-}" ]]; then
+    return 0
+  fi
+
+  local touch_map="${HOUSTON_LABWC_TOUCH_MAP:-${ARTEMIS_LABWC_TOUCH_MAP:-}}"
+  if [[ -z "$touch_map" ]]; then
+    log "No labwc touch mapping configured; skipping labwc touch mapping"
+    return 0
+  fi
+
+  if setting_disabled "$touch_map"; then
+    log "labwc touch mapping disabled"
+    return 0
+  fi
+
+  if ! command -v wlr-randr >/dev/null 2>&1; then
+    log "wlr-randr not found; skipping labwc touch mapping"
+    return 0
+  fi
+
+  local output
+  output="$(wayland_output)"
+
+  if [[ -z "$output" ]]; then
+    log "No Wayland output found; skipping labwc touch mapping"
+    return 0
+  fi
+
+  local config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+  local rc_file="${HOUSTON_LABWC_CONFIG_FILE:-${ARTEMIS_LABWC_CONFIG_FILE:-$config_home/labwc/rc.xml}}"
+  local rc_dir
+  rc_dir="$(dirname "$rc_file")"
+  local mouse_emulation_setting="${HOUSTON_LABWC_TOUCH_MOUSE_EMULATION:-${ARTEMIS_LABWC_TOUCH_MOUSE_EMULATION:-no}}"
+  local mouse_emulation=no
+  case "$mouse_emulation_setting" in
+    1|true|True|TRUE|yes|Yes|YES|on|On|ON) mouse_emulation=yes ;;
+  esac
+  local touch_line="  <touch mapToOutput=\"$output\" mouseEmulation=\"$mouse_emulation\" />"
+
+  mkdir -p "$rc_dir"
+
+  if [[ ! -s "$rc_file" ]]; then
+    cat > "$rc_file" <<EOF
+<?xml version="1.0"?>
+<labwc_config>
+$touch_line
+</labwc_config>
+EOF
+  else
+    local tmp
+    tmp="$(mktemp "$rc_file.XXXXXX")"
+
+    if grep -Eq '^[[:space:]]*<touch([[:space:]][^>]*)?/?>' "$rc_file"; then
+      awk -v replacement="$touch_line" '
+        /^[[:space:]]*<touch([[:space:]][^>]*)?\/?>/ && !done {
+          print replacement
+          done = 1
+          next
+        }
+        { print }
+      ' "$rc_file" > "$tmp"
+    elif grep -q '</labwc_config>' "$rc_file"; then
+      awk -v replacement="$touch_line" '
+        /<\/labwc_config>/ && !done {
+          print replacement
+          done = 1
+        }
+        { print }
+      ' "$rc_file" > "$tmp"
+    else
+      rm -f "$tmp"
+      log "labwc config has no labwc_config root; skipping touch mapping: $rc_file"
+      return 0
+    fi
+
+    if cmp -s "$tmp" "$rc_file"; then
+      rm -f "$tmp"
+    else
+      mv "$tmp" "$rc_file"
+    fi
+  fi
+
+  log "Configured labwc touch mapping: output=$output rc_file=$rc_file"
+  labwc --reconfigure >/dev/null 2>&1 || true
+}
+
+log "Preparing Houston startup"
+
+if [[ -x "$ROTATE_SCRIPT" ]]; then
+  "$ROTATE_SCRIPT" || log "Display rotation helper failed; continuing"
+fi
+
+rotate_wayland_display || log "Wayland display rotation failed; continuing"
+configure_labwc_touch || log "labwc touch mapping failed; continuing"
+
+log "Launching Houston runtime"
+exec "$SCRIPT_DIR/bin/run.sh" "$@"

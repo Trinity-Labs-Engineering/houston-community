@@ -1,0 +1,42 @@
+.sample-pads {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  overflow-y: auto;
+  background: var(--app-surface);
+  color: white;
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+.sample-pads header, .pad-field, .pad-banks { display: flex; gap: 10px; align-items: stretch; }
+.sample-pads header { align-items: center; justify-content: space-between; }
+.sample-pads h2 { font-size: 2.25rem; }
+.sample-pads button { font: inherit; }
+.sample-pads header button, .pad-banks button, .sample-pads [role=alert] button {
+  min-height: 52px;
+  padding: 6px 24px;
+  background: var(--app-surface-panel);
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+}
+.sample-pads button[aria-pressed=true] { background: #F15025; color: #121212; }
+.sample-pads button:disabled { opacity: .45; }
+.pad-controls { flex: 1; display: grid; grid-template-columns: minmax(140px, 27%) minmax(0, 1fr); gap: 12px; }
+.pad-volume, .pad-field { border-radius: 16px; background: var(--app-surface-panel); }
+.pad-volume { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; padding: 8px; }
+.pad-pot { width: min(75%, 16vh); }
+.pad-volume output { font-size: 1.85rem; font-variant-numeric: tabular-nums; }
+.pad-settings { display: grid; grid-auto-rows: minmax(54px, 1fr); gap: 8px; min-width: 0; }
+.pad-field { align-items: stretch; padding: 4px; }
+.pad-field > span { align-self: center; padding-inline: 8px; }
+.pad-field .choice-stepper { flex: 1; }
+.pad-field .choice-stepper button { min-height: 48px; }
+.pad-field .choice-stepper span { max-height: 3.4em; overflow-y: auto; }
+.pad-banks button { flex: 1; font-size: 1.8rem; }
+.pad-current.pad-import { font-size: 19px; line-height: 1.1; }
+.pad-current { flex: 1; min-width: 0; text-align: center; overflow-wrap: anywhere; }
+.sample-pads [role=alert] { display: flex; align-items: center; gap: 12px; }

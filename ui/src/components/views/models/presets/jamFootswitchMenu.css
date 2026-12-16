@@ -1,0 +1,69 @@
+.jam-footswitch-menu {
+  container-type: size;
+  height: 100%;
+  min-height: 0;
+  color-scheme: dark;
+  color: #ececec;
+}
+.jam-footswitch-surface {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 3cqh, 18px);
+  height: 100%;
+  padding: clamp(10px, 2cqw, 24px);
+  overflow: auto;
+  border: 1px solid #ffffff29;
+  border-radius: 24px;
+  background: #202020;
+  box-shadow: inset 0 1px 0 #ffffff18, 0 12px 32px #0003;
+}
+.jam-footswitch-header { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.jam-footswitch-slot {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: clamp(44px, 16cqh, 64px); height: clamp(44px, 16cqh, 64px);
+  border-radius: 35%; font-size: clamp(24px, 4cqw, 34px); font-weight: 750;
+}
+.jam-footswitch-heading { min-width: 0; }
+.jam-footswitch-heading h2 { margin: 0; font-size: clamp(22px, 3.4cqw, 38px); font-weight: 700; line-height: 1.1; letter-spacing: -.5px; }
+.jam-footswitch-heading p { margin: 3px 0 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #ecececae; font-size: clamp(14px, 2cqw, 22px); line-height: 1.2; }
+.jam-footswitch-close {
+  display: grid; place-items: center; flex-shrink: 0; margin-left: auto;
+  width: clamp(48px, 17cqh, 64px); height: clamp(48px, 17cqh, 64px);
+  border: 1px solid var(--switch-flame); border-radius: 50%;
+  color: var(--switch-flame); background: color-mix(in srgb, var(--switch-flame) 14%, #1a1a1a);
+}
+.jam-footswitch-close svg { width: 62%; height: 62%; stroke-width: 3; }
+.jam-footswitch-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.5cqw, 18px); flex: 1; min-height: 0; }
+.jam-footswitch-choice {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start;
+  gap: clamp(6px, 2.5cqh, 16px); min-width: 0;
+  padding: clamp(10px, 1.8cqw, 22px); border: 1px solid color-mix(in srgb, var(--switch-accent) 32%, transparent);
+  border-radius: clamp(18px, 3cqw, 32px); text-align: left; color: #ececec;
+  background: color-mix(in srgb, var(--switch-accent) 16%, #202020);
+  box-shadow: inset 0 1px 0 #ffffff14;
+  transition: border-color 140ms, background 140ms;
+}
+.jam-footswitch-choice[aria-pressed="true"] { border-color: var(--switch-accent); background: color-mix(in srgb, var(--switch-accent) 28%, #202020); box-shadow: inset 0 0 0 1px var(--switch-accent); }
+.jam-footswitch-choice-check {
+  position: absolute; top: 10px; right: 10px; display: grid; place-items: center;
+  width: clamp(18px, 3cqw, 26px); height: clamp(18px, 3cqw, 26px); border-radius: 50%; border: 1px solid #ececec40;
+}
+.jam-footswitch-choice-check svg { width: 80%; height: 80%; stroke-width: 3; }
+.jam-footswitch-choice[aria-pressed="true"] .jam-footswitch-choice-check { background: var(--switch-accent); color: #151515; border-color: transparent; }
+.jam-footswitch-choice-icon { display: grid; place-items: center; width: clamp(36px, 17cqh, 68px); height: clamp(36px, 17cqh, 68px); flex-shrink: 0; border-radius: 50%; background: var(--switch-accent); color: #151515; }
+.jam-footswitch-choice-icon svg { width: 56%; height: 56%; }
+.jam-footswitch-choice-title { display: block; width: 100%; }
+.jam-footswitch-choice-title small { display: block; color: #ecececae; font-size: clamp(13px, 1.7cqw, 20px); line-height: 1.2; }
+.jam-footswitch-choice-title strong { display: block; margin-top: 2px; font-size: clamp(20px, 3.1cqw, 36px); font-weight: 700; line-height: 1.1; letter-spacing: -.4px; }
+.jam-footswitch-detail { margin-top: auto; font-size: clamp(18px, 2.475cqw, 28.5px); line-height: 1.25; color: #ecececbf; }
+.jam-footswitch-hold { display: grid; gap: 4px; width: 100%; }
+.jam-footswitch-hold > span { display: flex; align-items: center; gap: 5px; }
+.jam-footswitch-hold svg { width: 1em; height: 1em; flex-shrink: 0; }
+.jam-footswitch-hold-action { color: #ececec; overflow-wrap: anywhere; }
+.jam-footswitch-hold-icon { display: grid; place-items: center; width: 1em; height: 1em; flex-shrink: 0; }
+.jam-footswitch-hold-icon > :is(svg, span) { width: 100%; height: 100%; font-size: .8em; border-width: 1.5px; }
+.jam-footswitch-menu button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.jam-footswitch-menu button:focus-visible { outline: 3px solid #ececec; outline-offset: -5px; }
+.jam-footswitch-choice:hover { border-color: var(--switch-accent); }
+.jam-footswitch-close:hover { background: color-mix(in srgb, var(--switch-flame) 28%, #1a1a1a); }
+@media (prefers-reduced-motion: reduce) { .jam-footswitch-choice { transition: none; } }

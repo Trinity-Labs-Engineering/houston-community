@@ -1,0 +1,27 @@
+/* Opt-in sizing for inline focus panels; callbacks and parameter ranges are shared. */
+.expression-assignment-inline { min-width: 0; border-color: #ffffff26; background: #1f1f1f; box-shadow: none; }
+.expression-assignment-inline .expression-assignment-control > div:first-child { font-size: 30px; line-height: 1.15; }
+.expression-assignment-inline .expression-assignment-control > div:last-child { font-size: 26px; }
+.expression-assignment-inline .expression-assignment-sources button,
+.expression-assignment-inline [aria-label="Expression direction"] button { min-width: 0; min-height: 80px; padding-inline: 6px; font-size: 24px; }
+.expression-assignment-inline .expression-assignment-subdivision button { min-width: 80px; width: 80px; min-height: 80px; height: 80px; }
+.expression-assignment-inline .expression-assignment-subdivision > div > div:first-child { font-size: 22px; }
+.expression-assignment-inline .expression-assignment-subdivision > div > div:last-child { font-size: 18px; }
+.expression-assignment-inline .expression-assignment-manual-input { gap: 8px; }
+.expression-assignment-inline .expression-assignment-manual-input input { min-width: 0; height: 80px; font-size: 30px; }
+.expression-assignment-inline .expression-assignment-manual-input button { min-width: 80px; min-height: 80px; padding-inline: 10px; font-size: 22px; }
+.expression-assignment-inline .expression-assignment-help { font-size: 18px; line-height: 1.35; }
+.expression-assignment-inline button:focus-visible,
+.expression-assignment-inline input:focus-visible { outline: 3px solid var(--app-highlight); outline-offset: -3px; }
+@media (max-width: 1100px) {
+  .expression-assignment-inline[data-clock-eligible="true"] .expression-assignment-sources { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .expression-assignment-inline .expression-assignment-control > div:first-child { font-size: 26px; }
+  .expression-assignment-inline .expression-assignment-control > div:last-child { font-size: 24px; }
+  .expression-assignment-inline [aria-label="Expression direction"] { grid-column: auto; }
+  .expression-assignment-inline .expression-assignment-subdivision button { min-width: 64px; width: 64px; }
+}
+
+.expression-assignment-inline .expression-assignment-control { min-height: 36px; }
+.expression-assignment-inline .expression-assignment-sources { margin-top: 10px; }
+.expression-assignment-inline .expression-assignment-range { margin-top: 10px; padding-top: 6px; }
+.expression-assignment-inline [aria-label="Expression direction"] { margin-top: 8px; }

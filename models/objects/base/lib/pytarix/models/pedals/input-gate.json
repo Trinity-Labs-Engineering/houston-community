@@ -1,0 +1,14 @@
+{
+    "id": "loop_input_gate",
+    "name": "Input Gate",
+    "type": "gate",
+    "color": "#343434",
+    "metadata": { "runtime_gtx_prefix": "loop_input_gate" },
+    "parameter_defs": [
+        {
+            "key": "threshold", "label": "Threshold", "display_name": "Threshold",
+            "gtx_name": "loop_input_gate.threshold", "pot_type": "Pot",
+            "min": 0.01, "max": 0.31, "step": 0.001, "default_value": 0.017
+        }
+    ]
+}

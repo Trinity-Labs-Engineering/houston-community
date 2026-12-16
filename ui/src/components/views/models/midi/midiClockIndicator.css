@@ -1,0 +1,24 @@
+.midi-clock-indicator { display: flex; align-items: center; justify-content: center; gap: 20px; width: 100%; height: 100%; min-width: 0; padding: 8px 12px; color: var(--app-topbar-text, #ececec); text-align: left; }
+button.midi-clock-indicator:hover { background: #ffffff0a; }
+button.midi-clock-indicator:focus-visible { outline: 3px solid var(--app-highlight, #F15025); outline-offset: -3px; }
+.midi-clock-indicator-signal { position: relative; display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; color: #b8b8b8; }
+.midi-clock-indicator-signal > svg { position: relative; width: 32px; height: 32px; }
+.midi-clock-indicator[data-midi-clock-locked="true"] .midi-clock-indicator-signal { color: #00c46e; }
+.midi-clock-indicator-beat { position: absolute; inset: 0; border-radius: 50%; background: #00c46e33; animation: midi-clock-navbar-beat 300ms ease-out; }
+.midi-clock-indicator-copy { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.midi-clock-indicator-heading { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 18px; min-width: 0; line-height: 1.1; }
+.midi-clock-indicator-heading strong { white-space: nowrap; font-size: 28px; }
+.midi-clock-indicator-tempo { white-space: nowrap; font-size: 28px; font-variant-numeric: tabular-nums; }
+.midi-clock-indicator-detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 20px; line-height: 1.2; opacity: .72; }
+.midi-clock-indicator-action { display: flex; align-items: center; gap: 10px; flex-shrink: 0; font-size: 21px; opacity: .8; }
+.midi-clock-indicator-action > span { white-space: nowrap; }
+.midi-clock-indicator-action > svg { width: 26px; height: 26px; }
+@keyframes midi-clock-navbar-beat { from { transform: scale(.65); opacity: 1; } to { transform: scale(1.05); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .midi-clock-indicator-beat { animation: none; } }
+@media (max-width: 1100px) {
+  .midi-clock-indicator { gap: 12px; padding-inline: 4px; }
+  .midi-clock-indicator-heading { column-gap: 12px; }
+  .midi-clock-indicator-heading strong, .midi-clock-indicator-tempo { font-size: 24px; }
+  .midi-clock-indicator-action > span { display: none; }
+  .midi-clock-indicator-detail { font-size: 18px; }
+}

@@ -1,0 +1,143 @@
+.capture-tone-pedal, .capture-stage-face, .virtual-input-blend, .input-gate-pedal, .input-gate-compact {
+  --knob-face: url('../../../../assets/artemis-ui-assets/pedal-focus/tone3000/background.png');
+  --knob-pointer: url('../../../../assets/artemis-ui-assets/pedal-focus/tone3000/input-gain.png');
+}
+.capture-tone-control { display: grid; justify-items: center; gap: 1cqw; font-size: 4.2cqw; font-weight: 700; text-transform: uppercase; }
+.capture-tone-control output { font-size: 3.7cqw; font-weight: 500; text-transform: none; font-variant-numeric: tabular-nums; }
+/* The focus artwork places a 44-unit input pot at (48, 82) on its 168 x 220 canvas. */
+.capture-tone-pot { position: relative; width: 90%; aspect-ratio: 1; border-radius: 50%; cursor: ns-resize; touch-action: none; user-select: none; }
+.capture-tone-pot:focus-visible { outline: 3px solid var(--app-highlight); outline-offset: 2px; }
+.capture-tone-pot .capture-pot-pointer { display: block; width: 100%; height: 100%; border-radius: inherit; pointer-events: none;
+  background: var(--knob-pointer) center 12.5% / 4.55% 15.15% no-repeat; }
+
+.capture-tone-pot::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: var(--knob-face) 20.97% 34.09% / 381.82% 500%;
+}
+.capture-tone-pedal[data-skin="ir"] .capture-tone-pot::before,
+.capture-tone-pedal[data-skin="ir"] .capture-pot-pointer,
+.capture-stage-face[data-skin="ir"] .capture-tone-pot::before,
+.capture-stage-face[data-skin="ir"] .capture-pot-pointer,
+.nam-pot-bank[data-bank="tone"] .capture-tone-pot::before,
+.nam-pot-bank[data-bank="tone"] .capture-pot-pointer { filter: invert(1); }
+
+.capture-stage-face {
+  --rim: #535754;
+  color: #ebe9dd;
+  border: 3px solid var(--rim);
+  background: linear-gradient(165deg, #252a2b, #171c1d 55%, #121718);
+  box-shadow: inset 0 0 0 2px #ffffff24, inset 0 0 0 5px #0003, 0 8px 18px #0004;
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  align-items: center;
+  width: min(100cqw, calc(100cqh * 1200 / 520));
+  aspect-ratio: 1200 / 520;
+  --rule: #595e5d;
+  --legend: #c9c9bf;
+  border-radius: 3% / 8%;
+}
+.capture-stage-face[data-skin="ir"] {
+  --rim: #a7a8aa;
+  --rule: #aaa4a1;
+  --legend: #565258;
+  color: #191922;
+  background: linear-gradient(165deg, #f8f4f1, #eee8e5 55%, #ded8d6);
+  box-shadow: inset 0 0 0 2px #fff9, inset 0 0 0 5px #0002, 0 8px 18px #0004;
+}
+.capture-stage-face .capture-tone-control {
+  min-width: 0;
+  align-content: center;
+  gap: .5cqw;
+  font-size: clamp(10px, 1.65cqw, 24px);
+  line-height: 1.15;
+  text-align: center;
+}
+.capture-stage-face .capture-tone-control output {
+  font-size: clamp(10px, 1.5cqw, 22px);
+  white-space: nowrap;
+}
+.cab-control-viewport {
+  display: grid;
+  container-type: size;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+}
+.nam-native-panel { width: 100%; height: 100%; min-width: 0; min-height: 0; }
+.nam-native-frame {
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  aspect-ratio: auto;
+  grid-template-columns: 23% minmax(0, 1fr);
+  border-radius: 12px;
+}
+.nam-face-brand {
+  min-width: 0;
+  margin: 0 8%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(1cqw, 4cqh);
+}
+.nam-face-brand svg { width: min(100%, 120cqh); }
+.nam-capture-thumbnail {
+  position: relative; width: min(100%, 76cqh); aspect-ratio: 1; overflow: hidden; border-radius: 5%;
+  background: #171c1d; container-type: inline-size;
+}
+.nam-face-brand > strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: min(2.4cqw, 11cqh);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nam-control-banks {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 2fr 3fr;
+  grid-template-rows: auto auto;
+  gap: min(.75cqw, 4cqh) 2cqw;
+  padding: 0 2cqw;
+  border-left: 1px solid var(--rule);
+}
+.nam-control-banks[data-shared-control] { grid-template-columns: 2fr 3fr 1.25fr; }
+.nam-pot-bank {
+  display: grid;
+  min-width: 0;
+  grid-row: span 2;
+  grid-template-columns: repeat(var(--nam-pot-count, 1), minmax(0, 1fr));
+  grid-template-rows: subgrid;
+}
+.nam-pot-bank[data-bank="gain"] { --nam-pot-count: 2; }
+.nam-pot-bank[data-bank="tone"] { --nam-pot-count: 3; }
+.nam-pot-bank > .capture-bank-label { grid-column: 1 / -1; white-space: nowrap; }
+.nam-pot-bank .capture-tone-pot { width: min(90%, 11.5cqw, 49cqh); }
+.nam-control-banks[data-shared-control] .capture-tone-pot { width: min(9.75cqw, 49cqh); }
+.nam-pot-bank .capture-tone-control { align-content: start; }
+/* Scale the printed controls and capture branding to fit the board slot. */
+.nam-native-frame[data-compact] { border-width: 1px; box-shadow: inset 0 0 0 1px #ffffff24; }
+.nam-native-frame[data-compact] .capture-tone-control { font-size: min(2.7cqw, 14cqh); }
+.nam-native-frame[data-compact] .capture-bank-label { font-size: min(2.2cqw, 12cqh); }
+.nam-native-frame[data-compact] .nam-capture-thumbnail > span { font-size: 11cqw; line-height: 1.1; }
+.nam-native-frame[data-compact] .nam-capture-thumbnail img[alt="TONE3000"] { width: 45%; top: 3%; right: 3%; padding: 2%; }
+.nam-native-frame[data-compact] .nam-capture-thumbnail span > span { padding: 2% 4%; }
+.nam-native-frame[data-compact] .nam-capture-thumbnail small { gap: 2%; }
+.nam-native-frame[data-compact] .nam-capture-thumbnail small img { width: 1em; height: 1em; }
+.capture-control-banks {
+  display: grid; height: 88%; padding: 0 6%; grid-template-rows: repeat(2, minmax(0, 1fr));
+  border-left: 1px solid var(--rule);
+}
+.capture-stage-face[data-skin="cab"] .capture-control-banks { grid-template-rows: 1fr; }
+.capture-pot-row { display: flex; flex-wrap: wrap; align-content: center; justify-content: space-evenly; row-gap: .45cqw; }
+.capture-pot-row > .capture-bank-label { width: 94%; }
+.capture-pot-row .capture-tone-control { flex: 0 1 30%; }
+.capture-pot-row .capture-tone-pot { width: 11.5cqw; }
+
+.capture-bank-label {
+  display: flex; align-items: center; justify-content: center; gap: .8cqw;
+  font-size: clamp(9px, 1.15cqw, 16px); font-weight: 700; letter-spacing: .12em;
+  line-height: 1.1; text-transform: uppercase; color: var(--legend);
+}
+.capture-bank-label::before, .capture-bank-label::after {
+  content: ''; height: 1px; background: var(--rule); flex: 1;
+}

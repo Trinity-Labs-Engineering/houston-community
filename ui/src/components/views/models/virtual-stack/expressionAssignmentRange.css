@@ -1,0 +1,16 @@
+.assignment-range-readout { position: relative; height: 112px; padding-top: 32px; touch-action: none; }
+.assignment-range-axis { position: relative; height: 80px; margin-inline: 80px; border-block: 1px solid transparent; }
+.assignment-range-span, .assignment-range-meter, .assignment-range-marker { position: absolute; inset-block: 0; pointer-events: none; }
+.assignment-range-span { inset-block: -1px; border-block: 1px solid #ffffff30; background: linear-gradient(#ffffff12, #ffffff12), #111; }
+.assignment-range-meter { inset-inline: 0; }
+.assignment-range-fill { height: 100%; background: #00c46e42; }
+.assignment-range-marker { width: 3px; margin-left: -1px; background: #00e785; }
+.assignment-range-handle { position: absolute; top: -1px; z-index: 2; display: grid; place-items: center; width: 80px; height: 80px; border: 2px solid #ececec80; border-radius: 12px; background: #303030; color: #ececec; touch-action: none; cursor: ew-resize; user-select: none; }
+.assignment-range-minimum { transform: translateX(-100%); border-right: 3px solid var(--app-highlight); }
+.assignment-range-maximum { border-left: 3px solid var(--app-highlight); }
+.assignment-range-handle[data-dragging="true"], .assignment-range-handle:focus-visible { outline: 3px solid var(--app-highlight); outline-offset: -3px; }
+.assignment-range-handle > * { pointer-events: none; }
+.assignment-range-handle > svg { width: 30px; height: 30px; margin-top: 20px; }
+.assignment-range-bound { position: absolute; top: 8px; left: 0; right: 0; text-align: center; font-size: 16px; line-height: 1; color: #c7c7c7; }
+.assignment-range-value { position: absolute; bottom: calc(100% + 7px); left: -8px; right: -8px; text-align: center; white-space: nowrap; font-size: 16px; line-height: 1; color: #c7c7c7; }
+.assignment-range-value output { color: #ececec; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }

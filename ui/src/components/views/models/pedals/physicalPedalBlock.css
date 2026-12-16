@@ -1,0 +1,57 @@
+.physical-pedal {
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 9%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22);
+  font-family: "Creato Display", sans-serif;
+  font-weight: 400;
+}
+
+.physical-pedal-print {
+  position: absolute;
+  inset: 4% 4% 23%;
+  display: grid;
+  grid-template-rows: 48% minmax(0, 1fr);
+  justify-items: center;
+  padding: 3% 3.5% 1%;
+  border: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 32%, transparent);
+  border-radius: 7cqw 7cqw 2cqw 2cqw;
+}
+
+.physical-pedal-symbol { width: 38%; height: 100%; }
+.physical-pedal-lettering {
+  display: grid;
+  align-items: center;
+  width: 100%;
+  min-height: 0;
+  text-align: center;
+}
+.physical-pedal [data-hardware-pedal-name] {
+  font-size: 16.5cqw;
+  line-height: .98;
+  letter-spacing: -.035em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.physical-pedal-lamp {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  transform: translateX(-50%);
+  width: 5.8cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #929297;
+  box-shadow: 0 0 0 max(1px, .8cqw) #28282b;
+  background: #36373b;
+}
+[data-pedal-led="on"] .physical-pedal-lamp { background: #fb704b; border-color: #ffb29c; }
+
+/* The board's edit and remove buttons share the bottom of each assigned tile. */
+.physical-pedal--board .physical-pedal-print { bottom: calc(3rem + 3%); }
+.physical-pedal--board .physical-pedal-lamp {
+  inset: 10% 10% auto auto;
+  transform: none;
+}

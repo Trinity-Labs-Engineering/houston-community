@@ -1,0 +1,993 @@
+[
+    {
+        "name": "Axface",
+        "pots": [
+            {
+                "display_name": "Attack",
+                "gtx_name": "axface.Attack",
+                "pot_type": "Pot",
+                "min_val": 0.4,
+                "max_val": 0.8
+            },
+            {
+                "display_name": "Level",
+                "gtx_name": "axface.Level",
+                "pot_type": "Pot",
+                "min_val": 0.4,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Smooth",
+                "gtx_name": "axface.Smooth",
+                "pot_type": "Pot",
+                "min_val": 0.2,
+                "max_val": 0.8
+            }
+        ]
+    },
+    {
+        "name": "B-Fuzz",
+        "pots": [
+            {
+                "display_name": "Drive",
+                "gtx_name": "bfuzz.Drive",
+                "pot_type": "Pot",
+                "min_val": 0.7,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Level",
+                "gtx_name": "bfuzz.Level",
+                "pot_type": "Pot",
+                "min_val": 0.7,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Thickness",
+                "gtx_name": "bfuzz.Thickness",
+                "pot_type": "Pot",
+                "min_val": 0.6,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Mix",
+                "gtx_name": "bfuzz.wet_dry",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 100.0
+            }
+        ]
+    },
+    {
+        "name": "Fuzz Freak",
+        "pots": [
+            {
+                "display_name": "Fuzz",
+                "gtx_name": "ffreak.Fuzz",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Gate",
+                "gtx_name": "ffreak.Gate",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Level",
+                "gtx_name": "ffreak.Level",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Tone",
+                "gtx_name": "ffreak.Tone",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Mix",
+                "gtx_name": "ffreak.wet_dry",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 100.0
+            }
+        ]
+    },
+    {
+        "name": "Foxey Lady",
+        "pots": [
+            {
+                "display_name": "Fuzz",
+                "gtx_name": "foxeylady.Fuzz",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Level",
+                "gtx_name": "foxeylady.Level",
+                "pot_type": "Pot",
+                "min_val": 0.3,
+                "max_val": 0.8
+            }
+        ]
+    },
+    {
+        "name": "Fuzz Master",
+        "pots": [
+            {
+                "display_name": "Level",
+                "gtx_name": "fumaster.Level",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Tone",
+                "gtx_name": "fumaster.Tone",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 0.99
+            },
+            {
+                "display_name": "Mix",
+                "gtx_name": "fumaster.wet_dry",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 100.0
+            }
+        ]
+    },
+    {
+        "name": "Fuzz Drive",
+        "pots": [
+            {
+                "display_name": "Distortion",
+                "gtx_name": "fuzzdrive.Distortion",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 0.99
+            },
+            {
+                "display_name": "Level",
+                "gtx_name": "fuzzdrive.Level",
+                "pot_type": "Pot",
+                "min_val": -10.0,
+                "max_val": 12.0
+            },
+            {
+                "display_name": "Mix",
+                "gtx_name": "fuzzdrive.wet_dry",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 100.0
+            }
+        ]
+    },
+    {
+        "name": "Fuzzface",
+        "pots": [
+            {
+                "display_name": "Fuzz",
+                "gtx_name": "fuzzface.Fuzz",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Level",
+                "gtx_name": "fuzzface.Level",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            }
+        ]
+    },
+    {
+        "name": "Fuzzface-FM",
+        "pots": [
+            {
+                "display_name": "Drive",
+                "gtx_name": "fuzzfacefm.Drive",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Fuzz",
+                "gtx_name": "fuzzfacefm.Fuzz",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Input",
+                "gtx_name": "fuzzfacefm.Input",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Level",
+                "gtx_name": "fuzzfacefm.Level",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            }
+        ]
+    },
+    {
+        "name": "Fuzzface-RM",
+        "pots": [
+            {
+                "display_name": "Fuzz",
+                "gtx_name": "fuzzfacerm.Fuzz",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Level",
+                "gtx_name": "fuzzfacerm.Level",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            }
+        ]
+    },
+    {
+        "name": "Ruiner",
+        "pots": [
+            {
+                "display_name": "Intensity",
+                "gtx_name": "ruin.Intensity",
+                "pot_type": "Pot",
+                "min_val": 0.005,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Level",
+                "gtx_name": "ruin.Level",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Mix",
+                "gtx_name": "ruin.wet_dry",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 100.0
+            }
+        ]
+    },
+    {
+        "name": "Sustainer",
+        "pots": [
+            {
+                "display_name": "Sustain",
+                "gtx_name": "susta.Sustain",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Volume",
+                "gtx_name": "susta.Volume",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            }
+        ]
+    },
+    {
+        "name": "Muff",
+        "pots": [
+            {
+                "display_name": "Level",
+                "gtx_name": "muff.Level",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 0.8
+            },
+            {
+                "display_name": "Tone",
+                "gtx_name": "muff.Tone",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            }
+        ]
+    },
+    {
+        "name": "Big Muff Pi",
+        "pots": [
+            {
+                "display_name": "Sustain",
+                "gtx_name": "bmp.Sustain",
+                "pot_type": "Pot",
+                "min_val": 0.3,
+                "max_val": 0.9
+            },
+            {
+                "display_name": "Tone",
+                "gtx_name": "bmp.Tone",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Volume",
+                "gtx_name": "bmp.Volume",
+                "pot_type": "Pot",
+                "min_val": 0.3,
+                "max_val": 1.0
+            }
+        ]
+    },
+    {
+        "name": "Buzz",
+        "pots": [
+            {
+                "display_name": "Level",
+                "gtx_name": "buzz.Level",
+                "pot_type": "Pot",
+                "min_val": 0.3,
+                "max_val": 0.9
+            },
+            {
+                "display_name": "Mix",
+                "gtx_name": "buzz.wet_dry",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 100.0,
+                "default_val": 100.0
+            }
+        ]
+    },
+    {
+        "name": "Hornet",
+        "pots": [
+            {
+                "display_name": "Fuzz",
+                "gtx_name": "hornet.Fuzz",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Level",
+                "gtx_name": "hornet.Level",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            },
+            {
+                "display_name": "Sustain",
+                "gtx_name": "hornet.Sustain",
+                "pot_type": "Pot",
+                "min_val": 0.005,
+                "max_val": 1.0
+            }
+        ]
+    },
+    {
+        "name": "Scream",
+        "pots": [
+            {
+                "display_name": "Scream",
+                "gtx_name": "scream.Scream",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0
+            }
+        ]
+    },
+    {
+        "id": "audition_bias_fuzz",
+        "name": "Bias Fuzz",
+        "pots": [
+            {
+                "key": "drive",
+                "display_name": "Drive",
+                "gtx_name": "audition_bias_fuzz.drive",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.7,
+                "step": 0.01
+            },
+            {
+                "key": "gate",
+                "display_name": "Gate",
+                "gtx_name": "audition_bias_fuzz.gate",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.2,
+                "step": 0.01
+            },
+            {
+                "key": "compression",
+                "display_name": "Compression",
+                "gtx_name": "audition_bias_fuzz.compression",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.3,
+                "step": 0.01
+            },
+            {
+                "key": "stability",
+                "display_name": "Stability",
+                "gtx_name": "audition_bias_fuzz.stability",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 1.0,
+                "step": 0.01
+            },
+            {
+                "key": "level",
+                "display_name": "Level",
+                "gtx_name": "audition_bias_fuzz.level",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.4,
+                "step": 0.01
+            }
+        ]
+    },
+    {
+        "id": "audition_muff_1",
+        "name": "Muff Laboratory — 1 Stage",
+        "pots": [
+            {
+                "key": "sustain",
+                "display_name": "Sustain",
+                "gtx_name": "audition_muff.sustain",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "tone",
+                "display_name": "Tone",
+                "gtx_name": "audition_muff.tone",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "mids",
+                "display_name": "Mids",
+                "gtx_name": "audition_muff.mids",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "stages",
+                "display_name": "Stages",
+                "gtx_name": "audition_muff.stages",
+                "pot_type": "Stepped Pot",
+                "min_val": 1.0,
+                "max_val": 4.0,
+                "default_val": 1.0,
+                "step": 1.0,
+                "hidden": true
+            },
+            {
+                "key": "voicing",
+                "display_name": "Voicing",
+                "gtx_name": "audition_muff.voicing",
+                "pot_type": "Stepped Pot",
+                "min_val": 0.0,
+                "max_val": 9.0,
+                "default_val": 2.0,
+                "step": 1.0,
+                "value_labels": [
+                    "Triangle",
+                    "Ram’s Head ’73",
+                    "Ram’s Head ’75",
+                    "Russian",
+                    "Hoof",
+                    "AMZ 1",
+                    "AMZ 2",
+                    "Supercollider",
+                    "Flat Mids",
+                    "Bump Mids"
+                ]
+            },
+            {
+                "key": "harmonics",
+                "display_name": "Harmonics",
+                "gtx_name": "audition_muff.harmonics",
+                "pot_type": "Pot",
+                "min_val": 500.0,
+                "max_val": 22000.0,
+                "default_val": 1200.0,
+                "step": 10.0
+            },
+            {
+                "key": "smoothing",
+                "display_name": "Smoothing",
+                "gtx_name": "audition_muff.smoothing",
+                "pot_type": "Pot",
+                "min_val": -1.0,
+                "max_val": 1.0,
+                "default_val": 0.0,
+                "step": 0.01
+            },
+            {
+                "key": "level",
+                "display_name": "Level",
+                "gtx_name": "audition_muff.level",
+                "pot_type": "Pot",
+                "min_val": -30.0,
+                "max_val": 6.0,
+                "default_val": -12.0,
+                "step": 0.1
+            }
+        ]
+    },
+    {
+        "id": "audition_muff_2",
+        "name": "Muff Laboratory — 2 Stages",
+        "pots": [
+            {
+                "key": "sustain",
+                "display_name": "Sustain",
+                "gtx_name": "audition_muff.sustain",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "tone",
+                "display_name": "Tone",
+                "gtx_name": "audition_muff.tone",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "mids",
+                "display_name": "Mids",
+                "gtx_name": "audition_muff.mids",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "stages",
+                "display_name": "Stages",
+                "gtx_name": "audition_muff.stages",
+                "pot_type": "Stepped Pot",
+                "min_val": 1.0,
+                "max_val": 4.0,
+                "default_val": 2.0,
+                "step": 1.0,
+                "hidden": true
+            },
+            {
+                "key": "voicing",
+                "display_name": "Voicing",
+                "gtx_name": "audition_muff.voicing",
+                "pot_type": "Stepped Pot",
+                "min_val": 0.0,
+                "max_val": 9.0,
+                "default_val": 2.0,
+                "step": 1.0,
+                "value_labels": [
+                    "Triangle",
+                    "Ram’s Head ’73",
+                    "Ram’s Head ’75",
+                    "Russian",
+                    "Hoof",
+                    "AMZ 1",
+                    "AMZ 2",
+                    "Supercollider",
+                    "Flat Mids",
+                    "Bump Mids"
+                ]
+            },
+            {
+                "key": "harmonics",
+                "display_name": "Harmonics",
+                "gtx_name": "audition_muff.harmonics",
+                "pot_type": "Pot",
+                "min_val": 500.0,
+                "max_val": 22000.0,
+                "default_val": 1200.0,
+                "step": 10.0
+            },
+            {
+                "key": "smoothing",
+                "display_name": "Smoothing",
+                "gtx_name": "audition_muff.smoothing",
+                "pot_type": "Pot",
+                "min_val": -1.0,
+                "max_val": 1.0,
+                "default_val": 0.0,
+                "step": 0.01
+            },
+            {
+                "key": "level",
+                "display_name": "Level",
+                "gtx_name": "audition_muff.level",
+                "pot_type": "Pot",
+                "min_val": -30.0,
+                "max_val": 6.0,
+                "default_val": -12.0,
+                "step": 0.1
+            }
+        ]
+    },
+    {
+        "id": "audition_muff_3",
+        "name": "Muff Laboratory — 3 Stages",
+        "pots": [
+            {
+                "key": "sustain",
+                "display_name": "Sustain",
+                "gtx_name": "audition_muff.sustain",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "tone",
+                "display_name": "Tone",
+                "gtx_name": "audition_muff.tone",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "mids",
+                "display_name": "Mids",
+                "gtx_name": "audition_muff.mids",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "stages",
+                "display_name": "Stages",
+                "gtx_name": "audition_muff.stages",
+                "pot_type": "Stepped Pot",
+                "min_val": 1.0,
+                "max_val": 4.0,
+                "default_val": 3.0,
+                "step": 1.0,
+                "hidden": true
+            },
+            {
+                "key": "voicing",
+                "display_name": "Voicing",
+                "gtx_name": "audition_muff.voicing",
+                "pot_type": "Stepped Pot",
+                "min_val": 0.0,
+                "max_val": 9.0,
+                "default_val": 2.0,
+                "step": 1.0,
+                "value_labels": [
+                    "Triangle",
+                    "Ram’s Head ’73",
+                    "Ram’s Head ’75",
+                    "Russian",
+                    "Hoof",
+                    "AMZ 1",
+                    "AMZ 2",
+                    "Supercollider",
+                    "Flat Mids",
+                    "Bump Mids"
+                ]
+            },
+            {
+                "key": "harmonics",
+                "display_name": "Harmonics",
+                "gtx_name": "audition_muff.harmonics",
+                "pot_type": "Pot",
+                "min_val": 500.0,
+                "max_val": 22000.0,
+                "default_val": 1200.0,
+                "step": 10.0
+            },
+            {
+                "key": "smoothing",
+                "display_name": "Smoothing",
+                "gtx_name": "audition_muff.smoothing",
+                "pot_type": "Pot",
+                "min_val": -1.0,
+                "max_val": 1.0,
+                "default_val": 0.0,
+                "step": 0.01
+            },
+            {
+                "key": "level",
+                "display_name": "Level",
+                "gtx_name": "audition_muff.level",
+                "pot_type": "Pot",
+                "min_val": -30.0,
+                "max_val": 6.0,
+                "default_val": -12.0,
+                "step": 0.1
+            }
+        ]
+    },
+    {
+        "id": "audition_muff_4",
+        "name": "Muff Laboratory — 4 Stages",
+        "pots": [
+            {
+                "key": "sustain",
+                "display_name": "Sustain",
+                "gtx_name": "audition_muff.sustain",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "tone",
+                "display_name": "Tone",
+                "gtx_name": "audition_muff.tone",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "mids",
+                "display_name": "Mids",
+                "gtx_name": "audition_muff.mids",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "stages",
+                "display_name": "Stages",
+                "gtx_name": "audition_muff.stages",
+                "pot_type": "Stepped Pot",
+                "min_val": 1.0,
+                "max_val": 4.0,
+                "default_val": 4.0,
+                "step": 1.0,
+                "hidden": true
+            },
+            {
+                "key": "voicing",
+                "display_name": "Voicing",
+                "gtx_name": "audition_muff.voicing",
+                "pot_type": "Stepped Pot",
+                "min_val": 0.0,
+                "max_val": 9.0,
+                "default_val": 2.0,
+                "step": 1.0,
+                "value_labels": [
+                    "Triangle",
+                    "Ram’s Head ’73",
+                    "Ram’s Head ’75",
+                    "Russian",
+                    "Hoof",
+                    "AMZ 1",
+                    "AMZ 2",
+                    "Supercollider",
+                    "Flat Mids",
+                    "Bump Mids"
+                ]
+            },
+            {
+                "key": "harmonics",
+                "display_name": "Harmonics",
+                "gtx_name": "audition_muff.harmonics",
+                "pot_type": "Pot",
+                "min_val": 500.0,
+                "max_val": 22000.0,
+                "default_val": 1200.0,
+                "step": 10.0
+            },
+            {
+                "key": "smoothing",
+                "display_name": "Smoothing",
+                "gtx_name": "audition_muff.smoothing",
+                "pot_type": "Pot",
+                "min_val": -1.0,
+                "max_val": 1.0,
+                "default_val": 0.0,
+                "step": 0.01
+            },
+            {
+                "key": "level",
+                "display_name": "Level",
+                "gtx_name": "audition_muff.level",
+                "pot_type": "Pot",
+                "min_val": -30.0,
+                "max_val": 6.0,
+                "default_val": -12.0,
+                "step": 0.1
+            }
+        ]
+    },
+    {
+        "id": "audition_fuzz_machine",
+        "name": "Fuzz Machine",
+        "pots": [
+            {
+                "key": "fuzz",
+                "display_name": "Fuzz",
+                "gtx_name": "audition_fuzz_machine.fuzz",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "mode",
+                "display_name": "Mode",
+                "gtx_name": "audition_fuzz_machine.mode",
+                "pot_type": "Stepped Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 1.0,
+                "step": 1.0,
+                "value_labels": [
+                    "1.5",
+                    "2"
+                ]
+            },
+            {
+                "key": "level",
+                "display_name": "Level",
+                "gtx_name": "audition_fuzz_machine.level",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.5,
+                "step": 0.01
+            }
+        ]
+    },
+    {
+        "id": "audition_percolator_stock",
+        "name": "Harmonic Percolator — Stock",
+        "pots": [
+            {
+                "key": "harmonics",
+                "display_name": "Harmonics",
+                "gtx_name": "audition_percolator.harmonics",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.7,
+                "step": 0.01
+            },
+            {
+                "key": "balance",
+                "display_name": "Balance",
+                "gtx_name": "audition_percolator.balance",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "clipping",
+                "display_name": "Clipping",
+                "gtx_name": "audition_percolator.clipping",
+                "pot_type": "Stepped Pot",
+                "min_val": 0.0,
+                "max_val": 2.0,
+                "default_val": 0.0,
+                "step": 1.0,
+                "value_labels": [
+                    "Germanium",
+                    "Open",
+                    "Silicon"
+                ]
+            },
+            {
+                "key": "version",
+                "display_name": "Mode",
+                "gtx_name": "audition_percolator.version",
+                "pot_type": "Stepped Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.0,
+                "step": 1.0,
+                "value_labels": [
+                    "Stock",
+                    "Alternate"
+                ]
+            }
+        ]
+    },
+    {
+        "id": "audition_percolator_alternate",
+        "name": "Harmonic Percolator — Alternate",
+        "pots": [
+            {
+                "key": "harmonics",
+                "display_name": "Harmonics",
+                "gtx_name": "audition_percolator.harmonics",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.7,
+                "step": 0.01
+            },
+            {
+                "key": "balance",
+                "display_name": "Balance",
+                "gtx_name": "audition_percolator.balance",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "clipping",
+                "display_name": "Clipping",
+                "gtx_name": "audition_percolator.clipping",
+                "pot_type": "Stepped Pot",
+                "min_val": 0.0,
+                "max_val": 2.0,
+                "default_val": 0.0,
+                "step": 1.0,
+                "value_labels": [
+                    "Germanium",
+                    "Open",
+                    "Silicon"
+                ]
+            },
+            {
+                "key": "version",
+                "display_name": "Mode",
+                "gtx_name": "audition_percolator.version",
+                "pot_type": "Stepped Pot",
+                "min_val": 0.0,
+                "max_val": 1.0,
+                "default_val": 1.0,
+                "step": 1.0,
+                "value_labels": [
+                    "Stock",
+                    "Alternate"
+                ]
+            }
+        ]
+    }
+]

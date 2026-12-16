@@ -1,0 +1,11 @@
+.amp-library-category-row {
+  display: grid;
+  /* The trailing rail balances the library navigation to centre TONE3000 on the handle. */
+  grid-template-columns: repeat(2, minmax(0, 1fr)) min(11.25rem, 16vw) minmax(0, 2fr) var(--library-rail-width, 0px);
+}
+
+.amp-library-category-row > button {
+  width: 100%;
+  min-width: 0;
+  font-size: 1.5rem;
+}

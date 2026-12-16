@@ -1,0 +1,630 @@
+[
+    {
+        "name": "Pitch Shift",
+        "pots": [
+            {
+                "display_name": "Detune",
+                "gtx_name": "smbPitchShift.semitone",
+                "pot_type": "Stepped Pot",
+                "step": 1,
+                "min_val": -12,
+                "max_val": 12
+            },
+            {
+                "display_name": "Dry",
+                "gtx_name": "smbPitchShift.dry",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 100.0
+            },
+            {
+                "display_name": "Wet",
+                "gtx_name": "smbPitchShift.wet",
+                "pot_type": "Pot",
+                "min_val": 0.0,
+                "max_val": 100.0
+            },
+            {
+                "key": "bass_mode",
+                "display_name": "Instrument",
+                "gtx_name": "smbPitchShift.bass_mode",
+                "pot_type": "Toggle",
+                "step": 1,
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0
+            }
+        ]
+    },
+    {
+        "name": "Dual Pitch",
+        "pots": [
+            {
+                "key": "voice1",
+                "display_name": "Voice 1",
+                "gtx_name": "dual_pitch.voice1",
+                "pot_type": "Stepped Pot",
+                "step": 1,
+                "min_val": -12,
+                "max_val": 12,
+                "default_val": -12
+            },
+            {
+                "key": "voice2",
+                "display_name": "Voice 2",
+                "gtx_name": "dual_pitch.voice2",
+                "pot_type": "Stepped Pot",
+                "step": 1,
+                "min_val": -12,
+                "max_val": 12,
+                "default_val": 12
+            },
+            {
+                "key": "level1",
+                "display_name": "V1 Level",
+                "gtx_name": "dual_pitch.level1",
+                "pot_type": "Pot",
+                "step": 1,
+                "min_val": 0,
+                "max_val": 100,
+                "default_val": 50
+            },
+            {
+                "key": "level2",
+                "display_name": "V2 Level",
+                "gtx_name": "dual_pitch.level2",
+                "pot_type": "Pot",
+                "step": 1,
+                "min_val": 0,
+                "max_val": 100,
+                "default_val": 50
+            },
+            {
+                "key": "dry",
+                "display_name": "Dry",
+                "gtx_name": "dual_pitch.dry",
+                "pot_type": "Pot",
+                "step": 1,
+                "min_val": 0,
+                "max_val": 100,
+                "default_val": 0
+            },
+            {
+                "key": "bass_mode",
+                "display_name": "Instrument",
+                "gtx_name": "dual_pitch.bass_mode",
+                "pot_type": "Toggle",
+                "step": 1,
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0
+            }
+        ]
+    },
+    {
+        "name": "Mono Chorus",
+        "pots": [
+            {
+                "display_name": "BPM",
+                "gtx_name": "chorus_mono.bpm",
+                "pot_type": "Tap Pot",
+                "min_val": 6,
+                "max_val": 360,
+                "key": "bpm",
+                "default_val": 120,
+                "step": 0.1,
+                "scale": "log"
+            },
+            {
+                "display_name": "Level",
+                "gtx_name": "chorus_mono.level",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 2,
+                "default_val": 0.7,
+                "step": 0.01
+            },
+            {
+                "display_name": "Mix",
+                "gtx_name": "chorus_mono.wet_dry",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 100,
+                "default_val": 100,
+                "step": 1
+            }
+        ]
+    },
+    {
+        "name": "Mono Flanger",
+        "pots": [
+            {
+                "display_name": "Depth",
+                "gtx_name": "flanger_mono.depth",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "key": "depth",
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "display_name": "BPM",
+                "gtx_name": "flanger_mono.lfobpm",
+                "pot_type": "Tap Pot",
+                "min_val": 3,
+                "max_val": 360,
+                "default_val": 12,
+                "step": 0.1,
+                "scale": "log"
+            },
+            {
+                "display_name": "Mix",
+                "gtx_name": "flanger_mono.wet_dry",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 100,
+                "default_val": 100,
+                "step": 1
+            }
+        ]
+    },
+    {
+        "name": "Mono Flanger Plus",
+        "pots": [
+            {
+                "display_name": "Depth",
+                "gtx_name": "flanger_mono_gx.depth",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 5,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "display_name": "Feedback",
+                "gtx_name": "flanger_mono_gx.feedback",
+                "pot_type": "Pot",
+                "min_val": -1,
+                "max_val": 1,
+                "default_val": -0.707,
+                "step": 0.01
+            },
+            {
+                "display_name": "BPM",
+                "gtx_name": "flanger_mono_gx.bpm",
+                "pot_type": "Tap Pot",
+                "min_val": 3,
+                "max_val": 360,
+                "key": "bpm",
+                "default_val": 6,
+                "step": 0.1,
+                "scale": "log"
+            },
+            {
+                "display_name": "Mix",
+                "gtx_name": "flanger_mono_gx.mix",
+                "pot_type": "Pot",
+                "min_val": -1,
+                "max_val": 1,
+                "default_val": 0,
+                "step": 0.1
+            },
+            {
+                "display_name": "Wet",
+                "gtx_name": "flanger_mono_gx.wet",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 100,
+                "default_val": 100,
+                "step": 1
+            },
+            {
+                "display_name": "Width",
+                "gtx_name": "flanger_mono_gx.width",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 10,
+                "default_val": 5,
+                "step": 0.01
+            }
+        ]
+    },
+    {
+        "name": "Mono Phaser",
+        "pots": [
+            {
+                "display_name": "Depth",
+                "gtx_name": "phaser_mono.depth",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "key": "depth",
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "display_name": "BPM",
+                "gtx_name": "phaser_mono.lfobpm",
+                "pot_type": "Tap Pot",
+                "min_val": 6,
+                "max_val": 360,
+                "default_val": 30,
+                "step": 0.1,
+                "scale": "log"
+            },
+            {
+                "display_name": "Mix",
+                "gtx_name": "phaser_mono.wet_dry",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 100,
+                "default_val": 100,
+                "step": 1
+            }
+        ]
+    },
+    {
+        "name": "Ring Modulator",
+        "pots": [
+            {
+                "display_name": "Mix",
+                "gtx_name": "ring_modulator.dry/wet",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 1.0,
+                "default_val": 0.5,
+                "step": 0.05
+            },
+            {
+                "display_name": "Freq",
+                "gtx_name": "ring_modulator.freq",
+                "pot_type": "Pot",
+                "min_val": 120.0,
+                "max_val": 1600.0,
+                "default_val": 240,
+                "step": 0.5,
+                "scale": "log"
+            }
+        ]
+    },
+    {
+        "name": "Tremolo",
+        "pots": [
+            {
+                "display_name": "Depth",
+                "gtx_name": "tremolo.depth",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0.75,
+                "step": 0.01
+            },
+            {
+                "display_name": "BPM",
+                "gtx_name": "tremolo.bpm",
+                "pot_type": "Tap Pot",
+                "min_val": 6,
+                "max_val": 360,
+                "key": "bpm",
+                "default_val": 240,
+                "step": 0.1,
+                "scale": "log"
+            },
+            {
+                "display_name": "Mix",
+                "gtx_name": "tremolo.wet_dry",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 100,
+                "default_val": 100,
+                "step": 1
+            }
+        ]
+    },
+    {
+        "name": "Mono Univibe",
+        "pots": [
+            {
+                "display_name": "Depth",
+                "gtx_name": "univibe_mono.depth",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0.37,
+                "step": 0.01
+            },
+            {
+                "display_name": "Feedback",
+                "gtx_name": "univibe_mono.fb",
+                "pot_type": "Pot",
+                "min_val": -1,
+                "max_val": 1,
+                "default_val": -0.6,
+                "step": 0.01
+            },
+            {
+                "display_name": "BPM",
+                "gtx_name": "univibe_mono.bpm",
+                "pot_type": "Tap Pot",
+                "min_val": 24,
+                "max_val": 360,
+                "key": "bpm",
+                "default_val": 264,
+                "step": 1,
+                "scale": "log"
+            },
+            {
+                "display_name": "Mix",
+                "gtx_name": "univibe_mono.wet_dry",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 1,
+                "step": 0.01
+            },
+            {
+                "display_name": "Width",
+                "gtx_name": "univibe_mono.width",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0.5,
+                "step": 0.01
+            }
+        ]
+    },
+    {
+        "id": "harmoniser",
+        "name": "Harmoniser",
+        "pots": [
+            {
+                "key": "tonic",
+                "display_name": "Tonic",
+                "gtx_name": "harmoniser.tonic",
+                "pot_type": "Stepped Pot",
+                "step": 1,
+                "min_val": 0,
+                "max_val": 11,
+                "default_val": 3
+            },
+            {
+                "key": "mode",
+                "display_name": "Mode",
+                "gtx_name": "harmoniser.mode",
+                "pot_type": "Stepped Pot",
+                "step": 1,
+                "min_val": 0,
+                "max_val": 6,
+                "default_val": 0
+            },
+            {
+                "key": "interval",
+                "display_name": "Interval",
+                "gtx_name": "harmoniser.interval",
+                "pot_type": "Stepped Pot",
+                "step": 1,
+                "min_val": -7,
+                "max_val": 7,
+                "default_val": 2
+            },
+            {
+                "key": "wet",
+                "display_name": "Wet",
+                "gtx_name": "harmoniser.wet",
+                "pot_type": "Pot",
+                "step": 1,
+                "min_val": 0,
+                "max_val": 100,
+                "default_val": 50
+            },
+            {
+                "key": "dry",
+                "display_name": "Dry",
+                "gtx_name": "harmoniser.dry",
+                "pot_type": "Pot",
+                "step": 1,
+                "min_val": 0,
+                "max_val": 100,
+                "default_val": 50
+            },
+            {
+                "key": "bass_mode",
+                "display_name": "Instrument",
+                "gtx_name": "harmoniser.bass_mode",
+                "pot_type": "Toggle",
+                "step": 1,
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0
+            }
+        ]
+    },
+    {
+        "id": "dual_harmoniser",
+        "name": "Dual Harmoniser",
+        "pots": [
+            {
+                "key": "tonic",
+                "display_name": "Tonic",
+                "gtx_name": "dual_harmoniser.tonic",
+                "pot_type": "Stepped Pot",
+                "step": 1,
+                "min_val": 0,
+                "max_val": 11,
+                "default_val": 3
+            },
+            {
+                "key": "mode",
+                "display_name": "Mode",
+                "gtx_name": "dual_harmoniser.mode",
+                "pot_type": "Stepped Pot",
+                "step": 1,
+                "min_val": 0,
+                "max_val": 6,
+                "default_val": 0
+            },
+            {
+                "key": "voice_1_interval",
+                "display_name": "Voice 1 Interval",
+                "gtx_name": "dual_harmoniser.voice1",
+                "pot_type": "Stepped Pot",
+                "step": 1,
+                "min_val": -7,
+                "max_val": 7,
+                "default_val": 2
+            },
+            {
+                "key": "voice_2_interval",
+                "display_name": "Voice 2 Interval",
+                "gtx_name": "dual_harmoniser.voice2",
+                "pot_type": "Stepped Pot",
+                "step": 1,
+                "min_val": -7,
+                "max_val": 7,
+                "default_val": 4
+            },
+            {
+                "key": "voice_mix",
+                "display_name": "Voice Mix",
+                "gtx_name": "dual_harmoniser.mix",
+                "pot_type": "Pot",
+                "step": 1,
+                "min_val": 0,
+                "max_val": 100,
+                "default_val": 50
+            },
+            {
+                "key": "dry",
+                "display_name": "Dry",
+                "gtx_name": "dual_harmoniser.dry",
+                "pot_type": "Pot",
+                "step": 1,
+                "min_val": 0,
+                "max_val": 100,
+                "default_val": 50
+            },
+            {
+                "key": "bass_mode",
+                "display_name": "Instrument",
+                "gtx_name": "dual_harmoniser.bass_mode",
+                "pot_type": "Toggle",
+                "step": 1,
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0
+            }
+        ]
+    },
+    {
+        "id": "phase90",
+        "name": "Phase 90",
+        "pots": [
+            {
+                "key": "rate",
+                "display_name": "Rate (Hz)",
+                "gtx_name": "phase90.rate",
+                "pot_type": "Pot",
+                "min_val": 0.1,
+                "max_val": 10,
+                "default_val": 0.5,
+                "step": 0.01,
+                "scale": "log"
+            },
+            {
+                "key": "level",
+                "display_name": "Level (dB)",
+                "gtx_name": "phase90.level",
+                "pot_type": "Pot",
+                "min_val": -20,
+                "max_val": 6,
+                "default_val": -5,
+                "step": 0.1
+            }
+        ]
+    },
+    {
+        "id": "harmonic_tremolo",
+        "name": "Harmonic Tremolo",
+        "pots": [
+            {
+                "key": "depth",
+                "display_name": "Depth",
+                "gtx_name": "harmonic_tremolo.depth",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0.75,
+                "step": 0.01
+            },
+            {
+                "key": "bpm",
+                "display_name": "BPM",
+                "gtx_name": "harmonic_tremolo.bpm",
+                "pot_type": "Tap Pot",
+                "min_val": 6,
+                "max_val": 360,
+                "default_val": 240,
+                "step": 0.1,
+                "scale": "log"
+            },
+            {
+                "key": "crossover",
+                "display_name": "Crossover (Hz)",
+                "gtx_name": "harmonic_tremolo.crossover",
+                "pot_type": "Pot",
+                "min_val": 200,
+                "max_val": 1600,
+                "default_val": 700,
+                "step": 1,
+                "scale": "log"
+            },
+            {
+                "key": "wet_dry",
+                "display_name": "Mix",
+                "gtx_name": "harmonic_tremolo.wet_dry",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 100,
+                "default_val": 100,
+                "step": 1
+            },
+            {
+                "key": "level",
+                "display_name": "Level (dB)",
+                "gtx_name": "harmonic_tremolo.level",
+                "pot_type": "Pot",
+                "min_val": -12,
+                "max_val": 6,
+                "default_val": 0,
+                "step": 0.1
+            }
+        ]
+    },
+    {
+        "name": "Virtual Capo",
+        "id": "virtual_capo",
+        "pots": [
+            {
+                "key": "semitone",
+                "display_name": "Transpose",
+                "gtx_name": "virtual_capo.semitone",
+                "pot_type": "Stepped Pot",
+                "step": 1,
+                "min_val": -12,
+                "max_val": 12,
+                "default_val": 2
+            },
+            {
+                "key": "bass_mode",
+                "display_name": "Instrument",
+                "gtx_name": "virtual_capo.bass_mode",
+                "pot_type": "Toggle",
+                "step": 1,
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0
+            }
+        ]
+    }
+]
