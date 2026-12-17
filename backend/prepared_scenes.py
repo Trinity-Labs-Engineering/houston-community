@@ -512,6 +512,8 @@ def _prepared_resource_references(
                         yield "nam", config, "nam_path"
                     if isinstance(config, dict) and config.get("ir_path"):
                         yield "ir", config, "ir_path"
+                    if isinstance(config, dict) and config.get("ltvir_path"):
+                        yield "ltvir", config, "ltvir_path"
 
 
 def _file_content_identity(path: Path) -> tuple[int, str] | None:
@@ -519,6 +521,18 @@ def _file_content_identity(path: Path) -> tuple[int, str] | None:
 
     try:
         before = path.stat()
+        if path.suffix == ".vir" and path.is_dir():
+            digest = sha256()
+            total = 0
+            for child in sorted(path.iterdir()):
+                if child.is_symlink() or not child.is_file():
+                    return None
+                identity = _file_content_identity(child)
+                if identity is None:
+                    return None
+                total += identity[0]
+                digest.update(json.dumps([child.name, identity]).encode())
+            return (total, digest.hexdigest()) if path.stat() == before and total else None
         if not path.is_file():
             return None
         digest = sha256()
@@ -543,6 +557,10 @@ def _file_stamp(path: str | Path) -> tuple[int, int, int, int, int] | None:
 
     try:
         info = Path(path).stat()
+        if str(path).endswith(".vir") and Path(path).is_dir():
+            members = tuple((f.name, f.lstat().st_mtime_ns, f.lstat().st_ctime_ns, f.lstat().st_size)
+                            for f in sorted(Path(path).iterdir()))
+            return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, hash(members)
     except OSError:
         return None
     return (
@@ -638,7 +656,7 @@ def _canonicalise_prepared_resource_identities(
         )
         for config, field, path in matching:
             if path != canonical:
-                aliases[resource_kind] += 1
+                aliases[resource_kind] = aliases.get(resource_kind, 0) + 1
             config[field] = canonical
     return aliases
 

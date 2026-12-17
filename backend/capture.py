@@ -320,10 +320,12 @@ class CaptureService:
             raise ToneError("Choose one to five different pedal loops from L1 to L5.")
         levels = capture_levels(params)
         kind = params.get("kind", "nam")
-        profile = params.get("profile", "quick")
         local = kind == "ltvir"
-        if kind not in ("nam", "ltvir") or (local and profile not in ("quick", "detail")):
-            raise ToneError("Choose a supported capture type and quality.")
+        profile = params.get("profile", "1k")
+        if local and profile not in ("1k", "2k", "4k"):
+            raise ToneError("Choose 1K, 2K or 4K modulation capture.")
+        if kind not in ("nam", "ltvir"):
+            raise ToneError("Choose a supported capture type.")
         account = None if local else self.client.capture_account(resolve=True)
         if not local and not account:
             raise ToneError("Connect your TONE3000 account in Houston Settings.")
@@ -429,7 +431,7 @@ class CaptureService:
                 def modulation_progress(**fields):
                     with self.lock:
                         if "stage" in fields:
-                            self.telemetry = {}
+                            self.telemetry = {k: self.telemetry[k] for k in ("sendDb", "returnDb") if k in self.telemetry}
                         if "peak" in fields:
                             fields["peakDb"] = peak_db(fields.pop("peak"))
                         self.telemetry.update(fields)

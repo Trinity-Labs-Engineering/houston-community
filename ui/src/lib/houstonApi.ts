@@ -1793,6 +1793,7 @@ function createHoustonApiClient(): HoustonApi {
   return {
     capture: {
       status: () => rpc('capture.status'),
+      rename: (id, name) => rpc('capture.rename', { id, name }),
       retry: id => rpc('capture.retry', { id }),
       remove: id => rpc('capture.remove', { id }),
       train: (id, name, pack) => rpc('capture.train', { id, name, ...pack }),

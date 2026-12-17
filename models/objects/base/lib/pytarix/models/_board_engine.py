@@ -1137,6 +1137,13 @@ class Pedalboard:
             if prefix in {"nam", "snam", "inline_ir"}:
                 pedal._profile_bypass = nam_profile.block_reason(
                     prefix, self._extract_nam_path(pedal))
+        captures = [p for p in desired_pedals if self._extract_gtx_prefix(p) == "ltvir"]
+        if len(captures) > 1:
+            raise ValueError("Only one Modulation Capture can run in each virtual loop.")
+        if prepare_only and captures and captures[0].enabled:
+            path = self._modulation_bank(captures[0])
+            self._notify_set("ltvir.prepare", "")
+            self._notify_set("ltvir.prepare", path)
         self._validate_amp_model_conflicts(desired)
         if cache_key is not None:
             self._normalized_scene_cache[cache_key] = self._clone_normalized_pedals(desired)
@@ -1411,6 +1418,8 @@ class Pedalboard:
                                     pedal,
                                     bool(pedal.enabled) and bool(resolved_path),
                                 )
+                            elif self._extract_gtx_prefix(pedal) == "ltvir" and previous.metadata.get("ltvir_path") != pedal.metadata.get("ltvir_path"):
+                                self._set_modulation_bank(pedal)
                             elif self._extract_gtx_prefix(pedal) == "inline_ir" and previous.metadata.get("ir_path") != pedal.metadata.get("ir_path"):
                                 self._set_inline_ir(pedal)
                             self._apply_changed_pedal_parameters(previous, pedal)
@@ -4907,12 +4916,32 @@ class Pedalboard:
         if self._standalone_nam_prefix(pedal):
             resolved_path = self._apply_standalone_nam_file(pedal)
             self._set_standalone_nam_enabled(pedal, bool(resolved_path))
+        elif prefix == "ltvir":
+            self._set_modulation_bank(pedal)
         elif prefix == "inline_ir":
             self._set_inline_ir(pedal)
         else:
             self._notify_set(f"{prefix}.on_off", 1)
         if prefix == "smbPitchShift":
             self._notify_set("smbPitchShift.latency", 1)
+
+    @staticmethod
+    def _modulation_bank(pedal):
+        path = Path(str(pedal.metadata.get("ltvir_path") or ""))
+        if (path.suffix != ".vir" or path.is_symlink() or not path.is_dir()
+                or path.resolve().parent != (LOCAL_DATA_DIR / "LTVIR").resolve()
+                or any(child.is_symlink() for child in path.iterdir())
+                or not (path / "metadata.json").is_file()
+                or not any((path / name).is_file() for name in ("snapshots.wav", "packed.wav", "basis.wav"))):
+            raise ValueError(f"Missing or incomplete modulation capture: {pedal.name}. Restore it or select another.")
+        return str(path.resolve())
+
+    def _set_modulation_bank(self, pedal):
+        known = getattr(self._sock, "parameter_ids", None)
+        if known and "ltvir.bank" not in known:
+            raise ValueError("This Guitarix build does not support Modulation Capture.")
+        self._notify_set("ltvir.bank", self._modulation_bank(pedal))
+        self._notify_set("ltvir.on_off", 1)
 
     def _set_inline_ir(self, pedal):
         path = self._resolve_stage_file(pedal.metadata.get("ir_path"), IR_FILE_EXTENSIONS)
@@ -4955,6 +4984,9 @@ class Pedalboard:
         if not prefix or pedal.type == "amp":
             return
         self._set_scene_resident(prefix, True)
+        if prefix == "ltvir" and enabled:
+            self._set_modulation_bank(pedal)
+            return
         if prefix == "inline_ir" and enabled:
             self._set_inline_ir(pedal)
             return

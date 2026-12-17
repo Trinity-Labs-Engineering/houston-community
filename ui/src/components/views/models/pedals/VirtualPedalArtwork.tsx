@@ -671,6 +671,19 @@ export function VirtualPedalArtwork({
   const origin = toneOrigin(pedal.metadata?.tone3000);
   const [failedImage, setFailedImage] = useState<string>();
   const hasImage = Boolean(origin?.image && failedImage !== origin.image);
+  if (pedal.metadata?.ltvir_path) return (
+    <div className={`pointer-events-none relative overflow-hidden rounded-[inherit] ${className}`}
+      style={{ backgroundColor: '#392b50', color: '#fff', containerType: 'inline-size', opacity: bypassed ? bypassedOpacity : 1 }}>
+      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 168 220" aria-hidden="true">
+        <rect x="4" y="4" width="160" height="212" rx="12" fill="none" stroke="#a996cc" />
+        {!interactive && <path d="M18 57 Q34 9 51 57 T84 57 T117 57 T150 57" stroke="#f2daff" fill="none" strokeWidth="4" />}
+        <circle cx="84" cy="177" r="20" fill="#242127" stroke="#cec8d5" strokeWidth="5" />
+        <circle cx="84" cy="177" r="12" fill="#827994" />
+        <circle cx="84" cy="139" r="4" fill={bypassed ? '#282331' : '#ff7755'} />
+      </svg>
+      <strong className="absolute inset-x-[7%] top-[43%] line-clamp-2 break-words text-center text-[9cqw] leading-tight">{pedal.name}</strong>
+    </div>
+  );
   const inlineIr = pedal.metadata?.runtime_gtx_prefix === 'inline_ir' || pedal.id === 'neural-inline-ir';
   // Library files can retain their download source even when the tone record or photo is missing.
   const metadata = pedal.metadata;

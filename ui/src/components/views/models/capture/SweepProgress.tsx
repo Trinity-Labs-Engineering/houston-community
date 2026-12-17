@@ -18,8 +18,12 @@ export function SweepProgress({ job, refresh }: { job?: CaptureJob; refresh: () 
     }
   }, [job?.elapsed, job?.peakDb]);
   const [error, setError] = useState('');
+  const local = job?.kind === 'ltvir';
+  const stageTitle = { scheduling: 'Analysing Modulation', levels: 'Calibrating Volume', calibrating: 'Calibrating Loop', detecting: 'Detecting Modulation',
+    measuring: 'Recording Modulation', fitting: 'Building Capture' }[job?.stage ?? 'calibrating'];
+  const duration = local ? Math.ceil(job.duration ?? 0) : 190;
   const elapsed = Math.floor(job?.elapsed ?? 0);
-  const active = job?.status === 'recording' && job.elapsed !== undefined;
+  const active = (local || job?.status === 'recording') && job?.elapsed !== undefined;
   const cancelled = stopping || job?.cancelling;
   async function cancel() {
     if (!job || cancelled) return;
@@ -34,17 +38,17 @@ export function SweepProgress({ job, refresh }: { job?: CaptureJob; refresh: () 
   return <Dialog.Root open><Dialog.Portal><Dialog.Overlay className="capture-overlay" />
     <Dialog.Content className="capture-dialog capture-progress" aria-describedby={undefined}
       onEscapeKeyDown={e => e.preventDefault()} onInteractOutside={e => e.preventDefault()}>
-      <header><Activity /><Dialog.Title>{cancelled ? 'Stopping Sweep' : active ? 'Recording Sweep' : 'Calibrating Capture'}</Dialog.Title></header>
-      <p>{job?.name}</p>
-      <div className="capture-time"><strong>{clock(elapsed)}</strong><span>/ 3:10</span></div>
-      <progress aria-label="Sweep progress" max={190} value={active || cancelled ? elapsed : undefined} />
+      <header><Activity /><Dialog.Title>{cancelled ? local ? 'Stopping Capture' : 'Stopping Sweep' : local ? stageTitle : active ? 'Recording Sweep' : 'Calibrating Capture'}</Dialog.Title></header>
+      <p>{job?.name}{local && job?.profile && ` · ${job.profile.toUpperCase()}`}{job?.hz && ` · ${job.hz.toFixed(2)} Hz`}</p>
+      {duration > 0 && <div className="capture-time"><strong>{clock(elapsed)}</strong><span>/ {clock(duration)}</span></div>}
+      <progress aria-label="Sweep progress" max={duration || 1} value={active || cancelled ? elapsed : undefined} />
       <div className="capture-history" aria-hidden="true">{history.map((db, index) =>
         <i key={index} style={{ height: Math.min(100, Math.max(4, (db + 60) / 60 * 100)) + '%',
           background: db >= 0 ? '#ff704a' : db > -8 ? '#efb84b' : '#51caaa' }} />)}</div>
       <ReturnMeter peak={job?.peakDb} />
-      <p>Keep the gear settings still until the sweep finishes.</p>
-      <footer><span>{cancelled ? 'Restoring your audio route…' : active ? clock(190 - elapsed) + ' remaining' : 'Preparing the sweep and measuring the return…'}</span>
-        <button className="capture-button" disabled={!job || cancelled} onClick={cancel}><Square />Cancel Sweep</button></footer>
+      <p>{job?.stage === 'fitting' ? 'Audio restored. Houston is checking your capture offline.' : 'Keep the gear settings still until the sweep finishes.'}</p>
+      <footer><span>{cancelled ? 'Restoring your audio route…' : job?.stage === 'fitting' ? job.detail : active ? clock(duration - elapsed) + ' remaining' : local ? 'Preparing measurement…' : 'Preparing the sweep and measuring the return…'}</span>
+        <button className="capture-button" disabled={!job || cancelled} onClick={cancel}><Square />{local ? 'Cancel Capture' : 'Cancel Sweep'}</button></footer>
       {error && <p role="alert" className="capture-error">{error}</p>}
     </Dialog.Content></Dialog.Portal></Dialog.Root>;
 }

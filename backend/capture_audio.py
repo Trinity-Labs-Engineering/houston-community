@@ -102,7 +102,7 @@ def preview_chain(context, loops, *, input_channel, cancel, levels, telemetry, c
 
 
 def compare_capture(context, loops, model, *, input_channel, cancel, levels, telemetry, comparison, changed):
-    """Keep VL1's NAM and the calibrated physical chain available to the VL2 monitor.
+    """Keep VL1's model and the calibrated physical chain available to the VL2 monitor.
 
     Both returns stay connected throughout the audition. The firmware holds mute
     until the JACK callback acknowledges the selected return, then commits the route.
@@ -116,6 +116,10 @@ def compare_capture(context, loops, model, *, input_channel, cancel, levels, tel
               "enabled": True, "metadata": {"amp_stage_config": {
                   "head": {"enabled": False}, "ir": {"enabled": False},
                   "nam": {"enabled": True, "fileA": path}}}}]
+    if path.endswith(".vir"):
+        stack = [{"id": "mod-ltvir", "instance_id": "capture-compare", "type": "mod",
+                  "name": "Modulation Capture", "enabled": True,
+                  "metadata": {"ltvir_path": path, "runtime_gtx_prefix": "ltvir"}}]
     with resident_audio_session(context).serialized_recovery(), routes.temporary_capture_route(muted):
         with FastJackGraphClient(client_name="houston_compare_ctl") as graph, ExitStack() as restore:
             *ports, model_out = restore.enter_context(graph.capture_codec_ports(include_input=True, model_return=True))

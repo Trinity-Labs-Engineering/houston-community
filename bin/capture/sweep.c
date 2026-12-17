@@ -110,7 +110,7 @@ static int load_sweep(const char *path)
     int ok = info.channels == 1 && info.samplerate == 48000
         && (measure ? (info.format & SF_FORMAT_TYPEMASK) == SF_FORMAT_WAV
                       && (info.format & SF_FORMAT_SUBMASK) == SF_FORMAT_FLOAT
-                      && info.frames > 0 && info.frames <= 300 * 48000
+                      && info.frames > 0 && info.frames <= 900 * 48000
                     : info.frames >= 190 * 48000 && info.frames <= 191 * 48000);
     if (ok) {
         frames = (size_t)info.frames;
@@ -191,10 +191,21 @@ int main(int argc, char **argv)
     compare = strcmp(argv[1], "--compare") == 0;
     preview = compare || strcmp(argv[1], "--preview") == 0;
     if ((preview && argc != 9) || (argc == 9 && !set_levels(strtof(argv[7], NULL), strtof(argv[8], NULL)))) return 1;
+    int level_check = measure && strcmp(argv[2], "--levels") == 0;
     int probe = !preview && strcmp(argv[2], "--probe") == 0;
     if (measure && (probe || preview)) return 1;
     if (!preview && !load_sweep(argv[1])) return 1;
-    if (probe) {
+    if (level_check) {
+        /* Sample the full 0.15 Hz cycle with the worker's repeating noise
+           and isolated full-level impulses. Jitter avoids locking to an LFO. */
+        if (frames < 8 * 48000) return 1;
+        frames = 8 * 48000;
+        for (size_t i = 24000; i + 4096 < frames; i += 4319 + (i % 1013)) {
+            memset(sweep + i, 0, 4096 * sizeof(float));
+            sweep[i + 1024] = 0.25f;
+        }
+        probe = 1;
+    } else if (probe) {
         /* Sweep v3 has timing impulses near 10 s followed by sustained
            tones and playing. A drive pedal can return a much higher peak
            on those tones than it does on the full-scale timing impulse. */
@@ -291,6 +302,7 @@ done:
     if (!error && probe) {
         float maximum = 0;
         for (size_t i = 0; i < frames; i++) maximum = fmaxf(maximum, fabsf(wet[i]));
+        if (measure) printf("%zu ", frames);
         printf("%zu %.8f\n", frames, atomic_load(&clipped) ? 1.0f : maximum);
     }
     int ok = !error && (preview || probe || save_take(argv[2]));

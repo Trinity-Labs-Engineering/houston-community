@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, AudioWaveform, Plus, FolderOpen, Guitar, Cpu, SlidersHorizontal, Route, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Waves, AudioWaveform, Plus, FolderOpen, Guitar, Cpu, SlidersHorizontal, Route, Trash2, X } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { dismissOnScreenKeyboard } from '@artemis-os/on-screen-keyboard';
 import { loadLoopDrawerItemsFromStorage, type LoopDrawerItem } from '../../lib/presetEditorState';
 import { loadMyPedalboardStateFromApi, MY_PEDALBOARD_TABS_CHANGED_EVENT } from '../../lib/myPedalboardStorage';
-import type { CaptureGear, CaptureJob, CaptureStart, CaptureState } from '../../lib/capture';
+import type { CaptureGear, CaptureJob, CaptureStart, CaptureState, ModulationProfile } from '../../lib/capture';
 import { HardwarePedalTile } from './models/pedals/HardwarePedalTile';
 import { VIRTUAL_LOOP_COLORS } from '../../lib/themeColorChoices';
 import { CaptureAudioControls } from './models/capture/CaptureAudioControls';
@@ -48,6 +48,9 @@ export function CaptureScreen({ state, error, locked = false, initialTab = 'chai
   const [editSlot, setEditSlot] = useState<number | null>(null);
   const [audition, setAudition] = useState(false);
   const [levels, setLevels] = useState({ sendDb: 0, returnDb: 0 });
+  const [profile, setProfile] = useState<ModulationProfile>('1k');
+  const [method, setMethod] = useState<'nam' | 'ltvir'>();
+  const [captureName, setCaptureName] = useState('');
   const [warning, setWarning] = useState(false);
   const [routing, setRouting] = useState(false);
   const [setup, setSetup] = useState(false);
@@ -93,16 +96,18 @@ export function CaptureScreen({ state, error, locked = false, initialTab = 'chai
       }
       if (finished?.status === 'cancelled') {
         setTab('chain');
-        setNotice('Sweep cancelled. Your chain is ready to try again.');
+        setNotice(finished.kind === 'ltvir' ? 'Capture cancelled. Your chain is ready to try again.' : 'Sweep cancelled. Your chain is ready to try again.');
       }
       lastSweep.current = null;
     }
   }, [recording, state]);
   const displayed = busy && recording ? Array.from({ length: 5 }, (_, i) => recording.loops[i] ?? null) : slots;
+  const modulation = loops.some(loop => ['chorus', 'phaser', 'flanger', 'tremolo', 'mod', 'modulation',
+    'vibrato', 'univibe', 'uni-vibe', 'rotary'].includes(library[loop - 1].pedal!.type.toLowerCase()));
   const affected = loops.flatMap(loop => {
     const pedal = library[loop - 1].pedal!;
     return ['delay', 'reverb', 'chorus', 'phaser', 'flanger', 'tremolo', 'mod', 'modulation',
-      'octave', 'pitch', 'wah'].includes(pedal.type.toLowerCase()) ? [`L${loop} · ${pedal.name} (${pedal.type})`] : [];
+      'octave', 'pitch', 'wah', 'vibrato', 'univibe', 'uni-vibe', 'rotary'].includes(pedal.type.toLowerCase()) ? [`L${loop} · ${pedal.name} (${pedal.type})`] : [];
   });
   const defaultName = loops.map(loop => library[loop - 1].pedal!.name).join(' + ');
   const gallery = <CaptureGallery onCompare={setCompare} state={state} error={error} onRefresh={onRefresh} onDetails={job => setDetailsId(job.id)}
@@ -132,7 +137,9 @@ export function CaptureScreen({ state, error, locked = false, initialTab = 'chai
     setNotice('');
     setSetup(false);
     try {
-      await onStart(defaultName.slice(0, 64), loops, { gear, ...levels, deferTraining: true });
+      dismissOnScreenKeyboard();
+      if (method === 'ltvir') await onStart(captureName.trim(), loops, { kind: 'ltvir', profile, ...levels });
+      else await onStart(defaultName.slice(0, 64), loops, { gear, ...levels, deferTraining: true });
       setTab('gallery');
     } catch (reason) {
       setStartError(reason instanceof Error ? reason.message : 'Could not start this capture.');
@@ -155,11 +162,9 @@ export function CaptureScreen({ state, error, locked = false, initialTab = 'chai
         </div>
       </nav>
     </header>
-    {currentTab === 'gallery' ? (state && !state.jobs.length && !error
-      ? <Tone3000Account signInDescription="Sign in to view the captures you recorded on Houston.">{() => gallery}</Tone3000Account>
-      : gallery) : <>
+    {currentTab === 'gallery' ? gallery : <>
       <section className="capture-board" aria-label="Mono capture chain">
-        <div className="capture-board-heading"><div><span className="capture-kicker"><Route />Signal chain</span><h2>{busy && recording ? recording.name : 'Bus A'}</h2></div><span>Mono · 48 kHz · 24-bit</span></div>
+        <div className="capture-board-heading"><div><span className="capture-kicker"><Route />Signal chain</span><h2>{busy && recording ? recording.name : 'Bus A'}</h2></div><span>Mono · 48 kHz</span></div>
         <div className="capture-chain">
           <Endpoint loop={1} />
           {displayed.map((loop, i) => {
@@ -190,7 +195,8 @@ export function CaptureScreen({ state, error, locked = false, initialTab = 'chai
         {!busy && <button className="capture-button capture-preview-button" disabled={!loops.length}
           onClick={() => setAudition(true)}><Guitar />Preview &amp; Levels</button>}
         {!busy && <button className="capture-button capture-primary" disabled={!loops.length || !state}
-          onClick={() => { setStartError(''); setRouting(false); setWarning(affected.length > 0); setSetup(true); }}><AudioWaveform />Capture…</button>}
+          onClick={() => { setStartError(''); setRouting(false); setWarning(false); setMethod(undefined);
+            setCaptureName(defaultName.slice(0, 64)); setSetup(true); }}><AudioWaveform />Capture…</button>}
       </footer>
     </>}
     {busy && <SweepProgress job={recording} refresh={onRefresh} />}
@@ -215,7 +221,8 @@ export function CaptureScreen({ state, error, locked = false, initialTab = 'chai
             if (event.target instanceof Element && event.target.closest('.osk-root')) event.preventDefault();
           }}
           aria-describedby={undefined} onOpenAutoFocus={event => event.preventDefault()}>
-          <header><Dialog.Title>{warning && setup ? 'Check Your Effects' : compare ? 'Compare Capture' : audition ? 'Guitar Preview' : detailsJob || setup ? 'Capture on TONE3000' : 'Pedal Library'}</Dialog.Title>
+          <header><Dialog.Title>{setup && !audition && !method ? 'Capture Type' : setup && !audition && method === 'ltvir' ? 'Modulation Capture' :
+            warning && setup ? 'Check Your Effects' : compare ? 'Compare Capture' : audition ? 'Guitar Preview' : detailsJob || setup ? 'Capture on TONE3000' : 'Pedal Library'}</Dialog.Title>
             <Dialog.Close className="capture-button capture-icon" data-osk-dismiss="true" data-page-back="true" aria-label="Close"><X /></Dialog.Close>
           </header>
           {compare ? <CaptureCompare job={compare} close={() => setCompare(undefined)} refresh={onRefresh} /> : audition ? <CaptureAudioControls loops={loops} levels={levels} setLevels={setLevels} /> : detailsJob ? <Tone3000Account>{(client, account) =>
@@ -229,7 +236,34 @@ export function CaptureScreen({ state, error, locked = false, initialTab = 'chai
                 setDetailsId('');
                 await onRefresh();
               }} />
-          }</Tone3000Account> : setup && warning ? <div className="capture-wizard">
+          }</Tone3000Account> : setup && !method ? <div className="capture-wizard">
+            <h3>{defaultName}</h3>
+            <p>{modulation ? 'Modulation detected in your pedal list. Choose Modulation Capture for a steady, repeating effect.' :
+              'Choose how to model this chain. For a multi-effect pedal, use the effect that is switched on.'}</p>
+            <div className="capture-methods">
+              <button className="capture-gear" onClick={() => { setMethod('nam'); setWarning(affected.length > 0); }}>
+                <AudioWaveform /><span><strong>NAM Capture</strong><small>Drive, fuzz, amps and cabinets · TONE3000</small></span>
+              </button>
+              <button className="capture-gear" data-recommended={modulation} onClick={() => setMethod('ltvir')}>
+                <Waves /><span><strong>Modulation Capture</strong><small>Tremolo, chorus, phaser, flanger and vibrato · Offline</small>
+                  {modulation && <b>Recommended</b>}</span>
+              </button>
+            </div>
+          </div> : setup && method === 'ltvir' ? <div className="capture-wizard capture-setup">
+            <label>Capture Name<input maxLength={64} value={captureName} onChange={event => setCaptureName(event.target.value)} /></label>
+            <div className="capture-gear-grid" role="group" aria-label="Capture Resolution">
+              {([['1k', '3½'], ['2k', '6½'], ['4k', '12½']] as const).map(([value, minutes]) =>
+                <button className="capture-gear" key={value} aria-pressed={profile === value} onClick={() => setProfile(value)}>
+                  <Waves /><span><strong>{value.toUpperCase()}</strong><small>About {minutes} minutes</small></span>
+                </button>)}
+            </div>
+            <p>Switch on one steady effect and keep its controls still. Houston calibrates the volume and timing, then records two passes. Allow extra time for processing.</p>
+            <div className="capture-stage-actions">
+              <button className="capture-button" onClick={() => setMethod(undefined)}>Back</button>
+              <button className="capture-button" onClick={() => setAudition(true)}>Check Levels</button>
+              <button className="capture-button capture-primary" disabled={!captureName.trim()} onClick={start}><Waves />Calibrate &amp; Record</button>
+            </div>
+          </div> : setup && warning ? <div className="capture-wizard">
             <p>NAM may lose repeats, tails, motion or pitch changes from these pedals.</p>
             <ul>{affected.map(label => <li key={label}>{label}</li>)}</ul>
             <div className="capture-stage-actions">

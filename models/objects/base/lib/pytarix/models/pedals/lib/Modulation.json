@@ -626,5 +626,42 @@
                 "default_val": 0
             }
         ]
+    },
+    {
+        "id": "mod-ltvir",
+        "source_id": "mod-ltvir",
+        "name": "Modulation Capture",
+        "pots": [
+            {
+                "key": "rate",
+                "display_name": "Rate \u00d7",
+                "gtx_name": "ltvir.rate",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 4,
+                "default_val": 1,
+                "step": 0.01
+            },
+            {
+                "key": "mix",
+                "display_name": "Mix",
+                "gtx_name": "ltvir.mix",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 1,
+                "step": 0.01
+            },
+            {
+                "key": "freeze",
+                "display_name": "Freeze",
+                "gtx_name": "ltvir.freeze",
+                "pot_type": "Toggle",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0,
+                "step": 1
+            }
+        ]
     }
 ]

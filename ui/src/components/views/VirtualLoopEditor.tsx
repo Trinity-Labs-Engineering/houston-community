@@ -699,6 +699,7 @@ export function buildStandaloneNamCollectionFolders(template: Pedal, files: AmpA
 }
 
 export function virtualPedalPlacementIdentity(pedal: Pedal): string {
+  if (pedal.metadata?.runtime_gtx_prefix === 'ltvir') return 'mod-ltvir';
   const namPrefix = standaloneNamPedalPrefix(pedal);
   return namPrefix ? `standalone-nam:${namPrefix}` : pedal.metadata?.runtime_gtx_prefix === 'inline_ir' ? 'neural-inline-ir' : pedal.id;
 }
@@ -1982,7 +1983,8 @@ function SvgPedalDetailPanel({
   const bypassPlacement = virtualPedalBypassPlacement(pedal);
   const wah = useMemo(() => virtualPedalWahRocker(pedal), [pedal]);
   const parameters = useMemo(() => buildParameterEntries(pedal), [pedal]);
-  const bassMode = parameters.find(parameter => parameter.key === 'bass_mode' && isTogglePot(parameter.pot_type));
+  const modulationHz = pedal.id === 'mod-ltvir' ? Number(pedal.metadata?.ltvir_hz) : 0;
+  const bassMode = parameters.find(parameter => parameter.key === (modulationHz ? 'freeze' : 'bass_mode') && isTogglePot(parameter.pot_type));
   const artworkParameters = useMemo(() => parameters.filter(parameter => parameter !== bassMode), [parameters, bassMode]);
   const artworkControlPlacements = useMemo(() => new Map(
     virtualPedalControlPlacements(pedal).map((placement) => [placement.parameterKey, placement]),
@@ -2368,16 +2370,24 @@ function SvgPedalDetailPanel({
         <footer className="pedal-art-focus-variants" data-pedal-focus-footer="true" data-pedal-focus-variants={loadedNamFileName ? 'true' : undefined} data-no-swipe="true"
           aria-label={loadedNamFileName ? `Loaded ${captureType} file: ${loadedNamFileName}` : 'Pedal Controls'} aria-busy={namBusy}>
           <FocusVariantBar label={loadedNamFileName ? `${captureType} Pedal Variants` : 'Pedal Controls'}>
+          {modulationHz > 0 && <button type="button" className="focus-variant-button px-4"
+            onClick={() => {
+              const now = Date.now();
+              const previous = tapTimesRef.current.ltvir?.[0];
+              tapTimesRef.current.ltvir = [now];
+              if (previous && now - previous >= 120 && now - previous <= 5000)
+                onParameterChange('rate', Math.min(4, Math.round(100000 / ((now - previous) * modulationHz)) / 100));
+            }}>Tap Tempo · {(modulationHz * (pedal.parameters?.rate ?? 1)).toFixed(2)} Hz</button>}
           {bassMode ? (
             <div className="focus-variant-group">
-              <button type="button" role="switch" aria-label="Bass mode"
+              <button type="button" role="switch" aria-label={modulationHz ? 'Freeze' : 'Bass mode'}
                 aria-checked={bassMode.value >= 0.5}
-                title="Guitar: lower delay. Bass: supports low notes with extra delay."
+                title={modulationHz ? 'Freeze' : 'Guitar: lower delay. Bass: supports low notes with extra delay.'}
                 className="focus-variant-button w-full"
                 {...footswitchNav.selectableProps(`vl-svg-param-${bassMode.key}`)}
                 onFocus={() => selectParameterControl(bassMode)}
                 onClick={() => { selectParameterControl(bassMode); setParameterValue(bassMode, bassMode.value >= 0.5 ? 0 : 1); }}>
-                {bassMode.value >= 0.5 ? 'Bass' : 'Guitar'}
+                {modulationHz ? (bassMode.value >= 0.5 ? 'Frozen' : 'Freeze') : bassMode.value >= 0.5 ? 'Bass' : 'Guitar'}
               </button>
             </div>
           ) : null}
@@ -3252,6 +3262,15 @@ export function VirtualLoopEditor({
       .filter((pedal) => isVirtualPedalDrawerVisible(pedal) && !isStandaloneLowHighPassPedal(pedal))
       .flatMap((pedal) => {
         let entries = [pedal];
+        if (pedal.id === 'mod-ltvir') {
+          const banks = capture?.state?.jobs.filter(job => job.kind === 'ltvir' && job.status === 'ready' && job.downloaded && job.bankPath) ?? [];
+          entries = banks.map(job => ({
+            ...pedal, id: `mod-ltvir::${job.id}`,
+            name: banks.filter(other => other.name === job.name).length > 1 ? `${job.name} · ${job.id.slice(0, 5)}` : job.name,
+            metadata: { ...pedal.metadata, source_id: 'mod-ltvir', runtime_gtx_prefix: 'ltvir',
+              ltvir_path: job.bankPath, ltvir_hz: job.hz },
+          }));
+        }
         if (pedal.id === 'neural-inline-ir') {
           const base = { ...pedal, metadata: { ...pedal.metadata, source_id: 'neural-inline-ir', runtime_gtx_prefix: 'inline_ir' } };
           entries = namMode === 'legacy' ? [] : [
@@ -3274,7 +3293,7 @@ export function VirtualLoopEditor({
           color: paletteColor('virtualPedal', virtualPedalCategoryIndex(entry.type), colorPalettes),
         }));
       }),
-    [colorPalettes, namMode, standaloneNamFiles, inlineIrFiles, virtualLibrary],
+    [capture?.state?.jobs, colorPalettes, namMode, standaloneNamFiles, inlineIrFiles, virtualLibrary],
   );
   const pedalLibrary = useMemo(
     () => contextualVirtualLibrary.filter((pedal) => (
@@ -3302,7 +3321,8 @@ export function VirtualLoopEditor({
   const availablePedalLibrary = useMemo(
     () => pedalLibrary.filter((pedal) => (
       standaloneNamPedalPrefix(pedal) === 'nam' ? !hideNam
-        : !drawerActivePedalIds.has(virtualPedalPlacementIdentity(pedal)) || Boolean(isInlineIr(pedal) && drawerOccupant && isInlineIr(drawerOccupant))
+        : !drawerActivePedalIds.has(virtualPedalPlacementIdentity(pedal)) || Boolean(pedal.metadata?.runtime_gtx_prefix === 'ltvir' && drawerOccupant?.id === 'mod-ltvir')
+          || Boolean(isInlineIr(pedal) && drawerOccupant && isInlineIr(drawerOccupant))
     )),
     [drawerActivePedalIds, pedalLibrary, hideNam, drawerOccupant],
   );
@@ -3352,7 +3372,7 @@ export function VirtualLoopEditor({
   }, [drawerHeight, libraryCategory]);
 
   const createStackInstance = useCallback((pedal: Pedal): Pedal => {
-    const sourceId = (standaloneNamPedalPrefix(pedal) || pedal.metadata?.runtime_gtx_prefix === 'inline_ir') && typeof pedal.metadata?.source_id === 'string'
+    const sourceId = (standaloneNamPedalPrefix(pedal) || pedal.metadata?.runtime_gtx_prefix === 'inline_ir' || pedal.metadata?.runtime_gtx_prefix === 'ltvir') && typeof pedal.metadata?.source_id === 'string'
       ? pedal.metadata.source_id
       : pedal.id;
     return {
@@ -3536,7 +3556,9 @@ export function VirtualLoopEditor({
       return true;
     }
     let placed = instance;
-    if (existingIndex >= 0 && occupant) {
+    if (existingIndex >= 0 && occupant && instance.id === 'mod-ltvir') {
+      placed = { ...occupant, name: instance.name, metadata: { ...occupant.metadata, ...instance.metadata } };
+    } else if (existingIndex >= 0 && occupant) {
       // NAM captures are alternate files for one processor. Selecting a new
       // capture from its drawer folder replaces the existing NAM in place.
       if (!standaloneNamPedalPrefix(pedal) && pedal.metadata?.runtime_gtx_prefix !== 'inline_ir') {

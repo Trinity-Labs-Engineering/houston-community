@@ -1,6 +1,7 @@
 """Run the upstream mono LTVIR capture worker inside Houston's audio lease."""
 from contextlib import ExitStack
 import json
+import math
 import os
 from pathlib import Path
 import select
@@ -25,10 +26,13 @@ def _check(cancel, deadline):
 
 def _worker(runtime, folder, action, cancel, progress):
     """Cancel the renderer as well as its parent during model selection."""
-    command = [runtime / "scripts/ltvir-capture-worker", action, folder, runtime / "bin/vir-render"]
+    adapter = Path(__file__).resolve().parents[1] / "bin/capture/modulation_worker.py"
+    command = [runtime / ".venv/bin/python", adapter, action, folder,
+               runtime / "data/audition/dry-guitar.wav", runtime / "bin/vir-render"]
+    env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
     error = folder / "error.txt"
     error.unlink(missing_ok=True)
-    with subprocess.Popen(command, start_new_session=True, stdout=subprocess.DEVNULL) as child:
+    with subprocess.Popen(command, env=env, start_new_session=True, stdout=subprocess.DEVNULL) as child:
         deadline = monotonic() + (600 if action == "fit" else 90)
         try:
             while child.poll() is None:
@@ -38,19 +42,21 @@ def _worker(runtime, folder, action, cancel, progress):
                 cancel.wait(0.15)
             if child.returncode:
                 message = error.read_text().strip() if error.exists() else "Check the LTVIR installation."
-                raise RuntimeError(message[:400])
+                raise RuntimeError(message.replace(" WAVs retained.", "")[:400])
         finally:
             if child.poll() is None:
                 os.killpg(child.pid, signal.SIGKILL)
                 child.wait()
 
 
-def _measure(folder, stage, ports, gain, cancel, progress):
-    # The worker has already applied trim_db to the probes. Applying sendDb
-    # again would bias the reconstructed impulse responses.
-    source = folder / f"{stage}-send.wav"
-    destination = folder / f"{stage}-return.wav"
-    command = [_HELPER, "--measure", source, destination, *ports, "0", str(gain)]
+def _measure(folder, stage, ports, levels, cancel, progress):
+    # Give the fitter a unity reference. The helper applies the measured send
+    # and return levels once, so a live model matches the auditioned chain.
+    checking = stage == "levels"
+    peak_level = 0.0
+    source = folder / ("pilot-send.wav" if checking else f"{stage}-send.wav")
+    destination = "--levels" if checking else folder / f"{stage}-return.wav"
+    command = [_HELPER, "--measure", source, destination, *ports, *map(str, levels)]
     deadline = monotonic() + source.stat().st_size / (48000 * 4) + 15
     with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0) as child:
         try:
@@ -62,30 +68,55 @@ def _measure(folder, stage, ports, gain, cancel, progress):
                 if not line:
                     break
                 total, frames, peak = line.split()
+                peak_level = max(peak_level, float(peak))
                 progress(duration=int(total) / 48000, elapsed=int(frames) / 48000, peak=float(peak))
-            _, diagnostic = child.communicate(timeout=3)
+            _, diagnostic = child.communicate(timeout=5)
             if child.returncode:
                 lines = diagnostic.decode(errors="replace").strip().splitlines()
                 raise RuntimeError(lines[-1] if lines else "Measurement stopped unexpectedly.")
+            return peak_level
         finally:
             if child.poll() is None:
                 child.kill()
                 child.wait()
 
 
+def _calibrate(folder, ports, levels, cancel, progress):
+    # A digital gain reduction cannot repair ADC clipping. Start with a
+    # conservative send and measure the raw return before adding any gain.
+    send = min(-18, levels[0])
+    for _ in range(4):
+        progress(stage="levels", sendDb=send, returnDb=0)
+        peak = _measure(folder, "levels", ports, (send, 0), cancel, progress)
+        if peak < 0.001:
+            raise RuntimeError("No usable pedal return. Check the loop, power and pedal output.")
+        correction = -8 - 20 * math.log10(peak)
+        if peak >= 1 or correction < -1:
+            if send <= -24:
+                raise RuntimeError("Lower the pedal output and try again. The return is too loud.")
+            send = max(-24, send - (6 if peak >= 1 else math.ceil(-correction)))
+            continue
+        if correction > 36:
+            raise RuntimeError("Raise the pedal output and try again. The return is too quiet.")
+        return send, round(correction, 1)
+    raise RuntimeError("The pedal level is unstable. Keep the settings still and try again.")
+
+
 def record_modulation(context, loops, destination, *, profile, levels, cancel, progress):
     runtime = Path(os.environ.get("HOUSTON_LTVIR_ROOT", Path.home() / "ltvir"))
-    if not all(path.is_file() for path in (_HELPER, runtime / "scripts/ltvir-capture-worker",
+    if not all(path.is_file() for path in (_HELPER, runtime / ".venv/bin/python",
                                             runtime / "bin/vir-render", runtime / "data/audition/dry-guitar.wav")):
         raise RuntimeError("Modulation Capture is missing its recorder, LTVIR worker or reference guitar.")
     destination.parent.mkdir(parents=True, exist_ok=True)
-    if shutil.disk_usage(destination.parent).free < 256 * 1024**2:
-        raise RuntimeError("Free at least 256 MB before recording a modulation capture.")
+    index = ("1k", "2k", "4k").index(profile)
+    required = (256, 448, 768)[index]
+    if shutil.disk_usage(destination.parent).free < required * 1024**2:
+        raise RuntimeError(f"Free at least {required} MB before recording a modulation capture.")
     with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".recording-") as tmp:
         folder = Path(tmp)
         session = folder / "session.json"
-        session.write_text(json.dumps(dict(profile=("quick", "detail").index(profile),
-                                           trim_db=levels[0], external=True)))
+        session.write_text(json.dumps(dict(profile=index, grid=profile, trim_db=0, external=True)))
+
         def worker(action):
             _check(cancel, float("inf"))
             _worker(runtime, folder, action, cancel, progress)
@@ -96,17 +127,23 @@ def record_modulation(context, loops, destination, *, profile, levels, cancel, p
             lease.enter_context(resident_audio_session(context).serialized_recovery())
             graph = lease.enter_context(FastJackGraphClient(client_name="houston_ltvir_ctl"))
             ports = lease.enter_context(graph.capture_codec_ports(include_input=True))
-            lease.enter_context(routes.temporary_capture_route(capture_route([])))
-            progress(stage="calibrating")
-            _measure(folder, "loop", ports, 0, cancel, progress)
+            lease.enter_context(routes.temporary_capture_route(capture_route(loops)))
+            levels = _calibrate(folder, ports, levels, cancel, progress)
+            routes.apply_structured(capture_route([]), group="capture", source="Calibrate Loop Latency")
+            progress(stage="calibrating", sendDb=levels[0], returnDb=levels[1])
+            _measure(folder, "loop", ports, (levels[0], 0), cancel, progress)
             worker("calibrate")
             routes.apply_structured(capture_route(loops), group="capture", source="Measure Modulation")
             progress(stage="detecting")
-            _measure(folder, "pilot", ports, levels[1], cancel, progress)
+            _measure(folder, "pilot", ports, levels, cancel, progress)
+            cfg = json.loads(session.read_text())
+            cfg.update(send_db=levels[0], return_db=levels[1], ports=list(ports))
+            session.write_text(json.dumps(cfg))
+            progress(stage="scheduling")
             worker("schedule")
             cfg = json.loads(session.read_text())
             progress(stage="measuring", hz=cfg["clock"]["hz"])
-            _measure(folder, "take", ports, levels[1], cancel, progress)
+            _measure(folder, "take", ports, levels, cancel, progress)
         # Release both the analogue and JACK routes before offline processing.
         progress(stage="fitting", hz=cfg["clock"]["hz"])
         worker("fit")
@@ -116,5 +153,5 @@ def record_modulation(context, loops, destination, *, profile, levels, cancel, p
         for name in ("original.wav", "model.wav", "scores.json"):
             (folder / name).rename(candidate / name)
         candidate.rename(destination)
-        return dict(hz=cfg["clock"]["hz"], delay=cfg["delay"], noiseDb=scores["test_db"],
+        return dict(hz=cfg["clock"]["hz"], sendDb=levels[0], returnDb=levels[1], delay=cfg["delay"], noiseDb=scores["test_db"],
                     guitarDb=scores["guitar_db"])

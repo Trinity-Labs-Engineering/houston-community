@@ -1,6 +1,16 @@
 import type { AmpAssetFile } from './houstonApi';
 
+export type ModulationProfile = '1k' | '2k' | '4k';
 export interface CaptureJob {
+  kind?: 'nam' | 'ltvir';
+  stage?: 'scheduling' | 'levels' | 'calibrating' | 'detecting' | 'measuring' | 'fitting';
+  profile?: string;
+  duration?: number;
+  detail?: string;
+  bankPath?: string;
+  hz?: number;
+  noiseDb?: number;
+  guitarDb?: number;
   id: string;
   name: string;
   loops: number[];
@@ -35,7 +45,7 @@ export interface CaptureState {
 
 export interface CaptureLevels { sendDb: number; returnDb: number }
 export type CaptureGear = 'amp-cab' | 'amp' | 'cab' | 'pedal' | 'outboard' | 'experimental';
-export type CaptureStart = CapturePack | ({ deferTraining: true; gear: CaptureGear } & CaptureLevels);
+export type CaptureStart = ({ kind: 'ltvir'; profile: ModulationProfile } & CaptureLevels) | CapturePack | ({ deferTraining: true; gear: CaptureGear } & CaptureLevels);
 export type CapturePack = ({ toneId: number } | { packName: string }) & Partial<CaptureLevels> & { maxEpochs?: number };
 
 export interface CaptureClient {
@@ -43,6 +53,7 @@ export interface CaptureClient {
   start(name: string, loops: number[], pack?: CaptureStart): Promise<CaptureState>;
   train(id: string, name: string, pack: CapturePack): Promise<CaptureState>;
   retry(id: string): Promise<CaptureState>;
+  rename(id: string, name: string): Promise<CaptureState>;
   remove(id: string): Promise<CaptureState>;
   cancel(id: string): Promise<CaptureState>;
   preview(loops: number[], input: number, levels: CaptureLevels): Promise<{ id: string }>;

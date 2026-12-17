@@ -3276,7 +3276,7 @@ def _capture_rpc(operation: str):
     def handle(context: BackendContext, params: dict[str, Any]) -> dict[str, Any]:
         def record(loops, source, output, **options):
             from .capture_audio import compare_capture, preview_chain, record_capture
-            if "profile" in options:
+            if "progress" in options:
                 from .modulation_capture import record_modulation
                 return record_modulation(context, loops, output, **options)
             model_path = options.pop("model_path", None)

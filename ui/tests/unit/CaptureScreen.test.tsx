@@ -47,6 +47,7 @@ describe('Capture', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Edit slot 1, L1, Fuzz' }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Drive/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Capture…' }));
+    fireEvent.click(screen.getByRole('button', { name: /NAM Capture/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
     fireEvent.click(screen.getByRole('button', { name: 'Check Levels' }));
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
@@ -73,6 +74,7 @@ describe('Capture', () => {
     const view = render(<CaptureScreen {...page} />);
     assign(1, 'Drive');
     fireEvent.click(screen.getByRole('button', { name: 'Capture…' }));
+    fireEvent.click(screen.getByRole('button', { name: /NAM Capture/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Continue' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Connect to TONE3000' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
@@ -93,10 +95,12 @@ describe('Capture', () => {
     render(<CaptureScreen {...page} />);
     assign(1, 'Mod Echo');
     fireEvent.click(screen.getByRole('button', { name: 'Capture…' }));
+    fireEvent.click(screen.getByRole('button', { name: /NAM Capture/ }));
     expect(screen.getByText('L4 · Mod Echo (delay)')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Back to Chain' }));
     expect(page.onStart).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Capture…' }));
+    fireEvent.click(screen.getByRole('button', { name: /NAM Capture/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Proceed Anyway' }));
     await screen.findByRole('heading', { name: 'What Are You Capturing?' });
   });
@@ -157,6 +161,7 @@ describe('Capture', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(client.endPreview).toHaveBeenCalledWith('audition'));
     fireEvent.click(screen.getByRole('button', { name: 'Capture…' }));
+    fireEvent.click(screen.getByRole('button', { name: /NAM Capture/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
     fireEvent.click(screen.getByRole('button', { name: 'Calibrate & Record' }));
     await waitFor(() => expect(page.onStart).toHaveBeenCalledWith('Drive', [3], { gear: 'pedal', deferTraining: true, sendDb: -6, returnDb: 2 }));

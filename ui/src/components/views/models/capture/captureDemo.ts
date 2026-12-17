@@ -60,6 +60,7 @@ export function createCaptureDemo() {
         return update(id, { name, toneId: tone.id, packName: tone.title, needsDetails: false, status: 'training', epochs: 0, maxEpochs: 200, statusText: 'Queued on TONE3000' });
       },
       retry: async id => update(id, { status: 'training', maxEpochs: 200, epochs: 0, error: undefined, trainingError: undefined }),
+      rename: async (id, name) => update(id, { name }),
       remove: async id => publish(state.jobs.filter(job => job.id !== id)),
       cancel: async id => update(id, { status: 'cancelled', needsDetails: false }),
       seen: async ids => publish(state.jobs.map(j => ids.includes(j.id) ? { ...j, unread: false } : j)),
