@@ -522,6 +522,9 @@ def _file_content_identity(path: Path) -> tuple[int, str] | None:
     try:
         before = path.stat()
         if path.suffix == ".vir" and path.is_dir():
+            stamp = _file_stamp(path)
+            if path.is_symlink() or stamp is None:
+                return None
             digest = sha256()
             total = 0
             for child in sorted(path.iterdir()):
@@ -532,7 +535,7 @@ def _file_content_identity(path: Path) -> tuple[int, str] | None:
                     return None
                 total += identity[0]
                 digest.update(json.dumps([child.name, identity]).encode())
-            return (total, digest.hexdigest()) if path.stat() == before and total else None
+            return (total, digest.hexdigest()) if _file_stamp(path) == stamp and total else None
         if not path.is_file():
             return None
         digest = sha256()
@@ -558,8 +561,8 @@ def _file_stamp(path: str | Path) -> tuple[int, int, int, int, int] | None:
     try:
         info = Path(path).stat()
         if str(path).endswith(".vir") and Path(path).is_dir():
-            members = tuple((f.name, f.lstat().st_mtime_ns, f.lstat().st_ctime_ns, f.lstat().st_size)
-                            for f in sorted(Path(path).iterdir()))
+            members = tuple((f.name, st.st_ino, st.st_mtime_ns, st.st_ctime_ns, st.st_size)
+                            for f in sorted(Path(path).iterdir()) for st in (f.lstat(),))
             return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, hash(members)
     except OSError:
         return None

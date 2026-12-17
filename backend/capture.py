@@ -14,6 +14,7 @@ import time
 import uuid
 import wave
 
+from models.objects.base.lib.modulation_bank import valid_modulation_bank
 from .tone3000 import ApiFailure, ORIGIN, ToneError, _https, account_id, positive_int
 
 
@@ -91,6 +92,7 @@ class CaptureService:
             self.jobs = json.loads(self.state_file.read_bytes())
         except FileNotFoundError:
             self.jobs = {}
+        self._restore_library()
         for key, job in self.jobs.items():
             if job["status"] in ("preparing", "recording"):
                 self._change(key, status="failed", error="Houston restarted during capture. Record it again.")
@@ -125,9 +127,43 @@ class CaptureService:
     def _bank(self, key):
         return self.library / (uuid.UUID(hex=key).hex + ".vir")
 
+    def _restore_library(self):
+        # Archives include the data root, while account and upload state live
+        # elsewhere. Derive every location from the restored directory name.
+        for bank in sorted(self.library.glob("*.vir")):
+            key = bank.stem
+            previous = self.jobs.get(key, {})
+            if previous and previous.get("kind") != "ltvir":
+                continue
+            label = bank / "capture.json"
+            try:
+                if (uuid.UUID(hex=key).hex != key or not valid_modulation_bank(bank)
+                        or label.stat().st_size > 16384):
+                    continue
+                data = json.loads(label.read_bytes())
+                name, loops = data["name"], data["loops"]
+                if (data["kind"] != "ltvir" or data["id"] != key or data["status"] != "ready"
+                        or not isinstance(name, str) or not 1 <= len(name.strip()) <= 64
+                        or not isinstance(loops, list) or not 1 <= len(loops) <= 5
+                        or any(type(x) is not int or not 1 <= x <= 5 for x in loops)
+                        or len(set(loops)) != len(loops) or type(data["createdAt"]) is not int
+                        or data["profile"] not in ("1k", "2k", "4k")
+                        or any(type(data[k]) not in (int, float) or not math.isfinite(data[k])
+                               for k in ("hz", "guitarDb", "noiseDb", "delay")) or data["hz"] <= 0):
+                    continue
+                send, gain = capture_levels(data)
+                self.jobs[key] = dict(kind="ltvir", id=key, status="ready", name=name, loops=loops,
+                                      localPath=str(bank), account=None, gear="pedal", needsDetails=False,
+                                      createdAt=data["createdAt"], profile=data["profile"], hz=data["hz"],
+                                      sendDb=send, returnDb=gain, delay=data["delay"],
+                                      noiseDb=data["noiseDb"], guitarDb=data["guitarDb"],
+                                      unread=previous.get("unread", False))
+            except (OSError, KeyError, TypeError, ValueError, OverflowError, RecursionError, ToneError):
+                continue
+
     def _available(self, job):
         if job.get("kind") == "ltvir":
-            return (self._bank(job["id"]) / "metadata.json").is_file()
+            return valid_modulation_bank(self._bank(job["id"]))
         return bool(job.get("localPath") and Path(job["localPath"]).is_file())
 
     def rename(self, params):
@@ -138,13 +174,14 @@ class CaptureService:
                 raise ToneError("Choose a completed modulation capture.")
             if not isinstance(name, str) or not 1 <= len(name.strip()) <= 64:
                 raise ToneError("Enter a capture name between 1 and 64 characters.")
+            if not self._available(job):
+                raise ToneError("Restore the missing bank before renaming it.")
+            self._write_bank_label(self._bank(key), dict(job, name=name.strip()))
             self._change(key, name=name.strip())
-            self._write_bank_label(key)
         return self.status()
 
-    def _write_bank_label(self, key):
-        bank = self._bank(key)
-        row = self.jobs[key]
+    @staticmethod
+    def _write_bank_label(bank, row):
         temp = bank / ".capture.tmp"
         temp.write_text(json.dumps({field: row[field] for field in PUBLIC_FIELDS if field in row}))
         temp.replace(bank / "capture.json")
@@ -201,6 +238,7 @@ class CaptureService:
     def preview(self, params):
         model_path = None
         compare = params.get("compare")
+        clips = params.get("clips") is True
         loops = params.get("loops")
         if compare is not None:
             key = params.get("id")
@@ -217,6 +255,8 @@ class CaptureService:
                         raise ToneError("This modulation bank is missing. Restore it or capture again.")
                 if not self._available(job):
                     raise ToneError("Download the NAM model before comparing it.")
+                if clips and job.get("kind") != "ltvir":
+                    raise ToneError("Choose a modulation capture to compare recorded audio.")
                 gear_levels = capture_levels(job)
         channel = params.get("input")
         if (type(channel) is not int or channel not in (1, 2) or not isinstance(loops, list)
@@ -232,7 +272,7 @@ class CaptureService:
             self.preview_stop.clear()
             self.preview_deadline = time.monotonic() + 10
             self.preview_levels = levels
-            self.compare_target = (compare, -6) if compare else None
+            self.compare_target = (compare, 0 if model_path.endswith(".vir") else -6) if compare else None
             self.compare_applied = None
             self.preview_changed.clear()
 
@@ -260,6 +300,8 @@ class CaptureService:
                 try:
                     options = {"model_path": model_path, "comparison": comparison,
                                "changed": self.preview_changed} if model_path else {"changed": self.preview_changed}
+                    if clips and model_path:
+                        options["clips"] = True
                     self.record(loops, None, None, cancel=self.preview_stop, input_channel=channel,
                                 levels=gear_levels if model_path else levels, telemetry=meter, **options)
                 except Exception as exc:
@@ -436,14 +478,20 @@ class CaptureService:
                             fields["peakDb"] = peak_db(fields.pop("peak"))
                         self.telemetry.update(fields)
                 bank = self._bank(key)
-                result = self.record(job["loops"], None, bank, profile=job["profile"], levels=levels,
-                                     cancel=self.cancel_sweep, progress=modulation_progress)
-                with self.lock:
-                    if self.cancel_sweep.is_set():
-                        shutil.rmtree(bank)
-                        raise CaptureStopped("Capture cancelled.")
-                    self._change(key, status="ready", unread=True, localPath=str(bank), **result)
-                    self._write_bank_label(key)
+                self.library.mkdir(parents=True, exist_ok=True)
+                with tempfile.TemporaryDirectory(dir=self.library, prefix=".install-") as tmp:
+                    staged = Path(tmp) / bank.name
+                    result = self.record(job["loops"], None, staged, profile=job["profile"], levels=levels,
+                                         cancel=self.cancel_sweep, progress=modulation_progress)
+                    if not valid_modulation_bank(staged):
+                        raise ToneError("The modulation capture is incomplete. Please record again.")
+                    with self.lock:
+                        if self.cancel_sweep.is_set():
+                            raise CaptureStopped("Capture cancelled.")
+                        ready = dict(status="ready", unread=True, localPath=str(bank), **result)
+                        self._write_bank_label(staged, {**job, **ready})
+                        staged.rename(bank)
+                        self._change(key, **ready)
                 return
             sweep = self._sweep()
             if self.cancel_sweep.is_set():

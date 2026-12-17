@@ -4,6 +4,7 @@ from collections import OrderedDict
 from contextvars import ContextVar
 from copy import deepcopy
 from functools import wraps
+from ...modulation_bank import valid_modulation_bank
 from ...tempo_control_migration import migrate_tempo_controls
 from ...modulation_controls import refresh_modulation_definitions
 from ...delay_controls import refresh_delay_definitions
@@ -1157,7 +1158,7 @@ class Pedalboard:
         return [] if prepare_only else desired
 
     def prepare_sync_source(self, source: Any) -> None:
-        '''Warm source normalization during song preparation, without engine writes.'''
+        '''Warm scene normalization and prepare any pending modulation bank.'''
         self._normalized_sync_pedals(source, prepare_only=True)
 
     @_with_sync_asset_memo
@@ -4928,11 +4929,8 @@ class Pedalboard:
     @staticmethod
     def _modulation_bank(pedal):
         path = Path(str(pedal.metadata.get("ltvir_path") or ""))
-        if (path.suffix != ".vir" or path.is_symlink() or not path.is_dir()
-                or path.resolve().parent != (LOCAL_DATA_DIR / "LTVIR").resolve()
-                or any(child.is_symlink() for child in path.iterdir())
-                or not (path / "metadata.json").is_file()
-                or not any((path / name).is_file() for name in ("snapshots.wav", "packed.wav", "basis.wav"))):
+        if (path.parent.resolve() != (LOCAL_DATA_DIR / "LTVIR").resolve()
+                or not valid_modulation_bank(path)):
             raise ValueError(f"Missing or incomplete modulation capture: {pedal.name}. Restore it or select another.")
         return str(path.resolve())
 

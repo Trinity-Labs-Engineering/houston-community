@@ -7,6 +7,7 @@ import { KnobControl } from '../virtual-stack/KnobControl';
 
 export function CaptureCompare({ job, close, refresh }: { job: CaptureJob; close: () => void; refresh: () => Promise<void> }) {
   const connect = useCaptureConnection();
+  const [clips, setClips] = useState(job.kind === 'ltvir');
   const [running, setRunning] = useState(true);
   const [source, setSource] = useState<'gear' | 'model'>('gear');
   const [input, setInput] = useState(1);
@@ -57,7 +58,7 @@ export function CaptureCompare({ job, close, refresh }: { job: CaptureJob; close
       }
       if (!active) return;
       const levels = { sendDb: job.sendDb ?? 0, returnDb: job.returnDb ?? 0 };
-      const { id } = await api.capture.compare(job.id, requested.current.compare, input, levels);
+      const { id } = await api.capture.compare(job.id, requested.current.compare, input, clips ? { ...levels, clips: true } : levels);
       end = () => api.capture.endPreview(id);
       let pending = false;
       const tick = async () => {
@@ -85,15 +86,17 @@ export function CaptureCompare({ job, close, refresh }: { job: CaptureJob; close
       update.current = undefined;
       release.current = started.then(async () => { await end?.(); }).catch(fail);
     };
-  }, [running, input, connect, job.id, job.sendDb, job.returnDb, refresh]);
+  }, [running, clips, input, connect, job.id, job.sendDb, job.returnDb, refresh]);
 
   return <div className="capture-wizard capture-comparison">
     <div className="capture-stage-heading"><h3>{job.name}</h3><small>{job.packName}</small></div>
-    <div className="capture-preview-input"><span>Guitar Input</span>{[1, 2].map(n =>
-      <button className="capture-button" key={n} aria-pressed={input === n} disabled={running} onClick={() => setInput(n)}>Input {n}</button>)}</div>
+    <div className="capture-preview-input">{job.kind === 'ltvir' &&
+      <button className="capture-button" aria-pressed={clips} onClick={() => { setClips(true); setRunning(true); }}>Recorded Clip</button>}
+      {job.kind !== 'ltvir' && <span>Guitar Input</span>}{[1, 2].map(n =>
+      <button className="capture-button" key={n} aria-pressed={!clips && input === n} disabled={running && job.kind !== 'ltvir'} onClick={() => { setInput(n); setClips(false); if (job.kind === 'ltvir') setRunning(true); }}>Input {n}</button>)}</div>
     <div className="capture-levels">{(['gear', 'model'] as const).map((key, i) =>
       <button key={key} className="capture-compare-source" aria-pressed={running && source === key} disabled={loading} onClick={() => { setSource(key); setRunning(true); }}>
-        <b>{i ? 'B' : 'A'}</b><span>{i ? job.kind === 'ltvir' ? 'Modulation Model' : 'NAM Model' : 'Real Gear'}</span></button>)}</div>
+        <b>{i ? 'B' : 'A'}</b><span>{i ? job.kind === 'ltvir' ? 'Modulation Model' : 'NAM Model' : clips ? 'Recorded Gear' : 'Real Gear'}</span></button>)}</div>
     <div className="capture-pot"><KnobControl label="Model Trim" min={-24} max={12} step={1} value={trim}
       defaultValue={job.kind === 'ltvir' ? 0 : -6} resetOnDoubleClick color="#B789F4" size={86} showDetails={false} onChange={setTrim} onPreview={setTrim} />
       <div><span className="capture-kicker">Model Trim</span><strong>{trim} <small>dB</small></strong></div></div>

@@ -18,7 +18,9 @@ static atomic_int phase = ARMED;
 static jack_port_t *send_port, *return_port;
 static float *sweep, *wet;
 static size_t frames, cursor;
-static int preview, compare, measure;
+static int preview, compare, measure, clips;
+static float *clip[2];
+#define CLIP_FRAMES (6 * 48000)
 static jack_nframes_t quantum;
 static jack_port_t *model_port;
 static atomic_int model_selected, selection_applied;
@@ -55,15 +57,19 @@ static int process(jack_nframes_t nframes, void *unused)
     size_t count = preview || frames - cursor > nframes ? nframes : frames - cursor;
     float send_gain = atomic_load(&drive), return_gain = atomic_load(&trim);
     int model = compare && atomic_load(&model_selected);
-    if (model) {
+    if (clips) {
+        in = clip[model];
+        return_gain = 0.25f * (model ? atomic_load(&model_trim) : 1);
+    } else if (model) {
         in = jack_port_get_buffer(model_port, nframes);
         return_gain = atomic_load(&model_trim);
     }
     float block_peak = 0;
     for (size_t i = 0; i < count; i++) {
-        out[i] = source[i] * send_gain;
-        float sample = in[i] * return_gain;
-        if (!isfinite(sample) || fabsf(in[i]) >= 1.0f - 1.0f / 8388608.0f || fabsf(sample) >= 1)
+        if (!clips) out[i] = source[i] * send_gain;
+        float raw = clips ? in[(cursor + i) % CLIP_FRAMES] : in[i];
+        float sample = raw * return_gain;
+        if (!isfinite(sample) || fabsf(raw) >= 1.0f - 1.0f / 8388608.0f || fabsf(sample) >= 1)
             atomic_store(&clipped, 1);
         if (fabsf(sample) > block_peak) block_peak = fabsf(sample);
         if (preview) monitor[i] = fminf(1, fmaxf(-1, sample));
@@ -71,6 +77,7 @@ static int process(jack_nframes_t nframes, void *unused)
     }
     float previous = atomic_load(&peak);
     while (previous < block_peak && !atomic_compare_exchange_weak(&peak, &previous, block_peak)) {}
+    if (clips) cursor = (cursor + count) % CLIP_FRAMES;
     if (compare) atomic_store(&selection_applied, model);
     if (preview) return 0;
     cursor += count;
@@ -130,6 +137,21 @@ static int load_sweep(const char *path)
     return ok;
 }
 
+static int load_clip(const char *path, float **audio)
+{
+    SF_INFO info = {0};
+    SNDFILE *file = sf_open(path, SFM_READ, &info);
+    if (!file) return 0;
+    int ok = info.channels == 1 && info.samplerate == 48000 && info.frames == CLIP_FRAMES;
+    if (ok) {
+        *audio = malloc(CLIP_FRAMES * sizeof(float));
+        ok = *audio && sf_readf_float(file, *audio, CLIP_FRAMES) == CLIP_FRAMES;
+        for (size_t i = 0; ok && i < CLIP_FRAMES; ++i) ok = isfinite((*audio)[i]);
+    }
+    sf_close(file);
+    return ok;
+}
+
 static int save_take(const char *path)
 {
     float peak = 0.0f;
@@ -177,7 +199,15 @@ int main(int argc, char **argv)
         puts("houston-capture 2");
         return 0;
     }
-    if (argc == 10 && strcmp(argv[1], "--measure") == 0) {
+    if (argc == 10 && strcmp(argv[1], "--clips") == 0) {
+        if (!load_clip(argv[2], &clip[0]) || !load_clip(argv[3], &clip[1])) {
+            fprintf(stderr, "Missing or invalid comparison recordings.\n");
+            return 1;
+        }
+        clips = 1;
+        ++argv;
+        --argc;
+    } else if (argc == 10 && strcmp(argv[1], "--measure") == 0) {
         measure = 1;
         ++argv;
         --argc;
@@ -188,7 +218,7 @@ int main(int argc, char **argv)
     }
     /* The sweep must stop even if the backend is killed mid-recording. */
     if (prctl(PR_SET_PDEATHSIG, SIGTERM) || getppid() == 1) return 1;
-    compare = strcmp(argv[1], "--compare") == 0;
+    compare = clips || strcmp(argv[1], "--compare") == 0;
     preview = compare || strcmp(argv[1], "--preview") == 0;
     if ((preview && argc != 9) || (argc == 9 && !set_levels(strtof(argv[7], NULL), strtof(argv[8], NULL)))) return 1;
     int level_check = measure && strcmp(argv[2], "--levels") == 0;
@@ -226,7 +256,7 @@ int main(int argc, char **argv)
     jack_port_t *post_dac = jack_port_by_name(client, argv[5]);
     send_port = jack_port_register(client, "sweep", JACK_DEFAULT_AUDIO_TYPE, JackPortIsOutput, 0);
     return_port = jack_port_register(client, "return", JACK_DEFAULT_AUDIO_TYPE, JackPortIsInput, 0);
-    if (compare)
+    if (compare && !clips)
         model_port = jack_port_register(client, "model", JACK_DEFAULT_AUDIO_TYPE, JackPortIsInput, 0);
     if (preview) {
         guitar_port = jack_port_register(client, "guitar", JACK_DEFAULT_AUDIO_TYPE, JackPortIsInput, 0);
@@ -237,14 +267,14 @@ int main(int argc, char **argv)
         error = "Capture requires JACK to run at 48 kHz.";
         goto done;
     }
-    if ((compare && !model_port) || !pre_dac || !post_dac || !send_port || !return_port
+    if ((compare && !clips && !model_port) || !pre_dac || !post_dac || !send_port || !return_port
         || (preview && (!guitar_port || !monitor_port))
         || jack_set_process_callback(client, process, NULL) || jack_set_xrun_callback(client, xrun, NULL)) {
         error = "Could not prepare the capture JACK ports.";
         goto done;
     }
     jack_on_shutdown(client, shutdown_callback, NULL);
-    if (jack_activate(client) || (compare && jack_connect(client, argv[2], jack_port_name(model_port)))
+    if (jack_activate(client) || (compare && !clips && jack_connect(client, argv[2], jack_port_name(model_port)))
         || jack_connect(client, argv[4], jack_port_name(return_port))
         || jack_connect(client, jack_port_name(send_port), argv[3])
         || (preview && (jack_connect(client, argv[6], jack_port_name(guitar_port))
@@ -273,7 +303,10 @@ int main(int argc, char **argv)
         if (preview && poll(&config, 1, compare ? 100 : 250) > 0) {
             char line[64];
             float send_db, return_db;
-            if (!fgets(line, sizeof(line), stdin)) break;
+            if (!fgets(line, sizeof(line), stdin)) {
+                atomic_store(&phase, COMPLETE);
+                break;
+            }
             int model;
             if (compare && sscanf(line, "%d %f", &model, &return_db) == 2
                 && (model == 0 || model == 1) && isfinite(return_db) && return_db >= -24 && return_db <= 12) {
@@ -306,6 +339,8 @@ done:
         printf("%zu %.8f\n", frames, atomic_load(&clipped) ? 1.0f : maximum);
     }
     int ok = !error && (preview || probe || save_take(argv[2]));
+    free(clip[0]);
+    free(clip[1]);
     free(sweep);
     free(wet);
     return ok ? 0 : 1;

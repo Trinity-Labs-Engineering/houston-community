@@ -459,7 +459,7 @@ const showPresetDrawer = harnessParams.has('preset-drawer');
 if (showVirtualLoopDrawer || showPresetDrawer) {
   installFocusMeterFixture();
   window.WebSocket = class { constructor() { throw new Error('Editor harness does not connect to hardware'); } } as unknown as typeof WebSocket;
-  window.__houstonApiState = { apiPromise: Promise.resolve(new Proxy({}, {
+  window.__houstonApiState ??= { apiPromise: Promise.resolve(new Proxy({}, {
     get: (_target, key) => typeof key !== 'string' || key === 'then' ? undefined
       : key === 'subscribeExpressionEvents' ? (listener: (event: { pedal: 1 | 2; value: number }) => void) => {
           expressionListeners.add(listener);

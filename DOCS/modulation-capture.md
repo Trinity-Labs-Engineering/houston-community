@@ -1,0 +1,53 @@
+# Modulation Capture
+
+Assign a repeating pedal to L1–L5 in My Pedalboard. Open Capture, add the
+loop and tap Capture… → Modulation Capture. The recommendation uses the
+assigned pedal type. Select the method manually for a multi-effect unit.
+Turn the effect on and keep the rate and volume steady. Start with 1K.
+
+Calibrate & Record measures the raw return, reduces the send if necessary,
+calibrates loop latency with the physical loops bypassed and measures the
+LFO. Each grid records two passes with a 4096-sample window, followed by
+validation audio. Allow roughly 3½, 6½ or 12½ minutes for 1K, 2K or 4K,
+plus fitting time. The fitter selects a response length and phase count
+from the measured data. A larger grid can help with rapid changes within
+a cycle. Distortion, unsynchronised oscillators and drifting clocks can
+reduce accuracy. Use NAM Capture for drive pedals.
+
+In My Captures, Compare A/B plays the recorded guitar and its prediction.
+Input 1 or Input 2 switches to a live comparison through the original loops.
+Details shows validation errors in dB. More negative means a closer match.
+Select the saved name under Modulation in a virtual loop. Each loop can use
+one independent bank. Rate is relative to the measured frequency. Tap Tempo
+sets one cycle per tap interval. Freeze holds the current phase.
+
+## Development Installation
+
+Build Guitarix with `--ltvir` using its documentation/ltvir.md. Use the same
+LTVIR revision for the Python worker and renderer. Set LTVIR to the checkout
+and run the following in Houston. This uses a separate Python environment.
+The device needs libsndfile, libfftw3-double3 and libjson-c at runtime.
+
+```sh
+root="${HOUSTON_LTVIR_ROOT:-$HOME/ltvir}"
+python3 -m venv "$root/.venv"
+"$root/.venv/bin/python" -m pip install --only-binary=:all: numpy scipy soundfile pyyaml
+site=$("$root/.venv/bin/python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+mkdir -p "$site/vir" "$root/data/audition" bin/build
+cp -R "$LTVIR/tools/src/vir/." "$site/vir/"
+cp "$LTVIR/data/audition/dry-guitar.wav" "$root/data/audition/"
+test -x "$root/bin/vir-render"
+cc -std=c11 -O2 -Wall -Wextra bin/capture/sweep.c -ljack -lsndfile -lm -o bin/build/houston-capture
+(cd ui && npm run build)
+```
+
+Point both Artemis Guitarix services at the resulting binary using
+`ARTEMIS_GUITARIX_EXECUTABLE` in the audio environment. Back up the previous setting.
+Use Return to Launchpad before changing services. Restart only the two
+Guitarix instances, then reopen Houston. To roll back, restore the previous
+binary setting and repeat that handoff.
+
+Banks are installed atomically in `LTVIR/<uuid>.vir` under the Houston data
+root, with the original and model clips, scores and capture.json. Back up
+the whole folder. The local gallery reindexes it on startup independently
+of TONE3000 credentials. Removing a bank breaks references to it in presets.

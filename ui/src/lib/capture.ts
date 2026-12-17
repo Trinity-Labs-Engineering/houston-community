@@ -57,7 +57,7 @@ export interface CaptureClient {
   remove(id: string): Promise<CaptureState>;
   cancel(id: string): Promise<CaptureState>;
   preview(loops: number[], input: number, levels: CaptureLevels): Promise<{ id: string }>;
-  compare(id: string, source: 'gear' | 'model', input: number, levels: CaptureLevels): Promise<{ id: string }>;
+  compare(id: string, source: 'gear' | 'model', input: number, levels: CaptureLevels & { clips?: boolean }): Promise<{ id: string }>;
   previewTick(id: string, levels: CaptureLevels & { compare?: 'gear' | 'model'; modelTrim?: number }): Promise<{ peakDb: number | null; source?: 'gear' | 'model' | null }>;
   endPreview(id: string): Promise<unknown>;
   seen(ids: string[]): Promise<CaptureState>;

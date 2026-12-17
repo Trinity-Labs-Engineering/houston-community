@@ -63,6 +63,17 @@ def silence_audition(routes, route, source):
     routes.commit_prepared(guard, group="capture", source=source)
 
 
+def _finish_preview(child):
+    # EOF lets the helper close its JACK client before leaving the graph.
+    # Killing a connected client can cause several cycles of missed audio.
+    child.stdin.close()
+    try:
+        child.wait(timeout=2)
+    except subprocess.TimeoutExpired:
+        child.kill()
+        child.wait()
+
+
 def preview_chain(context, loops, *, input_channel, cancel, levels, telemetry, changed):
     route = capture_route(loops, input_channel=input_channel)
     routes = context.firmware_routes
@@ -97,18 +108,17 @@ def preview_chain(context, loops, *, input_channel, cancel, levels, telemetry, c
                     try:
                         silence_audition(routes, route, "Stop Guitar Preview")
                     finally:
-                        child.kill()
-                        child.wait()
+                        _finish_preview(child)
 
 
-def compare_capture(context, loops, model, *, input_channel, cancel, levels, telemetry, comparison, changed):
+def compare_capture(context, loops, model, *, input_channel, cancel, levels, telemetry, comparison, changed, clips=False):
     """Keep VL1's model and the calibrated physical chain available to the VL2 monitor.
 
     Both returns stay connected throughout the audition. The firmware holds mute
     until the JACK callback acknowledges the selected return, then commits the route.
     """
     config, path = model
-    gear = capture_route(loops, input_channel=input_channel)
+    gear = capture_route([] if clips else loops, input_channel=input_channel)
     modeled = capture_route([], input_channel=input_channel)
     muted = {**gear, "globalMute": True}
     routes = context.firmware_routes
@@ -122,10 +132,26 @@ def compare_capture(context, loops, model, *, input_channel, cancel, levels, tel
                   "metadata": {"ltvir_path": path, "runtime_gtx_prefix": "ltvir"}}]
     with resident_audio_session(context).serialized_recovery(), routes.temporary_capture_route(muted):
         with FastJackGraphClient(client_name="houston_compare_ctl") as graph, ExitStack() as restore:
-            *ports, model_out = restore.enter_context(graph.capture_codec_ports(include_input=True, model_return=True))
-            config.audition_stack("capture-compare", "start", stack)
-            restore.callback(config.audition_stack, "capture-compare", "stop")
-            command = [str(_HELPER), "--compare", model_out, *ports, *map(str, levels)]
+            if clips:
+                ports = restore.enter_context(graph.capture_codec_ports(include_input=True))
+                command = [str(_HELPER), "--clips", Path(path) / "original.wav", Path(path) / "model.wav",
+                           *ports, "0", "0"]
+            else:
+                *ports, model_out = restore.enter_context(graph.capture_codec_ports(include_input=True, model_return=True))
+                config.audition_stack("capture-compare", "start", stack)
+                restore.callback(config.audition_stack, "capture-compare", "stop")
+                if path.endswith(".vir"):
+                    deadline = monotonic() + 1
+                    # Guitarix publishes its validated player state every 100 ms.
+                    while not cancel.wait(0.12):
+                        state = config.get_amp_head_parameters(["ltvir.loaded", "ltvir.load_error"])
+                        if state["ltvir.loaded"]:
+                            break
+                        if state["ltvir.load_error"] or monotonic() >= deadline:
+                            raise RuntimeError("Guitarix could not load this mono modulation capture.")
+                    if cancel.is_set():
+                        return
+                command = [str(_HELPER), "--compare", model_out, *ports, *map(str, levels)]
             with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0) as child:
                 try:
                     applied = None
@@ -164,7 +190,7 @@ def compare_capture(context, loops, model, *, input_channel, cancel, levels, tel
                                 routes.commit_prepared(guard, group="capture", source="Compare Capture")
                             applied = target
                             comparison(applied)
-                        if monotonic() >= renew:
+                        if not clips and monotonic() >= renew:
                             if not config.audition_stack("capture-compare", "keepalive"):
                                 raise RuntimeError("Comparison audio expired.")
                             renew = monotonic() + 8
@@ -175,8 +201,7 @@ def compare_capture(context, loops, model, *, input_channel, cancel, levels, tel
                     try:
                         silence_audition(routes, gear, "End Comparison")
                     finally:
-                        child.kill()
-                        child.wait()
+                        _finish_preview(child)
 
 
 def record_capture(context, loops: list[int], input_path: Path | None, output_path: Path | None, *,

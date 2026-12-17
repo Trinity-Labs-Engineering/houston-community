@@ -1,0 +1,132 @@
+import json
+from pathlib import Path
+import tempfile
+import threading
+import unittest
+from unittest.mock import Mock, patch
+
+from backend.capture import CaptureService, CaptureStopped
+from backend.modulation_capture import _calibrate
+from backend.prepared_scenes import _file_content_identity, _file_stamp
+from backend.tone3000 import Tone3000Client, ToneError
+from models.objects.base.lib.pytarix.models import _board_engine as engine
+from models.objects.base.lib.virtual_config import VirtualConfig
+from test_audio_session import FakeSocket
+
+
+class ModulationTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.client = Tone3000Client(self.root / "account.json")
+        self.client.opener.open = Mock(side_effect=AssertionError("network access"))
+        self.service = CaptureService(self.client, self.record, Mock())
+        self.addCleanup(self.service.shutdown_service)
+        self.request = dict(kind="ltvir", name="mY trem", loops=[1])
+
+    def record(self, loops, source, output, **options):
+        output.mkdir()
+        (output / "metadata.json").write_text(json.dumps(dict(version=0, layout="mono", fs=48000)))
+        (output / "snapshots.wav").write_bytes(b"fixture")
+        options["progress"](stage="measuring", elapsed=1, duration=192, peak=0.5)
+        return dict(hz=2.2, sendDb=-18, returnDb=5, delay=100, noiseDb=-26, guitarDb=-23)
+
+    def capture(self, **kwargs):
+        state = self.service.start({**self.request, **kwargs})
+        self.assertTrue(state["locked"])
+        self.service.recorder.join(3)
+        self.assertFalse(self.service.locked)
+        return self.service.status()["jobs"][0]
+
+    def test_offline_library_archive_rename_and_missing_bank(self):
+        with self.assertRaises(ToneError):
+            self.service.start(dict(self.request, profile="quick"))
+        a = self.capture()
+        b = self.capture(profile="4k")
+        self.assertEqual((a["profile"], b["profile"]), ("1k", "4k"))
+        self.assertNotEqual(a["bankPath"], b["bankPath"])
+        self.assertTrue(b["downloaded"])
+        self.service.rename(dict(id=b["id"], name="New TREM"))
+        self.service.state_file.unlink()
+        restarted = CaptureService(self.client, self.record, Mock())
+        self.addCleanup(restarted.shutdown_service)
+        self.assertEqual(restarted.jobs[b["id"]]["name"], "New TREM")
+        self.assertEqual(restarted.jobs[b["id"]]["localPath"], b["bankPath"])
+        (Path(a["bankPath"]) / "snapshots.wav").unlink()
+        with self.assertRaisesRegex(ToneError, "missing"):
+            restarted.preview(dict(id=a["id"], compare="model", input=1))
+        restarted.remove(dict(id=b["id"]))
+        self.assertFalse(Path(b["bankPath"]).exists())
+        self.client.opener.open.assert_not_called()
+
+    def test_cancel_does_not_publish_partial_bank(self):
+        started = threading.Event()
+
+        def wait(loops, source, output, **options):
+            self.record(loops, source, output, **options)
+            started.set()
+            options["cancel"].wait(3)
+            raise CaptureStopped()
+
+        self.service.record = wait
+        job = self.service.start(self.request)["jobs"][0]
+        self.assertTrue(started.wait(2))
+        self.assertEqual(self.service.status()["jobs"][0]["peakDb"], -6)
+        self.service.cancel(job)
+        self.service.recorder.join(3)
+        self.assertEqual(self.service.status()["jobs"][0]["status"], "cancelled")
+        self.assertFalse(list(self.service.library.iterdir()))
+
+    def test_calibration_reduces_clipped_send_and_rejects_silence(self):
+        with patch("backend.modulation_capture._measure", side_effect=[1, 0.2, 0, 1, 1]) as measure:
+            args = (self.root, (), (0, 0), threading.Event(), Mock())
+            self.assertEqual(_calibrate(*args), (-24, 6))
+            self.assertEqual(measure.call_args_list[0].args[3], (-18, 0))
+            with self.assertRaisesRegex(RuntimeError, "No usable"):
+                _calibrate(*args)
+            with self.assertRaisesRegex(RuntimeError, "too loud"):
+                _calibrate(*args)
+
+    def test_prepare_recall_and_directory_invalidation(self):
+        bank = Path(self.capture()["bankPath"])
+        self.enterContext(patch.object(engine, "LOCAL_DATA_DIR", self.root))
+        pedal = dict(id="mod-ltvir", name="mY trem", type="mod", enabled=True, instance_id="first",
+                     metadata=dict(runtime_gtx_prefix="ltvir", ltvir_path=str(bank), ltvir_hz=2.2))
+        saved = VirtualConfig.from_list([pedal]).to_dict()
+        scene = VirtualConfig.from_dict(saved).to_list()
+        self.assertEqual(scene[0]["metadata"], pedal["metadata"])
+        events = []
+        board = engine.Pedalboard(enable_runtime=True, sock=FakeSocket("primary", events))
+        board.prepare_sync_source(scene)
+        self.assertIn(("ltvir.prepare", str(bank)), [event[-1] for event in events])
+        board.sync(scene)
+        self.assertIn("ltvir.bank", str(events))
+        with self.assertRaisesRegex(ValueError, "Only one"):
+            board.sync([pedal, dict(pedal, instance_id="second")])
+        before, stamp = _file_content_identity(bank), _file_stamp(bank)
+        self.assertIsNotNone(before)
+        (bank / "snapshots.wav").write_bytes(b"changed")
+        self.assertNotEqual(_file_stamp(bank), stamp)
+        self.assertNotEqual(_file_content_identity(bank), before)
+        (bank / "external").symlink_to(self.root)
+        self.assertIsNone(_file_content_identity(bank))
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            board.prepare_sync_source(scene)
+
+    def test_clip_preview_uses_saved_job_and_no_account(self):
+        job = self.capture()
+        received = threading.Event()
+
+        def preview(loops, source, output, **options):
+            self.assertTrue(options["clips"])
+            self.assertEqual(options["model_path"], job["bankPath"])
+            self.assertEqual(options["levels"], (-18, 5))
+            options["comparison"](("gear", 0))
+            received.set()
+            options["cancel"].wait(3)
+
+        self.service.record = preview
+        token = self.service.preview(dict(id=job["id"], input=1, compare="gear", clips=True))
+        self.assertTrue(received.wait(2))
+        self.assertEqual(self.service.preview_tick(token)["source"], "gear")
+        self.service.end_preview(token)
+        self.client.opener.open.assert_not_called()

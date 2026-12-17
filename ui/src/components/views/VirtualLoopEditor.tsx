@@ -2260,7 +2260,7 @@ function SvgPedalDetailPanel({
         style={{ left: `${position.x * 100}%`, top: `${position.y * 100}%`,
           width: `${position.width * 100}%`, height: `${position.height * 100}%`,
           minWidth: switchStep ? 48 : undefined, minHeight: switchStep ? 48 : undefined }}>
-        <SvgKnobControl orientation={artworkPosition?.orientation} switchStep={switchStep}
+        <SvgKnobControl labelColor={modulationHz ? '#ffffff' : undefined} orientation={artworkPosition?.orientation} switchStep={switchStep}
           {...delayTimeKnobProps(parameter.gtx_name, {
             defaultValue: parameter.defaultValue,
             logarithmic: modulationControlIsLogarithmic(parameter.gtx_name),
