@@ -1,7 +1,9 @@
 """Play a canonical TONE3000 sweep through a temporary mono Bus A chain."""
 from contextlib import ExitStack
+import json
 from pathlib import Path
 import math
+import os
 import subprocess
 import select
 from threading import Event
@@ -17,6 +19,21 @@ _HELPER = Path(__file__).resolve().parents[1] / "bin" / "build" / "houston-captu
 
 if not _HELPER.is_file():
     _HELPER = Path("/usr/local/libexec/houston-capture")
+
+
+def _live_comparison_scale(path):
+    """Match live monitoring to the new bank's gain without boosting either side."""
+    if not path.endswith(".vir"):
+        return 1.0
+    metadata = Path(path) / "metadata.json"
+    try:
+        info = json.loads(metadata.read_bytes())
+        scale = info["source"]["artemis"]["playback_scale"]
+        if type(scale) in (int, float) and 0.0625 <= abs(scale) <= 2:
+            return scale
+    except (KeyError, OSError, TypeError, ValueError, RecursionError):
+        pass
+    return 1.0
 
 
 def capture_route(loops: list[int], *, input_channel: int | None = None) -> dict:
@@ -152,7 +169,8 @@ def compare_capture(context, loops, model, *, input_channel, cancel, levels, tel
                     if cancel.is_set():
                         return
                 command = [str(_HELPER), "--compare", model_out, *ports, *map(str, levels)]
-            with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0) as child:
+            env = dict(os.environ, HOUSTON_AB_SCALE=str(1.0 if clips else _live_comparison_scale(path)))
+            with subprocess.Popen(command, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0) as child:
                 try:
                     applied = None
                     renew = monotonic() + 8

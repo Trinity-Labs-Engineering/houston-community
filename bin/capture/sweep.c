@@ -16,7 +16,7 @@
 enum phase { ARMED, RECORDING, COMPLETE, INTERRUPTED };
 static atomic_int phase = ARMED;
 static jack_port_t *send_port, *return_port;
-static float *sweep, *wet;
+static float *sweep, *wet, *raw_input;
 static size_t frames, cursor;
 static int preview, compare, measure, clips;
 static float *clip[2];
@@ -25,6 +25,7 @@ static jack_nframes_t quantum;
 static jack_port_t *model_port;
 static atomic_int model_selected, selection_applied;
 static _Atomic float model_trim = 1;
+static float gear_monitor = 1, model_monitor = 1;
 static jack_port_t *guitar_port, *monitor_port;
 static _Atomic float drive = 1, trim = 1, peak;
 static atomic_size_t played;
@@ -62,12 +63,15 @@ static int process(jack_nframes_t nframes, void *unused)
         return_gain = 0.25f * (model ? atomic_load(&model_trim) : 1);
     } else if (model) {
         in = jack_port_get_buffer(model_port, nframes);
-        return_gain = atomic_load(&model_trim);
+        return_gain = atomic_load(&model_trim) * model_monitor;
+    } else if (compare) {
+        return_gain *= gear_monitor;
     }
     float block_peak = 0;
     for (size_t i = 0; i < count; i++) {
         if (!clips) out[i] = source[i] * send_gain;
         float raw = clips ? in[(cursor + i) % CLIP_FRAMES] : in[i];
+        if (raw_input) raw_input[cursor + i] = raw;
         float sample = raw * return_gain;
         if (!isfinite(sample) || fabsf(raw) >= 1.0f - 1.0f / 8388608.0f || fabsf(sample) >= 1)
             atomic_store(&clipped, 1);
@@ -152,6 +156,23 @@ static int load_clip(const char *path, float **audio)
     return ok;
 }
 
+static int write_audio(const char *path, const float *samples, int format)
+{
+    SF_INFO info = {.samplerate = 48000, .channels = 1, .format = SF_FORMAT_WAV | format};
+    SNDFILE *file = sf_open(path, SFM_WRITE, &info);
+    if (!file) {
+        fprintf(stderr, "Could not open the recording file: %s\n", sf_strerror(NULL));
+        return 0;
+    }
+    sf_count_t written = sf_writef_float(file, samples, (sf_count_t)frames);
+    int close_error = sf_close(file);
+    if (written != (sf_count_t)frames || close_error) {
+        fprintf(stderr, "Could not save the complete capture WAV. Check free space.\n");
+        return 0;
+    }
+    return 1;
+}
+
 static int save_take(const char *path)
 {
     float peak = 0.0f;
@@ -167,19 +188,7 @@ static int save_take(const char *path)
         fprintf(stderr, "No signal reached the capture return. Check the pedal connections.\n");
         return 0;
     }
-    SF_INFO info = {.samplerate = 48000, .channels = 1, .format = SF_FORMAT_WAV | (measure ? SF_FORMAT_FLOAT : SF_FORMAT_PCM_24)};
-    SNDFILE *file = sf_open(path, SFM_WRITE, &info);
-    if (!file) {
-        fprintf(stderr, "Could not open the recording file: %s\n", sf_strerror(NULL));
-        return 0;
-    }
-    sf_count_t written = sf_writef_float(file, wet, (sf_count_t)frames);
-    int close_error = sf_close(file);
-    if (written != (sf_count_t)frames || close_error) {
-        fprintf(stderr, "Could not save the complete capture WAV. Check free space.\n");
-        return 0;
-    }
-    return 1;
+    return write_audio(path, wet, measure ? SF_FORMAT_FLOAT : SF_FORMAT_PCM_24);
 }
 
 /* jack_port_connected() is only specified for a client's own ports. */
@@ -220,6 +229,14 @@ int main(int argc, char **argv)
     if (prctl(PR_SET_PDEATHSIG, SIGTERM) || getppid() == 1) return 1;
     compare = clips || strcmp(argv[1], "--compare") == 0;
     preview = compare || strcmp(argv[1], "--preview") == 0;
+    if (compare && !clips && getenv("HOUSTON_AB_SCALE")) {
+        float scale = strtof(getenv("HOUSTON_AB_SCALE"), NULL);
+        if (!isfinite(scale) || fabsf(scale) < 0.0625f || fabsf(scale) > 2) return 1;
+        /* New banks remove the converter loop. Match the physical monitor
+           to that polarity and attenuate only the louder side. */
+        model_monitor = 1 / fmaxf(1, fabsf(scale));
+        gear_monitor = scale * model_monitor;
+    }
     if ((preview && argc != 9) || (argc == 9 && !set_levels(strtof(argv[7], NULL), strtof(argv[8], NULL)))) return 1;
     int level_check = measure && strcmp(argv[2], "--levels") == 0;
     int probe = !preview && strcmp(argv[2], "--probe") == 0;
@@ -243,6 +260,13 @@ int main(int argc, char **argv)
         memmove(sweep, sweep + start, length * sizeof(float));
         memset(sweep + length, 0, 12000 * sizeof(float));
         frames = length + 12000;
+    }
+    const char *adc = measure ? getenv("HOUSTON_DIAGNOSTIC_ADC") : NULL;
+    const char *dac = measure ? getenv("HOUSTON_DIAGNOSTIC_DAC") : NULL;
+    if (adc && dac) {
+        raw_input = malloc(frames * sizeof(float));
+        if (!raw_input) return 1;
+        memset(raw_input, 0, frames * sizeof(float));
     }
     jack_status_t status;
     jack_client_t *client = jack_client_open("houston_sweep", JackNoStartServer, &status);
@@ -327,6 +351,14 @@ int main(int argc, char **argv)
         error = "Capture was interrupted by an audio dropout. Please retry.";
 done:
     jack_client_close(client);
+    if (!error && raw_input) {
+        float gain = atomic_load(&drive);
+        for (size_t i = 0; i < frames; ++i) sweep[i] *= gain;
+        if (!write_audio(adc, raw_input, SF_FORMAT_FLOAT) ||
+            !write_audio(dac, sweep, SF_FORMAT_FLOAT))
+            error = "Could not export modulation diagnostics.";
+    }
+    free(raw_input);
     if (error) fprintf(stderr, "%s\n", error);
     if (!error && !preview && !probe && atomic_load(&clipped)) {
         fprintf(stderr, "Capture return clipped. Reduce the pedal output or return gain.\n");
@@ -334,9 +366,15 @@ done:
     }
     if (!error && probe) {
         float maximum = 0;
-        for (size_t i = 0; i < frames; i++) maximum = fmaxf(maximum, fabsf(wet[i]));
+        double energy = 0;
+        for (size_t i = 0; i < frames; i++) {
+            maximum = fmaxf(maximum, fabsf(wet[i]));
+            energy += (double)wet[i] * wet[i];
+        }
         if (measure) printf("%zu ", frames);
-        printf("%zu %.8f\n", frames, atomic_load(&clipped) ? 1.0f : maximum);
+        printf("%zu %.8f", frames, atomic_load(&clipped) ? 1.0f : maximum);
+        if (level_check && getenv("HOUSTON_PROBE_RMS")) printf(" %.10f", sqrt(energy / frames));
+        putchar('\n');
     }
     int ok = !error && (preview || probe || save_take(argv[2]));
     free(clip[0]);

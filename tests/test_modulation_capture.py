@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import tempfile
 import threading
@@ -6,7 +7,8 @@ import unittest
 from unittest.mock import Mock, patch
 
 from backend.capture import CaptureService, CaptureStopped
-from backend.modulation_capture import _calibrate
+from backend.capture_audio import _live_comparison_scale
+from backend.modulation_capture import _calibrate, _workspace
 from backend.prepared_scenes import _file_content_identity, _file_stamp
 from backend.tone3000 import Tone3000Client, ToneError
 from models.objects.base.lib.pytarix.models import _board_engine as engine
@@ -15,6 +17,30 @@ from test_audio_session import FakeSocket
 
 
 class ModulationTests(unittest.TestCase):
+    def test_diagnostics_are_opt_in_and_isolated_per_take(self):
+        target = self.root / "first.vir"
+        with patch.dict(os.environ, HOUSTON_LTVIR_DIAGNOSTICS=""):
+            with _workspace(target, 1) as tmp:
+                self.assertFalse((tmp / "gains.jsonl").exists())
+            self.assertFalse(tmp.exists())
+        with patch.dict(os.environ, HOUSTON_LTVIR_DIAGNOSTICS=str(self.root)):
+            with self.assertRaises(CaptureStopped):
+                with _workspace(target, 1) as folder:
+                    self.assertEqual(folder.name, "first")
+                    self.assertTrue((folder / "gains.jsonl").is_file())
+                    (folder / "pilot-adc.wav").write_bytes(b"raw")
+                    raise CaptureStopped("stop")
+            self.assertEqual((folder / "pilot-adc.wav").read_bytes(), b"raw")
+            with self.assertRaises(FileExistsError), _workspace(target, 1):
+                self.fail("Must not reuse a previous take")
+
+    def test_diagnostics_check_space_before_recording(self):
+        with patch.dict(os.environ, HOUSTON_LTVIR_DIAGNOSTICS=str(self.root)), \
+                patch("backend.modulation_capture.shutil.disk_usage", return_value=Mock(free=100 * 1024**2)):
+            with self.assertRaisesRegex(RuntimeError, "Free at least"), _workspace(self.root / "first.vir", 96):
+                self.fail("Insufficient room for raw and trimmed WAVs")
+            self.assertFalse((self.root / "first").exists())
+
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.client = Tone3000Client(self.root / "account.json")
@@ -91,6 +117,34 @@ class ModulationTests(unittest.TestCase):
             result = _calibrate(self.root, (), (-6, 0), threading.Event(), Mock())
             self.assertEqual([call.args[3] for call in measure.call_args_list], [(-18, 0), (-6, 0)])
             self.assertEqual(result, (-6, 17.7))
+
+    def test_level_dependent_pedal_gets_a_fresh_lower_probe(self):
+        def measure(folder, stage, ports, levels, cancel, progress, *, probe):
+            peak, probe["rms"] = {-18: (0.025, 0.003), 0: (0.14, 0.019),
+                                  -12: (0.047, 0.0058)}[levels[0]]
+            return peak
+
+        with patch("backend.modulation_capture._measure", side_effect=measure) as calls:
+            result = _calibrate(self.root, (), (0, 0), threading.Event(), Mock())
+        self.assertEqual([call.args[3][0] for call in calls.call_args_list], [-18, 0, -12])
+        self.assertEqual(result, (-12, 15.6))
+
+    def test_peak_variation_alone_does_not_reduce_send(self):
+        def measure(folder, stage, ports, levels, cancel, progress, *, probe):
+            peak, probe["rms"] = {-18: (0.025, 0.003), 0: (0.14, 0.024)}[levels[0]]
+            return peak
+
+        with patch("backend.modulation_capture._measure", side_effect=measure):
+            self.assertEqual(_calibrate(self.root, (), (0, 0), threading.Event(), Mock()), (0, 9.1))
+
+    def test_monitor_scale_only_for_calibrated_banks(self):
+        bank = self.root / "test.vir"
+        bank.mkdir()
+        for scale, expected in [(None, 1), (0, 1), (-0.41, -0.41), (1.1, 1.1), (5, 1), ("bad", 1)]:
+            data = {"source": {"artemis": {"playback_scale": scale}}}
+            (bank / "metadata.json").write_text(json.dumps(data))
+            self.assertEqual(_live_comparison_scale(str(bank)), expected)
+        self.assertEqual(_live_comparison_scale(str(self.root / "old.vir")), 1)
 
     def test_prepare_recall_and_directory_invalidation(self):
         bank = Path(self.capture()["bankPath"])

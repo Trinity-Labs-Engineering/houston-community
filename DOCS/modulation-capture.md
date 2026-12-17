@@ -10,6 +10,9 @@ calibrates loop latency with the physical loops bypassed and measures the
 LFO. Every profile records two passes plus validation audio.
 Times at 2 Hz include the rate pilot. Allow extra time for gain and latency
 calibration and fitting. Audio is mono 48 kHz float32 and fitting is float64.
+If the return gets weaker than expected as the send rises, calibration can
+run another eight-second check at a lower level. This leaves room for
+pedals that compress before the input meter shows clipping.
 
 | Profile | Maximum Phases | Maximum Taps | Recording |
 | --- | ---: | ---: | ---: |
@@ -23,6 +26,14 @@ The fitter selects a response length and phase count
 from the measured data. A larger grid can help with rapid changes within
 a cycle. Distortion, unsynchronised oscillators and drifting clocks can
 reduce accuracy. Use NAM Capture for drive pedals.
+
+For new captures, Houston checks phase smoothing and a short correction
+filter against separate portions of validation noise. It keeps the original
+fit when the evidence is weak. It also measures loop level and polarity
+with the pedal bypassed. Consistent timing bursts let Houston remove the
+measurement gain from playback and level-match the live comparison.
+The saved A/B clips share their original recording level. Earlier banks
+keep their existing sound.
 
 In My Captures, Compare A/B plays the recorded guitar and its prediction.
 Input 1 or Input 2 switches to a live comparison through the original loops.
@@ -67,3 +78,20 @@ Banks are installed atomically in `LTVIR/<uuid>.vir` under the Houston data
 root, with the original and model clips, scores and capture.json. Back up
 the whole folder. The local gallery reindexes it on startup independently
 of TONE3000 credentials. Removing a bank breaks references to it in presets.
+
+## Measurement Diagnostics
+
+Set `HOUSTON_LTVIR_DIAGNOSTICS` in the Houston process environment to an
+existing absolute directory on the same volume as the bank library. Choose
+a private directory outside the library. Houston requires an extra 384 MiB
+free per recording and leaves a directory named for the capture ID, including
+on failure. A completed run includes the unity sends, trimmed returns, actual
+DAC and pre-trim ADC samples, session, gain log, worker timings and peak RSS,
+scores and clips. Copy the installed `<id>.vir` separately for bank replay.
+Check file hashes after offloading, then remove the reviewed diagnostic
+directories manually. Unset the variable to resume temporary storage.
+
+For a controlled comparison, `HOUSTON_LTVIR_STOCK=1` uses the original
+calibration and fitter for new takes. Unset it to re-enable refinement.
+Rebuild the capture helper and install both Python files in `bin/capture`
+together. Apply environment changes on the next launch of Houston.

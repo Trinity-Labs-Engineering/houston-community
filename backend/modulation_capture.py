@@ -1,5 +1,5 @@
 """Run the upstream mono LTVIR capture worker inside Houston's audio lease."""
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 import json
 import math
 import os
@@ -9,12 +9,34 @@ import shutil
 import signal
 import subprocess
 import tempfile
-from time import monotonic
+from time import monotonic, time
 
 from bin.launch.jack_graph import FastJackGraphClient
 from .audio_session import resident_audio_session
 from .capture import CaptureStopped, MODULATION_PROFILES
 from .capture_audio import _HELPER, capture_route
+
+
+@contextmanager
+def _workspace(destination, required):
+    """Keep raw recordings only when an operator explicitly requests a study."""
+    export = os.environ.get("HOUSTON_LTVIR_DIAGNOSTICS")
+    if export:
+        root = Path(export)
+        if not root.is_absolute() or not root.is_dir() or root.stat().st_dev != destination.parent.stat().st_dev:
+            raise RuntimeError("Choose an existing absolute diagnostics directory on the capture volume.")
+        # Extra ADC and DAC float WAVs for up to 900 seconds, pilot and probes.
+        required += 384
+    if shutil.disk_usage(destination.parent).free < required * 1024**2:
+        raise RuntimeError(f"Free at least {required} MB before recording a modulation capture.")
+    if export:
+        folder = root / destination.stem
+        folder.mkdir(mode=0o700)
+        (folder / "gains.jsonl").touch()
+        yield folder
+    else:
+        with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".recording-") as tmp:
+            yield Path(tmp)
 
 
 def _check(cancel, deadline):
@@ -49,7 +71,7 @@ def _worker(runtime, folder, action, cancel, progress):
                 child.wait()
 
 
-def _measure(folder, stage, ports, levels, cancel, progress):
+def _measure(folder, stage, ports, levels, cancel, progress, *, probe=None):
     # Give the fitter a unity reference. The helper applies the measured send
     # and return levels once, so a live model matches the auditioned chain.
     checking = stage == "levels"
@@ -58,7 +80,17 @@ def _measure(folder, stage, ports, levels, cancel, progress):
     destination = "--levels" if checking else folder / f"{stage}-return.wav"
     command = [_HELPER, "--measure", source, destination, *ports, *map(str, levels)]
     deadline = monotonic() + source.stat().st_size / (48000 * 4) + 15
-    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0) as child:
+    history = folder / "gains.jsonl"
+    env = os.environ.copy()
+    if checking and os.environ.get("HOUSTON_LTVIR_STOCK") != "1":
+        env["HOUSTON_PROBE_RMS"] = "1"
+    if history.exists():
+        label = f"levels{len(list(folder.glob('levels*-adc.wav')))}" if checking else stage
+        env.update(HOUSTON_DIAGNOSTIC_ADC=str(folder / f"{label}-adc.wav"),
+                   HOUSTON_DIAGNOSTIC_DAC=str(folder / f"{label}-dac.wav"))
+        with history.open("a") as log:
+            print(json.dumps(dict(start=time(), stage=label, send_db=levels[0], return_db=levels[1])), file=log)
+    with subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0) as child:
         try:
             while True:
                 _check(cancel, deadline)
@@ -67,13 +99,17 @@ def _measure(folder, stage, ports, levels, cancel, progress):
                 line = child.stdout.readline()
                 if not line:
                     break
-                total, frames, peak = line.split()
+                total, frames, peak, *extra = line.split()
+                if probe is not None and extra:
+                    probe["rms"] = float(extra[0])
                 peak_level = max(peak_level, float(peak))
                 progress(duration=int(total) / 48000, elapsed=int(frames) / 48000, peak=float(peak))
             _, diagnostic = child.communicate(timeout=5)
             if child.returncode:
                 lines = diagnostic.decode(errors="replace").strip().splitlines()
                 raise RuntimeError(lines[-1] if lines else "Measurement stopped unexpectedly.")
+            if history.exists() and not all((folder / f"{label}-{side}.wav").is_file() for side in ("adc", "dac")):
+                raise RuntimeError("The capture helper did not export raw audio. Rebuild houston-capture.")
             return peak_level
         finally:
             if child.poll() is None:
@@ -86,9 +122,12 @@ def _calibrate(folder, ports, levels, cancel, progress):
     # conservative send and measure the raw return before adding any gain.
     ceiling = levels[0]
     send = min(-18, ceiling)
+    reference = None
+    compressed = False
     for _ in range(4):
         progress(stage="levels", sendDb=send, returnDb=0)
-        peak = _measure(folder, "levels", ports, (send, 0), cancel, progress)
+        probe = {}
+        peak = _measure(folder, "levels", ports, (send, 0), cancel, progress, probe=probe)
         if peak < 0.001:
             raise RuntimeError("No usable pedal return. Check the loop, power and pedal output.")
         correction = -8 - 20 * math.log10(peak)
@@ -97,6 +136,18 @@ def _calibrate(folder, ports, levels, cancel, progress):
                 raise RuntimeError("Lower the pedal output and try again. The return is too loud.")
             ceiling = send = max(-24, send - (6 if peak >= 1 else math.ceil(-correction)))
             continue
+        # A clean ADC peak can hide compression inside the pedal. Require a
+        # drop in both normalised peak and RMS across a substantial gain step.
+        rms = probe.get("rms", 0)
+        if rms > 0 and reference is None:
+            reference = (send, peak, rms)
+        if reference and rms > 0 and send - reference[0] >= 12 and not compressed:
+            step = send - reference[0]
+            if (step - 20 * math.log10(peak / reference[1]) > 1.5
+                    and step - 20 * math.log10(rms / reference[2]) > 1):
+                ceiling = send = reference[0] + 6
+                compressed = True
+                continue
         # Recover headroom on a quiet pedal before amplifying the converter
         # noise digitally. Re-probe at the new send and respect Check Levels.
         if correction > 12 and send < ceiling:
@@ -104,7 +155,8 @@ def _calibrate(folder, ports, levels, cancel, progress):
             continue
         if correction > 36:
             raise RuntimeError("Raise the pedal output and try again. The return is too quiet.")
-        return send, round(correction, 1)
+        # Leave extra room for sustained notes on a level-dependent return.
+        return send, round(correction - (3 if compressed else 0), 1)
     raise RuntimeError("The pedal level is unstable. Keep the settings still and try again.")
 
 
@@ -115,10 +167,7 @@ def record_modulation(context, loops, destination, *, profile, levels, cancel, p
         raise RuntimeError("Modulation Capture is missing its recorder, LTVIR worker or reference guitar.")
     destination.parent.mkdir(parents=True, exist_ok=True)
     index, required = MODULATION_PROFILES[profile]
-    if shutil.disk_usage(destination.parent).free < required * 1024**2:
-        raise RuntimeError(f"Free at least {required} MB before recording a modulation capture.")
-    with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".recording-") as tmp:
-        folder = Path(tmp)
+    with _workspace(destination, required) as folder:
         session = folder / "session.json"
         session.write_text(json.dumps(dict(profile=index, grid=profile, trim_db=0, external=True)))
 
@@ -156,7 +205,10 @@ def record_modulation(context, loops, destination, *, profile, levels, cancel, p
         candidate = folder / "candidate.vir"
         scores = json.loads((folder / "scores.json").read_text())
         for name in ("original.wav", "model.wav", "scores.json"):
-            (folder / name).rename(candidate / name)
+            if (folder / "gains.jsonl").exists():
+                shutil.copyfile(folder / name, candidate / name)
+            else:
+                (folder / name).rename(candidate / name)
         candidate.rename(destination)
         return dict(hz=cfg["clock"]["hz"], sendDb=levels[0], returnDb=levels[1], delay=cfg["delay"], noiseDb=scores["test_db"],
                     guitarDb=scores["guitar_db"])
