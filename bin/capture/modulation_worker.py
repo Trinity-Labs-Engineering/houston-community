@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Run the existing mono LTVIR fitter with Artemis phase counts."""
+from dataclasses import replace
 import json
 import os
 import resource
@@ -21,23 +22,40 @@ def main():
         # Both schedule and fit must reconstruct the same click spacing.
         studio.PROFILES += ((4096, 2048), (256, 1536), (1024, 4096))
         stock = os.environ.get("HOUSTON_LTVIR_STOCK") == "1"
+        cfg = json.loads((folder / "session.json").read_text())
+        mode = cfg.get("fitMode", "standard")
+        paired = mode in ("enhanced", "refined")
+        if paired:
+            from modulation_music import enhance, extend, programme
+            if action == "setup":
+                programme(Path(guitar))  # Fail before acquiring the physical route.
         if action == "fit" and not stock:
             from modulation_rotary import PROBE, fit
-            if json.loads((folder / "session.json").read_text()).get("probe") == PROBE:
+            if cfg.get("probe") == PROBE:
                 fit(folder, Path(renderer))
-                return
+            else:
+                from modulation_quality import refine
+                if paired:
+                    plan = studio.plan(cfg["profile"], cfg["clock"]["hz"], 10 ** (cfg["trim_db"] / 20))
+                    if plan.frames != cfg["extra"]["train"][0] or plan.starts.tolist() != cfg["onsets"]:
+                        raise ValueError("Modulation schedule mismatch")
+                    studio_worker.fit(folder, replace(plan, frames=cfg["frames"]), cfg["delay"], Path(renderer), cfg)
+                else:
+                    studio_worker.run(action, folder, Path(guitar), Path(renderer))
+                refine(folder, Path(renderer))
+            if mode == "enhanced":
+                enhance(folder, Path(renderer), Path(guitar))
+            return
         try:
             studio_worker.run(action, folder, Path(guitar), Path(renderer))
         except ValueError:
-            # Preserve successful single-clock captures and other profiles.
             if stock or action != "schedule":
                 raise
             from modulation_rotary import schedule
             if not schedule(folder, Path(guitar)):
                 raise
-        if action == "fit" and not stock:
-            from modulation_quality import refine
-            refine(folder, Path(renderer))
+        if paired and action == "schedule":
+            extend(folder, Path(guitar))
     except Exception as exc:
         (folder / "error.txt").write_text(str(exc))
         raise

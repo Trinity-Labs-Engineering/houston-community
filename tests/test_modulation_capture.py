@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import struct
@@ -9,7 +10,7 @@ from unittest.mock import Mock, patch
 
 from backend.capture import CaptureService, CaptureStopped
 from backend.capture_audio import _live_comparison_scale
-from backend.modulation_capture import _calibrate, _workspace
+from backend.modulation_capture import _calibrate, _keep_recording, _workspace
 from backend.prepared_scenes import _file_content_identity, _file_stamp
 from backend.tone3000 import Tone3000Client, ToneError
 from models.objects.base.lib.pytarix.models import _board_engine as engine
@@ -94,6 +95,43 @@ class ModulationTests(unittest.TestCase):
         for name, key in jobs.items():
             with self.subTest(profile=name):
                 self.assertEqual(restarted.jobs[key]["profile"], name)
+
+    def test_fit_mode_routes_and_survives_restart(self):
+        with self.assertRaises(ToneError):
+            self.service.start(dict(self.request, fitMode="unknown"))
+        with self.assertRaises(ToneError):
+            self.service.start(dict(self.request, profile="long", fitMode="refined"))
+        self.service.record = Mock(wraps=self.record)
+        self.capture()
+        self.assertEqual(self.service.record.call_args.kwargs["fit_mode"], "standard")
+        for mode in ("enhanced", "refined"):
+            job = self.capture(fitMode=mode)
+            self.assertEqual(job["fitMode"], mode)
+            self.assertEqual(self.service.record.call_args.kwargs["fit_mode"], mode)
+        self.service.state_file.unlink()
+        restarted = CaptureService(self.client, self.record, Mock())
+        self.addCleanup(restarted.shutdown_service)
+        self.assertEqual(restarted.jobs[job["id"]]["fitMode"], "refined")
+        self.client.opener.open.assert_not_called()
+
+    def test_desktop_sources_survive_workspace_cleanup(self):
+        bank = self.root / "example.vir"
+        bank.mkdir()
+        with tempfile.TemporaryDirectory(dir=self.root) as tmp:
+            folder = Path(tmp)
+            for stage in ("loop", "pilot", "take"):
+                for side in ("send", "return"):
+                    (folder / f"{stage}-{side}.wav").write_bytes(b"frames")
+            (folder / "session.json").write_text("{}")
+            (folder / "private.log").touch()
+            _keep_recording(folder, bank)
+        src = bank / "refinement"
+        self.assertFalse((src / "private.log").exists())
+        lines = (src / "SHA256SUMS").read_text().splitlines()
+        self.assertEqual(len(lines), 7)
+        for line in lines:
+            digest, name = line.split("  ")
+            self.assertEqual(hashlib.sha256((src / name).read_bytes()).hexdigest(), digest)
 
     def test_cancel_does_not_publish_partial_bank(self):
         started = threading.Event()

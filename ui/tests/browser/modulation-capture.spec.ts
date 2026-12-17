@@ -24,7 +24,7 @@ test.beforeEach(async ({ page }) => {
       return { id: String(sessions.length) };
     }, previewTick: async (_id: string, params: { compare: string }) => ({ source: params.compare, peakDb: -12 }),
     endPreview: async (id: string) => { sessions.push(['stop', id]); }, start: async (...args: unknown[]) => {
-      Object.assign(saved, { name: args[0], status: 'preparing', stage: 'levels', profile: (args[2] as { profile: string }).profile, sendDb: 0, returnDb: 11.7 });
+      Object.assign(saved, { name: args[0], status: 'preparing', stage: 'levels', ...(args[2] as { profile: string, fitMode: string }), sendDb: 0, returnDb: 11.7 });
       Object.assign(window, { captureRequest: args, saved });
       return status();
     } } };
@@ -54,6 +54,23 @@ test('recommends offline modulation, preserves spelling and selects each measure
     await choice.tap();
     await expect(choice).toHaveAttribute('aria-pressed', 'true');
   }
+  const modes = dialog.getByRole('group', { name: 'Fitting Mode' });
+  await expect(modes.getByRole('button')).toHaveCount(3);
+  await expect(modes.getByRole('button', { name: /Standard/ })).toHaveAttribute('aria-pressed', 'true');
+  for (const label of [/Refined/, /Standard/, /Enhanced/]) {
+    const button = modes.getByRole('button', { name: label });
+    await button.tap();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(profiles.getByRole('button', { name: /Extended/ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(dialog.getByRole('button', { name: 'Calibrate & Record' })).toBeInViewport({ ratio: 1 });
+    if (label.source === 'Refined') {
+      await expect(dialog.getByText(/Desktop time is extra/)).toBeVisible();
+      await page.screenshot({ path: info.outputPath('desktop.png') });
+    }
+  }
+  await expect(profiles.getByRole('button', { name: /Fast · 6 min/ })).toBeVisible();
+  await expect(profiles.getByRole('button', { name: /Detail · 7 min/ })).toBeVisible();
+  await expect(profiles.getByRole('button', { name: /Extended · 10 min/ })).toBeVisible();
   await page.screenshot({ path: info.outputPath('setup.png') });
   await dialog.getByLabel('Capture Name').tap();
   const keyboard = page.locator('.osk-root--visible');
@@ -61,7 +78,7 @@ test('recommends offline modulation, preserves spelling and selects each measure
   await keyboard.getByText('HIDE', { exact: true }).tap();
   await dialog.getByRole('button', { name: 'Calibrate & Record' }).tap();
   await expect.poll(() => page.evaluate(() => (window as any).captureRequest)).toEqual([
-    'Blue Tremolo', [1], { kind: 'ltvir', profile: 'extended', sendDb: 0, returnDb: 0 },
+    'Blue Tremolo', [1], { kind: 'ltvir', profile: 'extended', fitMode: 'enhanced', sendDb: 0, returnDb: 0 },
   ]);
   await expect(page.getByRole('dialog', { name: 'Calibrating Volume' })).toBeVisible();
   await page.evaluate(() => Object.assign((window as any).saved, { stage: 'fitting' }));

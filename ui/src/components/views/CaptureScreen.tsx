@@ -4,8 +4,8 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { dismissOnScreenKeyboard } from '@artemis-os/on-screen-keyboard';
 import { loadLoopDrawerItemsFromStorage, type LoopDrawerItem } from '../../lib/presetEditorState';
 import { loadMyPedalboardStateFromApi, MY_PEDALBOARD_TABS_CHANGED_EVENT } from '../../lib/myPedalboardStorage';
-import { modulationProfiles } from '../../lib/capture';
-import type { CaptureGear, CaptureJob, CaptureStart, CaptureState, ModulationProfile } from '../../lib/capture';
+import { modulationFits, modulationProfiles } from '../../lib/capture';
+import type { CaptureGear, CaptureJob, CaptureStart, CaptureState, FitMode, ModulationProfile } from '../../lib/capture';
 import { HardwarePedalTile } from './models/pedals/HardwarePedalTile';
 import { VIRTUAL_LOOP_COLORS } from '../../lib/themeColorChoices';
 import { CaptureAudioControls } from './models/capture/CaptureAudioControls';
@@ -49,6 +49,7 @@ export function CaptureScreen({ state, error, locked = false, initialTab = 'chai
   const [editSlot, setEditSlot] = useState<number | null>(null);
   const [audition, setAudition] = useState(false);
   const [levels, setLevels] = useState({ sendDb: 0, returnDb: 0 });
+  const [fitMode, setFitMode] = useState<FitMode>('standard');
   const [profile, setProfile] = useState<ModulationProfile>('detail');
   const [method, setMethod] = useState<'nam' | 'ltvir'>();
   const [captureName, setCaptureName] = useState('');
@@ -144,7 +145,7 @@ export function CaptureScreen({ state, error, locked = false, initialTab = 'chai
     setSetup(false);
     try {
       dismissOnScreenKeyboard();
-      if (method === 'ltvir') await onStart(captureName.trim(), loops, { kind: 'ltvir', profile, ...levels });
+      if (method === 'ltvir') await onStart(captureName.trim(), loops, { kind: 'ltvir', profile, fitMode, ...levels });
       else await onStart(defaultName.slice(0, 64), loops, { gear, ...levels, deferTraining: true });
       setTab('gallery');
     } catch (reason) {
@@ -255,15 +256,24 @@ export function CaptureScreen({ state, error, locked = false, initialTab = 'chai
                   {modulation && <b>Recommended</b>}</span>
               </button>
             </div>
-          </div> : setup && method === 'ltvir' ? <div className="capture-wizard capture-setup">
+          </div> : setup && method === 'ltvir' ? <div className="capture-wizard capture-setup modulation-setup">
             <label>Capture Name<input maxLength={64} value={captureName} onChange={event => setCaptureName(event.target.value)} /></label>
             <div className="capture-gear-grid capture-profiles" role="group" aria-label="Capture Profile">
-              {modulationProfiles.map(({ id, name, time, phases, taps, hint }) =>
+              {modulationProfiles.map(({ id, name, minutes, phases, taps, hint }) =>
                 <button className="capture-gear" key={id} aria-pressed={profile === id} onClick={() => setProfile(id)}>
-                  <span><strong>{name} · {time}</strong><small>{hint}</small><small>{phases} phases × {taps} taps</small></span>
+                  <span><strong>{name} · {minutes} min</strong><small>{hint}</small><small>{phases} phases × {taps} taps</small></span>
                 </button>)}
             </div>
-            <p>Times are approximate. Allow extra time for calibration and fitting. Keep the effect on and its controls still through both passes.</p>
+            <div className="capture-gear-grid capture-profiles" role="group" aria-label="Fitting Mode">
+              {modulationFits.map(({ id, name, hint }) =>
+                <button className="capture-gear" key={id} aria-pressed={fitMode === id} onClick={() => setFitMode(id)}>
+                  <span><strong>{name}</strong><small>{hint}</small></span>
+                </button>)}
+            </div>
+            <p>Times include calibration, recording and Enhanced fitting. {fitMode === 'refined'
+              ? 'You get a Standard capture and local files for a computer with a GPU. Desktop time is extra.'
+              : fitMode === 'enhanced' ? 'Artemis keeps Standard if the new fit fails its checks.' : 'Standard usually finishes sooner.'}
+              {' '}Keep the pedal on and its controls still.</p>
             <div className="capture-stage-actions">
               <button className="capture-button" onClick={() => setMethod(undefined)}>Back</button>
               <button className="capture-button" onClick={() => setAudition(true)}>Check Levels</button>

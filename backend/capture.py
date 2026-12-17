@@ -27,7 +27,8 @@ MODULATION_PROFILES = {
     "denser": (4, 448), "long": (3, 768),
     "fast": (5, 128), "extended": (6, 256),
 }
-PUBLIC_FIELDS = ("kind", "profile", "hz", "noiseDb", "guitarDb", "delay", "id", "name", "loops", "createdAt", "status", "unread", "error",
+FIT_MODES = ("standard", "enhanced", "refined")
+PUBLIC_FIELDS = ("kind", "profile", "fitMode", "fitResult", "hz", "noiseDb", "guitarDb", "delay", "id", "name", "loops", "createdAt", "status", "unread", "error",
                  "statusText", "epochs", "maxEpochs", "esrs", "toneUrl", "gear", "needsDetails", "packName", "toneId", "trainingError", "sendDb", "returnDb")
 TRAINING_ERRORS = {
     "clipped": "The return clipped. Lower the pedal output level and record again.",
@@ -154,6 +155,7 @@ class CaptureService:
                         or not isinstance(loops, list) or not 1 <= len(loops) <= 5
                         or any(type(x) is not int or not 1 <= x <= 5 for x in loops)
                         or len(set(loops)) != len(loops) or type(data["createdAt"]) is not int
+                        or data.get("fitMode", "standard") not in FIT_MODES
                         or data["profile"] not in (*MODULATION_PROFILES, "1k", "2k", "4k")
                         or any(type(data[k]) not in (int, float) or not math.isfinite(data[k])
                                for k in ("hz", "guitarDb", "noiseDb", "delay")) or data["hz"] <= 0):
@@ -162,6 +164,7 @@ class CaptureService:
                 self.jobs[key] = dict(kind="ltvir", id=key, status="ready", name=name, loops=loops,
                                       localPath=str(bank), account=None, gear="pedal", needsDetails=False,
                                       createdAt=data["createdAt"], profile=data["profile"], hz=data["hz"],
+                                      fitMode=data.get("fitMode", "standard"), fitResult=data.get("fitResult"),
                                       sendDb=send, returnDb=gain, delay=data["delay"],
                                       noiseDb=data["noiseDb"], guitarDb=data["guitarDb"],
                                       unread=previous.get("unread", False))
@@ -371,6 +374,11 @@ class CaptureService:
         kind = params.get("kind", "nam")
         local = kind == "ltvir"
         profile = params.get("profile", "detail")
+        mode = params.get("fitMode", "standard")
+        if local and mode not in FIT_MODES:
+            raise ToneError("Choose Standard, Enhanced or Refined.")
+        if local and mode != "standard" and profile not in ("fast", "detail", "extended"):
+            raise ToneError("Choose Fast, Detail or Extended for a paired capture.")
         if local and (not isinstance(profile, str) or profile not in MODULATION_PROFILES):
             raise ToneError("Choose a supported modulation capture profile.")
         if kind not in ("nam", "ltvir"):
@@ -391,7 +399,7 @@ class CaptureService:
             self.cancel_sweep.clear()
             self.telemetry = {}
             key = uuid.uuid4().hex
-            self._change(key, id=key, account=account, **({"kind": kind, "profile": profile} if local else {}), name=name, loops=list(loops), status="preparing",
+            self._change(key, id=key, account=account, **({"kind": kind, "profile": profile, "fitMode": mode} if local else {}), name=name, loops=list(loops), status="preparing",
                          createdAt=int(time.time()), unread=False, toneId=tone_id, packName=pack.strip(),
                          toneUrl=tone_url, needsDetails=deferred, gear=gear, sendDb=levels[0], returnDb=levels[1])
             self.recorder = threading.Thread(target=self._record, args=(key, levels), daemon=True,
@@ -488,7 +496,7 @@ class CaptureService:
                 self.library.mkdir(parents=True, exist_ok=True)
                 with tempfile.TemporaryDirectory(dir=self.library, prefix=".install-") as tmp:
                     staged = Path(tmp) / bank.name
-                    result = self.record(job["loops"], None, staged, profile=job["profile"], levels=levels,
+                    result = self.record(job["loops"], None, staged, profile=job["profile"], fit_mode=job["fitMode"], levels=levels,
                                          cancel=self.cancel_sweep, progress=modulation_progress)
                     if not valid_modulation_bank(staged):
                         raise ToneError("The modulation capture is incomplete. Please record again.")

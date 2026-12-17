@@ -48,7 +48,7 @@ export function SweepProgress({ job, refresh }: { job?: CaptureJob; refresh: () 
           background: db >= 0 ? '#ff704a' : db > -8 ? '#efb84b' : '#51caaa' }} />)}</div>
       <ReturnMeter peak={job?.peakDb} />
       <p>{job?.stage === 'fitting' ? 'Audio restored. Houston is checking your capture offline.' : 'Keep the gear settings still until the sweep finishes.'}</p>
-      <footer><span>{cancelled ? 'Restoring your audio route…' : job?.stage === 'fitting' ? job.detail : active ? clock(duration - elapsed) + ' remaining' : local ? 'Preparing measurement…' : 'Preparing the sweep and measuring the return…'}</span>
+      <footer><span>{cancelled ? 'Restoring your audio route…' : job?.stage === 'fitting' ? job.detail : active ? clock(Math.max(0, duration - elapsed)) + (local ? ' left in this stage' : ' remaining') : local ? 'Preparing measurement…' : 'Preparing the sweep and measuring the return…'}</span>
         <button className="capture-button" disabled={!job || cancelled} onClick={cancel}><Square />{local ? 'Cancel Capture' : 'Cancel Sweep'}</button></footer>
       {error && <p role="alert" className="capture-error">{error}</p>}
     </Dialog.Content></Dialog.Portal></Dialog.Root>;

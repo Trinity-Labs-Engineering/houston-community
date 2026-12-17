@@ -243,6 +243,8 @@ export function CaptureGallery({ state, error, onRefresh, completedOnly = false,
                   : !completedOnly && <p>Choose My Captures in the pedal drawer of either virtual loop.</p>}
                 <p>{[detail.profile && modulationProfileName(detail.profile), detail.hz && detail.hz.toFixed(3) + ' Hz',
                   detail.sendDb != null && `Send ${detail.sendDb} dB`, detail.returnDb != null && `Return ${detail.returnDb} dB`].filter(Boolean).join(' · ')}</p>
+                {detail.fitResult === 'desktop' && <small>Standard capture ready. Copy this bank’s refinement folder with the bank to your computer for training.</small>}
+                {detail.fitMode === 'enhanced' && <small>{detail.fitResult === 'enhanced' ? 'Enhanced fit selected.' : 'Standard fit retained after checks.'}</small>}
                 <div className="capture-error-scores">
                   <span>Guitar ESR <b>{modulationError(detail.guitarDb)}</b></span>
                   <span>Noise ESR <b>{modulationError(detail.noiseDb)}</b></span>

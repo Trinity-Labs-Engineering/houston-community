@@ -1,5 +1,6 @@
 """Run the upstream mono LTVIR capture worker inside Houston's audio lease."""
 from contextlib import ExitStack, contextmanager
+import hashlib
 import json
 import math
 import os
@@ -160,16 +161,34 @@ def _calibrate(folder, ports, levels, cancel, progress):
     raise RuntimeError("The pedal level is unstable. Keep the settings still and try again.")
 
 
-def record_modulation(context, loops, destination, *, profile, levels, cancel, progress):
+def _keep_recording(folder, candidate):
+    """Keep the paired send and return beside the bank, without uploading audio."""
+    source = candidate / "refinement"
+    source.mkdir(mode=0o700)
+    names = ["session.json"] + [f"{stage}-{side}.wav" for stage in ("loop", "pilot", "take")
+                                for side in ("send", "return")]
+    with (source / "SHA256SUMS").open("w") as hashes:
+        for name in names:
+            target = source / name
+            os.link(folder / name, target)
+            with target.open("rb") as stream:
+                print(hashlib.file_digest(stream, "sha256").hexdigest(), name, sep="  ", file=hashes)
+
+
+def record_modulation(context, loops, destination, *, profile, levels, cancel, progress, fit_mode="standard"):
     runtime = Path(os.environ.get("HOUSTON_LTVIR_ROOT", Path.home() / "ltvir"))
     if not all(path.is_file() for path in (_HELPER, runtime / ".venv/bin/python",
                                             runtime / "bin/vir-render", runtime / "data/audition/dry-guitar.wav")):
         raise RuntimeError("Modulation Capture is missing its recorder, LTVIR worker or reference guitar.")
     destination.parent.mkdir(parents=True, exist_ok=True)
     index, required = MODULATION_PROFILES[profile]
+    if fit_mode != "standard":
+        if os.environ.get("HOUSTON_LTVIR_STOCK") == "1":
+            raise RuntimeError("Choose Standard when using the stock diagnostic worker.")
+        required += 96  # Extra 157 seconds in both directions, plus working space.
     with _workspace(destination, required) as folder:
         session = folder / "session.json"
-        session.write_text(json.dumps(dict(profile=index, grid=profile, trim_db=0, external=True)))
+        session.write_text(json.dumps(dict(profile=index, grid=profile, fitMode=fit_mode, trim_db=0, external=True)))
 
         def worker(action):
             _check(cancel, float("inf"))
@@ -209,7 +228,11 @@ def record_modulation(context, loops, destination, *, profile, levels, cancel, p
                 shutil.copyfile(folder / name, candidate / name)
             else:
                 (folder / name).rename(candidate / name)
+        if fit_mode == "refined":
+            _keep_recording(folder, candidate)
         candidate.rename(destination)
         rates = scores.get("artemis", {}).get("rates_hz")
-        return dict(hz=rates[0] if rates else cfg["clock"]["hz"], sendDb=levels[0], returnDb=levels[1], delay=cfg["delay"], noiseDb=scores["test_db"],
+        return dict(fitResult=("desktop" if fit_mode == "refined" else
+                               "enhanced" if scores.get("music", {}).get("selected") == "paired FIR" else "standard"),
+                    hz=rates[0] if rates else cfg["clock"]["hz"], sendDb=levels[0], returnDb=levels[1], delay=cfg["delay"], noiseDb=scores["test_db"],
                     guitarDb=scores["guitar_db"])

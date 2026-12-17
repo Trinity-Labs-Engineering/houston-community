@@ -1,10 +1,25 @@
 import type { AmpAssetFile } from './houstonApi';
 
+// Seconds. Include slow pilot schedules, up to four level checks, routing,
+// worker startup and the paired reel. Budget for Enhanced even on Standard.
+const pairedSeconds = 157;
+const setupSeconds = 60;
+export function captureMinutes(recording: number, enhancedFit: number) {
+  return Math.ceil((recording + pairedSeconds + setupSeconds + enhancedFit) / 60);
+}
+
 export const modulationProfiles = [
-  { id: 'fast', name: 'Fast', time: '0:54', phases: 256, taps: 1536, hint: 'Quick check' },
-  { id: 'detail', name: 'Detail', time: '1:45', phases: 1024, taps: 1536, hint: 'General use and rotary' },
-  { id: 'extended', name: 'Extended', time: '3:34', phases: 1024, taps: 4096, hint: 'Longer modulation tails' },
+  { id: 'fast', name: 'Fast', minutes: captureMinutes(81, 40), phases: 256, taps: 1536, hint: 'Quick check' },
+  { id: 'detail', name: 'Detail', minutes: captureMinutes(132, 60), phases: 1024, taps: 1536, hint: 'General use and rotary' },
+  { id: 'extended', name: 'Extended', minutes: captureMinutes(241, 100), phases: 1024, taps: 4096, hint: 'Longer modulation tails' },
 ] as const;
+
+export const modulationFits = [
+  { id: 'standard', name: 'Standard', hint: 'Short recording · Fit on Artemis' },
+  { id: 'enhanced', name: 'Enhanced', hint: 'Fit with bass and guitar on Artemis' },
+  { id: 'refined', name: 'Refined', hint: 'Save audio for desktop training' },
+] as const;
+export type FitMode = typeof modulationFits[number]['id'];
 
 // Older jobs retain their original measurement names in My Captures.
 const previousProfiles = new Map([
@@ -26,6 +41,8 @@ export interface CaptureJob {
   kind?: 'nam' | 'ltvir';
   stage?: 'scheduling' | 'levels' | 'calibrating' | 'detecting' | 'measuring' | 'fitting';
   profile?: string;
+  fitMode?: FitMode;
+  fitResult?: 'standard' | 'enhanced' | 'desktop';
   duration?: number;
   detail?: string;
   bankPath?: string;
@@ -66,7 +83,7 @@ export interface CaptureState {
 
 export interface CaptureLevels { sendDb: number; returnDb: number }
 export type CaptureGear = 'amp-cab' | 'amp' | 'cab' | 'pedal' | 'outboard' | 'experimental';
-export type CaptureStart = ({ kind: 'ltvir'; profile: ModulationProfile } & CaptureLevels) | CapturePack | ({ deferTraining: true; gear: CaptureGear } & CaptureLevels);
+export type CaptureStart = ({ kind: 'ltvir'; profile: ModulationProfile; fitMode?: FitMode } & CaptureLevels) | CapturePack | ({ deferTraining: true; gear: CaptureGear } & CaptureLevels);
 export type CapturePack = ({ toneId: number } | { packName: string }) & Partial<CaptureLevels> & { maxEpochs?: number };
 
 export interface CaptureClient {
