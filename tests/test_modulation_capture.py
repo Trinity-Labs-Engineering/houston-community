@@ -1,5 +1,6 @@
 import json
 import os
+import struct
 from pathlib import Path
 import tempfile
 import threading
@@ -136,6 +137,27 @@ class ModulationTests(unittest.TestCase):
 
         with patch("backend.modulation_capture._measure", side_effect=measure):
             self.assertEqual(_calibrate(self.root, (), (0, 0), threading.Event(), Mock()), (0, 9.1))
+
+    def test_compact_bank_requires_matching_controls_and_dimensions(self):
+        from models.objects.base.lib.modulation_bank import valid_modulation_bank
+        bank = self.root / "echo.vir"
+        bank.mkdir()
+        (bank / "metadata.json").write_text(json.dumps(dict(
+            layout="mono", fs=48000, version=5, codec="nm2-live-1", N=1, L=50)))
+        (bank / "packed.grid").write_bytes(b"test")
+        for mode, extra in enumerate(["bank.cmp", None, "envelope.f64", "reverse.f64",
+                                      "swell.f64", "bank.rows"]):
+            marker = bank / "nm2.live"
+            marker.write_bytes(struct.pack("<IIIId", 0x314C4D4E, mode, 1, 50, 2.0))
+            if extra:
+                self.assertFalse(valid_modulation_bank(bank))
+                (bank / extra).write_bytes(b"test")
+            self.assertTrue(valid_modulation_bank(bank))
+            marker.write_bytes(struct.pack("<IIIId", 0x314C4D4E, mode, 1, 51, 2.0))
+            self.assertFalse(valid_modulation_bank(bank))
+        for mode in (6, 0xffffffff):
+            marker.write_bytes(struct.pack("<IIIId", 0x314C4D4E, mode, 1, 50, 2.0))
+            self.assertFalse(valid_modulation_bank(bank))
 
     def test_monitor_scale_only_for_calibrated_banks(self):
         bank = self.root / "test.vir"
