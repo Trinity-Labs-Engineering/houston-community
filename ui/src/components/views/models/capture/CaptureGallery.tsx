@@ -1,3 +1,4 @@
+import { modulationProfileName } from '../../../../lib/capture';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { AudioWaveform, Check, Download, LoaderCircle, Plus, FolderOpen, ArrowRight, ExternalLink, Info, Trash2, X } from 'lucide-react';
@@ -210,7 +211,7 @@ export function CaptureGallery({ state, error, onRefresh, completedOnly = false,
                 <span key={max_value}>{max_value === 0.5 ? 'Lite' : max_value === 1 ? 'Full' : max_value} ESR <b>{esr.toPrecision(3)}</b></span>)}</div>}
               {detail.kind === 'ltvir' && detail.status === 'ready' && <>
                 <p>{detail.downloaded ? 'Choose this capture under Modulation in either virtual loop.' : 'The bank is missing. Restore your backup or capture again.'}</p>
-                <p>{detail.hz?.toFixed(3)} Hz · Send {detail.sendDb} dB · Return {detail.returnDb} dB</p>
+                <p>{detail.profile && modulationProfileName(detail.profile) + ' · '}{detail.hz?.toFixed(3)} Hz · Send {detail.sendDb} dB · Return {detail.returnDb} dB</p>
                 <p>Model error · Noise {detail.noiseDb?.toFixed(1)} dB · Guitar {detail.guitarDb?.toFixed(1)} dB</p>
               </>}
               {detail.kind !== 'ltvir' && detail.downloaded && <span className="capture-pack-meta"><Check />Downloaded</span>}

@@ -20,6 +20,12 @@ from .tone3000 import ApiFailure, ORIGIN, ToneError, _https, account_id, positiv
 
 SWEEP_URL = ORIGIN + "/T3K-sweep-v3.wav"
 FRAMES = 190 * 48000
+# Worker profile index and minimum free working space in MiB. Keep the four
+# upstream indices stable and append Denser in the isolated worker.
+MODULATION_PROFILES = {
+    "quick": (0, 96), "detail": (1, 160), "dense": (2, 256),
+    "denser": (4, 448), "long": (3, 768),
+}
 PUBLIC_FIELDS = ("kind", "profile", "hz", "noiseDb", "guitarDb", "delay", "id", "name", "loops", "createdAt", "status", "unread", "error",
                  "statusText", "epochs", "maxEpochs", "esrs", "toneUrl", "gear", "needsDetails", "packName", "toneId", "trainingError", "sendDb", "returnDb")
 TRAINING_ERRORS = {
@@ -147,7 +153,7 @@ class CaptureService:
                         or not isinstance(loops, list) or not 1 <= len(loops) <= 5
                         or any(type(x) is not int or not 1 <= x <= 5 for x in loops)
                         or len(set(loops)) != len(loops) or type(data["createdAt"]) is not int
-                        or data["profile"] not in ("1k", "2k", "4k")
+                        or data["profile"] not in (*MODULATION_PROFILES, "1k", "2k", "4k")
                         or any(type(data[k]) not in (int, float) or not math.isfinite(data[k])
                                for k in ("hz", "guitarDb", "noiseDb", "delay")) or data["hz"] <= 0):
                     continue
@@ -363,9 +369,9 @@ class CaptureService:
         levels = capture_levels(params)
         kind = params.get("kind", "nam")
         local = kind == "ltvir"
-        profile = params.get("profile", "1k")
-        if local and profile not in ("1k", "2k", "4k"):
-            raise ToneError("Choose 1K, 2K or 4K modulation capture.")
+        profile = params.get("profile", "detail")
+        if local and (not isinstance(profile, str) or profile not in MODULATION_PROFILES):
+            raise ToneError("Choose a supported modulation capture profile.")
         if kind not in ("nam", "ltvir"):
             raise ToneError("Choose a supported capture type.")
         account = None if local else self.client.capture_account(resolve=True)

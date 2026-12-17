@@ -1,6 +1,17 @@
 import type { AmpAssetFile } from './houstonApi';
 
-export type ModulationProfile = '1k' | '2k' | '4k';
+export const modulationProfiles = [
+  { id: 'quick', name: 'Quick', time: '0:43', phases: 256, taps: 512 },
+  { id: 'detail', name: 'Detail', time: '1:45', phases: 1024, taps: 1536 },
+  { id: 'dense', name: 'Dense', time: '3:43', phases: 4096, taps: 1024 },
+  { id: 'denser', name: 'Denser', time: '6:37', phases: 4096, taps: 2048 },
+  { id: 'long', name: 'Long', time: '12:27', phases: 4096, taps: 4096 },
+] as const;
+
+export type ModulationProfile = typeof modulationProfiles[number]['id'];
+export function modulationProfileName(id: string) {
+  return modulationProfiles.find(profile => profile.id === id)?.name ?? id.toUpperCase();
+}
 export interface CaptureJob {
   kind?: 'nam' | 'ltvir';
   stage?: 'scheduling' | 'levels' | 'calibrating' | 'detecting' | 'measuring' | 'fitting';

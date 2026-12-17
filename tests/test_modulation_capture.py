@@ -39,10 +39,10 @@ class ModulationTests(unittest.TestCase):
 
     def test_offline_library_archive_rename_and_missing_bank(self):
         with self.assertRaises(ToneError):
-            self.service.start(dict(self.request, profile="quick"))
+            self.service.start(dict(self.request, profile="invalid"))
         a = self.capture()
-        b = self.capture(profile="4k")
-        self.assertEqual((a["profile"], b["profile"]), ("1k", "4k"))
+        b = self.capture(profile="denser")
+        self.assertEqual((a["profile"], b["profile"]), ("detail", "denser"))
         self.assertNotEqual(a["bankPath"], b["bankPath"])
         self.assertTrue(b["downloaded"])
         self.service.rename(dict(id=b["id"], name="New TREM"))

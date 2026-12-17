@@ -31,7 +31,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('recommends offline modulation, preserves spelling and selects the full probe grid', async ({ page }, info) => {
+test('recommends offline modulation, preserves spelling and selects each measurement profile', async ({ page }, info) => {
   await page.goto('/');
   await page.getByRole('region', { name: 'Home', exact: true }).getByRole('button', { name: 'Capture', exact: true }).tap();
   await page.getByRole('button', { name: 'Add pedal to slot 1' }).tap();
@@ -39,8 +39,8 @@ test('recommends offline modulation, preserves spelling and selects the full pro
   await page.getByRole('button', { name: 'Capture…' }).tap();
   await page.getByRole('button', { name: /Modulation Capture.*Recommended/ }).tap();
   const dialog = page.getByRole('dialog', { name: 'Modulation Capture' });
-  await expect(dialog.getByRole('button', { name: /1K/ })).toHaveAttribute('aria-pressed', 'true');
-  for (const label of [/4K/, /2K/]) {
+  await expect(dialog.getByRole('button', { name: /Detail/ })).toHaveAttribute('aria-pressed', 'true');
+  for (const label of [/Quick/, /Dense /, /Long/, /Denser/]) {
     const choice = dialog.getByRole('button', { name: label });
     await choice.tap();
     await expect(choice).toHaveAttribute('aria-pressed', 'true');
@@ -52,7 +52,7 @@ test('recommends offline modulation, preserves spelling and selects the full pro
   await keyboard.getByText('HIDE', { exact: true }).tap();
   await dialog.getByRole('button', { name: 'Calibrate & Record' }).tap();
   await expect.poll(() => page.evaluate(() => (window as any).captureRequest)).toEqual([
-    'Blue Tremolo', [1], { kind: 'ltvir', profile: '2k', sendDb: 0, returnDb: 0 },
+    'Blue Tremolo', [1], { kind: 'ltvir', profile: 'denser', sendDb: 0, returnDb: 0 },
   ]);
 });
 

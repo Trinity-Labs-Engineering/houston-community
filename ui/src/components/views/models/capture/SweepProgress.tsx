@@ -1,3 +1,4 @@
+import { modulationProfileName } from '../../../../lib/capture';
 import { useEffect, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Activity, Square } from 'lucide-react';
@@ -39,7 +40,7 @@ export function SweepProgress({ job, refresh }: { job?: CaptureJob; refresh: () 
     <Dialog.Content className="capture-dialog capture-progress" aria-describedby={undefined}
       onEscapeKeyDown={e => e.preventDefault()} onInteractOutside={e => e.preventDefault()}>
       <header><Activity /><Dialog.Title>{cancelled ? local ? 'Stopping Capture' : 'Stopping Sweep' : local ? stageTitle : active ? 'Recording Sweep' : 'Calibrating Capture'}</Dialog.Title></header>
-      <p>{job?.name}{local && job?.profile && ` · ${job.profile.toUpperCase()}`}{job?.hz && ` · ${job.hz.toFixed(2)} Hz`}</p>
+      <p>{job?.name}{local && job?.profile && ` · ${modulationProfileName(job.profile)}`}{job?.hz && ` · ${job.hz.toFixed(2)} Hz`}</p>
       {duration > 0 && <div className="capture-time"><strong>{clock(elapsed)}</strong><span>/ {clock(duration)}</span></div>}
       <progress aria-label="Sweep progress" max={duration || 1} value={active || cancelled ? elapsed : undefined} />
       <div className="capture-history" aria-hidden="true">{history.map((db, index) =>

@@ -4,6 +4,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { dismissOnScreenKeyboard } from '@artemis-os/on-screen-keyboard';
 import { loadLoopDrawerItemsFromStorage, type LoopDrawerItem } from '../../lib/presetEditorState';
 import { loadMyPedalboardStateFromApi, MY_PEDALBOARD_TABS_CHANGED_EVENT } from '../../lib/myPedalboardStorage';
+import { modulationProfiles } from '../../lib/capture';
 import type { CaptureGear, CaptureJob, CaptureStart, CaptureState, ModulationProfile } from '../../lib/capture';
 import { HardwarePedalTile } from './models/pedals/HardwarePedalTile';
 import { VIRTUAL_LOOP_COLORS } from '../../lib/themeColorChoices';
@@ -48,7 +49,7 @@ export function CaptureScreen({ state, error, locked = false, initialTab = 'chai
   const [editSlot, setEditSlot] = useState<number | null>(null);
   const [audition, setAudition] = useState(false);
   const [levels, setLevels] = useState({ sendDb: 0, returnDb: 0 });
-  const [profile, setProfile] = useState<ModulationProfile>('1k');
+  const [profile, setProfile] = useState<ModulationProfile>('detail');
   const [method, setMethod] = useState<'nam' | 'ltvir'>();
   const [captureName, setCaptureName] = useState('');
   const [warning, setWarning] = useState(false);
@@ -251,13 +252,13 @@ export function CaptureScreen({ state, error, locked = false, initialTab = 'chai
             </div>
           </div> : setup && method === 'ltvir' ? <div className="capture-wizard capture-setup">
             <label>Capture Name<input maxLength={64} value={captureName} onChange={event => setCaptureName(event.target.value)} /></label>
-            <div className="capture-gear-grid" role="group" aria-label="Capture Resolution">
-              {([['1k', '3½'], ['2k', '6½'], ['4k', '12½']] as const).map(([value, minutes]) =>
-                <button className="capture-gear" key={value} aria-pressed={profile === value} onClick={() => setProfile(value)}>
-                  <Waves /><span><strong>{value.toUpperCase()}</strong><small>About {minutes} minutes</small></span>
+            <div className="capture-gear-grid capture-profiles" role="group" aria-label="Capture Profile">
+              {modulationProfiles.map(({ id, name, time, phases, taps }) =>
+                <button className="capture-gear" key={id} aria-pressed={profile === id} onClick={() => setProfile(id)}>
+                  <span><strong>{name}</strong><small>{time} · {phases} × {taps}</small></span>
                 </button>)}
             </div>
-            <p>Switch on one steady effect and keep its controls still. Houston calibrates the volume and timing, then records two passes. Allow extra time for processing.</p>
+            <p>Recording times are approximate. Allow extra time for calibration and fitting. Keep the effect on and its controls still through both passes.</p>
             <div className="capture-stage-actions">
               <button className="capture-button" onClick={() => setMethod(undefined)}>Back</button>
               <button className="capture-button" onClick={() => setAudition(true)}>Check Levels</button>

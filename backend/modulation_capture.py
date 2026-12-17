@@ -13,7 +13,7 @@ from time import monotonic
 
 from bin.launch.jack_graph import FastJackGraphClient
 from .audio_session import resident_audio_session
-from .capture import CaptureStopped
+from .capture import CaptureStopped, MODULATION_PROFILES
 from .capture_audio import _HELPER, capture_route
 
 
@@ -114,8 +114,7 @@ def record_modulation(context, loops, destination, *, profile, levels, cancel, p
                                             runtime / "bin/vir-render", runtime / "data/audition/dry-guitar.wav")):
         raise RuntimeError("Modulation Capture is missing its recorder, LTVIR worker or reference guitar.")
     destination.parent.mkdir(parents=True, exist_ok=True)
-    index = ("1k", "2k", "4k").index(profile)
-    required = (256, 448, 768)[index]
+    index, required = MODULATION_PROFILES[profile]
     if shutil.disk_usage(destination.parent).free < required * 1024**2:
         raise RuntimeError(f"Free at least {required} MB before recording a modulation capture.")
     with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".recording-") as tmp:

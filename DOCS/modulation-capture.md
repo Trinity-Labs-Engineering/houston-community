@@ -3,13 +3,23 @@
 Assign a repeating pedal to L1–L5 in My Pedalboard. Open Capture, add the
 loop and tap Capture… → Modulation Capture. The recommendation uses the
 assigned pedal type. Select the method manually for a multi-effect unit.
-Turn the effect on and keep the rate and volume steady. Start with 1K.
+Turn the effect on and keep the rate and volume steady. Start with Detail.
 
 Calibrate & Record measures the raw return, adjusts the send up to the limit in Check Levels,
 calibrates loop latency with the physical loops bypassed and measures the
-LFO. Each grid records two passes with a 4096-sample window, followed by
-validation audio. Allow roughly 3½, 6½ or 12½ minutes for 1K, 2K or 4K,
-plus fitting time. The fitter selects a response length and phase count
+LFO. Every profile records two passes plus validation audio.
+Times at 2 Hz include the rate pilot. Allow extra time for gain and latency
+calibration and fitting. Audio is mono 48 kHz float32 and fitting is float64.
+
+| Profile | Maximum Phases | Maximum Taps | Recording |
+| --- | ---: | ---: | ---: |
+| Quick | 256 | 512 | 0:43 |
+| Detail | 1024 | 1536 | 1:45 |
+| Dense | 4096 | 1024 | 3:43 |
+| Denser | 4096 | 2048 | 6:37 |
+| Long | 4096 | 4096 | 12:27 |
+
+The fitter selects a response length and phase count
 from the measured data. A larger grid can help with rapid changes within
 a cycle. Distortion, unsynchronised oscillators and drifting clocks can
 reduce accuracy. Use NAM Capture for drive pedals.

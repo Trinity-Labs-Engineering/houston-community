@@ -268,3 +268,9 @@ body:has(.osk-root--visible) .capture-setup-dialog:has(input:focus) .capture-tab
 .capture-methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7em; }
 .capture-methods [data-recommended=true] { border-color: var(--capture-accent); }
 .capture-methods b { color: var(--capture-accent); display: block; margin-top: .3em; }
+
+.capture-gear-grid.capture-profiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.capture-profiles .capture-gear { padding: .55em; justify-content: center; text-align: center; }
+.capture-profiles .capture-gear[aria-pressed=true] { outline: 2px solid var(--capture-accent); }
+.capture-profiles .capture-gear[aria-pressed=true] strong { color: var(--capture-accent); }
+.capture-profiles .capture-gear small { font-variant-numeric: tabular-nums; font-size: .78em; }
