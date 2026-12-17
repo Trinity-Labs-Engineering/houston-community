@@ -7,6 +7,7 @@ import json
 import math
 import os
 from pathlib import Path
+import shutil
 import tempfile
 import threading
 import time
@@ -18,7 +19,7 @@ from .tone3000 import ApiFailure, ORIGIN, ToneError, _https, account_id, positiv
 
 SWEEP_URL = ORIGIN + "/T3K-sweep-v3.wav"
 FRAMES = 190 * 48000
-PUBLIC_FIELDS = ("id", "name", "loops", "createdAt", "status", "unread", "error",
+PUBLIC_FIELDS = ("kind", "profile", "hz", "noiseDb", "guitarDb", "delay", "id", "name", "loops", "createdAt", "status", "unread", "error",
                  "statusText", "epochs", "maxEpochs", "esrs", "toneUrl", "gear", "needsDetails", "packName", "toneId", "trainingError", "sendDb", "returnDb")
 TRAINING_ERRORS = {
     "clipped": "The return clipped. Lower the pedal output level and record again.",
@@ -61,8 +62,9 @@ def peak_db(level):
 
 
 class CaptureService:
-    def __init__(self, client, record, install):
+    def __init__(self, client, record, install, *, library=None):
         self.client = client
+        self.library = library or client.state_file.parent / "LTVIR"
         self.record = record
         self.install = install
         # Upload handles and pending audio are private to the backend, outside
@@ -91,7 +93,7 @@ class CaptureService:
             self.jobs = {}
         for key, job in self.jobs.items():
             if job["status"] in ("preparing", "recording"):
-                self._change(key, status="failed", error="Houston restarted during the sweep. Record it again.")
+                self._change(key, status="failed", error="Houston restarted during capture. Record it again.")
             if job["status"] not in ("uploading", "recorded"):
                 self._audio(key).unlink(missing_ok=True)
         self._start_monitor()
@@ -120,15 +122,46 @@ class CaptureService:
             Path(name).unlink(missing_ok=True)
         self.jobs = jobs
 
+    def _bank(self, key):
+        return self.library / (uuid.UUID(hex=key).hex + ".vir")
+
+    def _available(self, job):
+        if job.get("kind") == "ltvir":
+            return (self._bank(job["id"]) / "metadata.json").is_file()
+        return bool(job.get("localPath") and Path(job["localPath"]).is_file())
+
+    def rename(self, params):
+        key, name = params.get("id"), params.get("name")
+        with self.lock:
+            job = self.jobs.get(key) if isinstance(key, str) else None
+            if not job or job.get("kind") != "ltvir" or job["status"] != "ready":
+                raise ToneError("Choose a completed modulation capture.")
+            if not isinstance(name, str) or not 1 <= len(name.strip()) <= 64:
+                raise ToneError("Enter a capture name between 1 and 64 characters.")
+            self._change(key, name=name.strip())
+            self._write_bank_label(key)
+        return self.status()
+
+    def _write_bank_label(self, key):
+        bank = self._bank(key)
+        row = self.jobs[key]
+        temp = bank / ".capture.tmp"
+        temp.write_text(json.dumps({field: row[field] for field in PUBLIC_FIELDS if field in row}))
+        temp.replace(bank / "capture.json")
+
     def remove(self, params):
         key = params.get("id")
         account = self.client.capture_account()
         with self.lock:
             job = self.jobs.get(key) if isinstance(key, str) else None
-            if not job or not account or job["account"] != account:
+            if not job or (job.get("kind") != "ltvir" and (not account or job["account"] != account)):
                 raise ToneError("Choose a capture from your account.")
             if job["status"] not in ("recorded", "failed", "cancelled", "ready") or key == self.active_sweep:
                 raise ToneError("Wait for this capture to finish before removing it.")
+            if job.get("kind") == "ltvir" and self._bank(key).is_dir():
+                if self.preview_id:
+                    raise ToneError("Stop the comparison before removing a capture.")
+                shutil.rmtree(self._bank(key))
             self._save_jobs({job_id: row for job_id, row in self.jobs.items() if job_id != key})
             self.due.pop(key, None)
             self._audio(key).unlink(missing_ok=True)
@@ -147,12 +180,14 @@ class CaptureService:
         with self.lock:
             jobs = []
             for job in reversed(list(self.jobs.values())):
-                if job["account"] == account:
+                if job.get("kind") == "ltvir" or job["account"] == account:
                     row = {key: job[key] for key in PUBLIC_FIELDS if key in job}
                     if job["id"] == self.active_sweep:
                         row.update(self.telemetry, cancelling=self.cancel_sweep.is_set())
                     if job.get("localPath"):
-                        row["downloaded"] = Path(job["localPath"]).is_file()
+                        row["downloaded"] = self._available(job)
+                        if job.get("kind") == "ltvir":
+                            row["bankPath"] = str(self._bank(job["id"]))
                     jobs.append(row)
             return {"jobs": jobs, "unread": sum(row["unread"] for row in jobs), "locked": self.locked}
 
@@ -172,11 +207,15 @@ class CaptureService:
             account = self.client.capture_account()
             with self.lock:
                 job = self.jobs.get(key) if isinstance(key, str) else None
-                if not job or job["account"] != account or job["status"] != "ready" or compare not in ("gear", "model"):
+                if not job or (job.get("kind") != "ltvir" and job["account"] != account) or job["status"] != "ready" or compare not in ("gear", "model"):
                     raise ToneError("Choose a finished capture from your account to compare.")
                 loops = job["loops"]
                 model_path = job.get("localPath")
-                if not model_path or not Path(model_path).is_file():
+                if job.get("kind") == "ltvir":
+                    model_path = str(self._bank(key))
+                    if not self._available(job):
+                        raise ToneError("This modulation bank is missing. Restore it or capture again.")
+                if not self._available(job):
                     raise ToneError("Download the NAM model before comparing it.")
                 gear_levels = capture_levels(job)
         channel = params.get("input")
@@ -280,14 +319,19 @@ class CaptureService:
                 or len(set(loops)) != len(loops)):
             raise ToneError("Choose one to five different pedal loops from L1 to L5.")
         levels = capture_levels(params)
-        account = self.client.capture_account(resolve=True)
-        if not account:
+        kind = params.get("kind", "nam")
+        profile = params.get("profile", "quick")
+        local = kind == "ltvir"
+        if kind not in ("nam", "ltvir") or (local and profile not in ("quick", "detail")):
+            raise ToneError("Choose a supported capture type and quality.")
+        account = None if local else self.client.capture_account(resolve=True)
+        if not local and not account:
             raise ToneError("Connect your TONE3000 account in Houston Settings.")
         gear = params.get("gear", "pedal")
         if gear not in ("amp-cab", "amp", "cab", "pedal", "outboard", "experimental"):
             raise ToneError("Choose a supported gear type.")
-        deferred = params.get("deferTraining") is True
-        tone_id, pack, tone_url = (None, "", "") if deferred else self._pack(params, name, account, gear)
+        deferred = not local and params.get("deferTraining") is True
+        tone_id, pack, tone_url = (None, "", "") if local or deferred else self._pack(params, name, account, gear)
         with self.lock:
             if self.preview_id:
                 raise ToneError("Stop guitar preview before recording.")
@@ -296,7 +340,7 @@ class CaptureService:
             self.cancel_sweep.clear()
             self.telemetry = {}
             key = uuid.uuid4().hex
-            self._change(key, id=key, account=account, name=name, loops=list(loops), status="preparing",
+            self._change(key, id=key, account=account, **({"kind": kind, "profile": profile} if local else {}), name=name, loops=list(loops), status="preparing",
                          createdAt=int(time.time()), unread=False, toneId=tone_id, packName=pack.strip(),
                          toneUrl=tone_url, needsDetails=deferred, gear=gear, sendDb=levels[0], returnDb=levels[1])
             self.recorder = threading.Thread(target=self._record, args=(key, levels), daemon=True,
@@ -380,6 +424,25 @@ class CaptureService:
     def _record(self, key, levels):
         path = self._audio(key)
         try:
+            job = self.jobs[key]
+            if job.get("kind") == "ltvir":
+                def modulation_progress(**fields):
+                    with self.lock:
+                        if "stage" in fields:
+                            self.telemetry = {}
+                        if "peak" in fields:
+                            fields["peakDb"] = peak_db(fields.pop("peak"))
+                        self.telemetry.update(fields)
+                bank = self._bank(key)
+                result = self.record(job["loops"], None, bank, profile=job["profile"], levels=levels,
+                                     cancel=self.cancel_sweep, progress=modulation_progress)
+                with self.lock:
+                    if self.cancel_sweep.is_set():
+                        shutil.rmtree(bank)
+                        raise CaptureStopped("Capture cancelled.")
+                    self._change(key, status="ready", unread=True, localPath=str(bank), **result)
+                    self._write_bank_label(key)
+                return
             sweep = self._sweep()
             if self.cancel_sweep.is_set():
                 raise CaptureStopped("Capture stopped.")
@@ -608,7 +671,7 @@ class CaptureService:
         with self.lock:
             for key in ids:
                 job = self.jobs.get(key)
-                if job and job["account"] == account and job["unread"]:
+                if job and (job.get("kind") == "ltvir" or job["account"] == account) and job["unread"]:
                     self._change(key, unread=False)
             return self.status()
 
@@ -616,7 +679,7 @@ class CaptureService:
         key = params.get("id")
         with self.lock:
             job = self.jobs.get(key) if isinstance(key, str) else None
-            if not job or job["account"] != self.client.capture_account() or job["status"] != "ready":
+            if not job or job.get("kind") == "ltvir" or job["account"] != self.client.capture_account() or job["status"] != "ready":
                 raise ToneError("Choose a completed capture from your gallery.")
         result = self.install({"toneId": job["toneId"], "modelId": job["modelId"]})
         self._change(key, localPath=result["asset"]["path"], unread=False)

@@ -18,7 +18,8 @@ static atomic_int phase = ARMED;
 static jack_port_t *send_port, *return_port;
 static float *sweep, *wet;
 static size_t frames, cursor;
-static int preview, compare;
+static int preview, compare, measure;
+static jack_nframes_t quantum;
 static jack_port_t *model_port;
 static atomic_int model_selected, selection_applied;
 static _Atomic float model_trim = 1;
@@ -43,6 +44,10 @@ static int process(jack_nframes_t nframes, void *unused)
     memset(out, 0, sizeof(float) * nframes);
     float *monitor = preview ? jack_port_get_buffer(monitor_port, nframes) : NULL;
     if (monitor) memset(monitor, 0, sizeof(float) * nframes);
+    if (measure && nframes != quantum) {
+        atomic_store(&phase, INTERRUPTED);
+        return 0;
+    }
     if (atomic_load(&phase) != RECORDING) return 0;
 
     const float *in = jack_port_get_buffer(return_port, nframes);
@@ -99,21 +104,29 @@ static int load_sweep(const char *path)
     SF_INFO info = {0};
     SNDFILE *file = sf_open(path, SFM_READ, &info);
     if (!file) {
-        fprintf(stderr, "Cannot open the TONE3000 sweep: %s\n", sf_strerror(NULL));
+        fprintf(stderr, "Cannot open capture signal: %s\n", sf_strerror(NULL));
         return 0;
     }
     int ok = info.channels == 1 && info.samplerate == 48000
-        && info.frames >= 190 * 48000 && info.frames <= 191 * 48000;
+        && (measure ? (info.format & SF_FORMAT_TYPEMASK) == SF_FORMAT_WAV
+                      && (info.format & SF_FORMAT_SUBMASK) == SF_FORMAT_FLOAT
+                      && info.frames > 0 && info.frames <= 300 * 48000
+                    : info.frames >= 190 * 48000 && info.frames <= 191 * 48000);
     if (ok) {
         frames = (size_t)info.frames;
         sweep = malloc(sizeof(float) * frames);
         wet = malloc(sizeof(float) * frames);
         ok = sweep && wet && sf_readf_float(file, sweep, info.frames) == info.frames;
+        if (measure && ok) {
+            for (size_t i = 0; i < frames; ++i)
+                if (!isfinite(sweep[i]) || fabsf(sweep[i]) >= 1) { ok = 0; break; }
+        }
         /* Fault in output pages before the RT thread gets them. */
         if (ok) memset(wet, 0, sizeof(float) * frames);
     }
     sf_close(file);
-    if (!ok) fprintf(stderr, "Could not load a complete 48 kHz mono TONE3000 sweep.\n");
+    if (!ok && measure) fprintf(stderr, "Invalid 48 kHz mono float measurement signal.\n");
+    else if (!ok) fprintf(stderr, "Could not load a complete 48 kHz mono TONE3000 sweep.\n");
     return ok;
 }
 
@@ -132,7 +145,7 @@ static int save_take(const char *path)
         fprintf(stderr, "No signal reached the capture return. Check the pedal connections.\n");
         return 0;
     }
-    SF_INFO info = {.samplerate = 48000, .channels = 1, .format = SF_FORMAT_WAV | SF_FORMAT_PCM_24};
+    SF_INFO info = {.samplerate = 48000, .channels = 1, .format = SF_FORMAT_WAV | (measure ? SF_FORMAT_FLOAT : SF_FORMAT_PCM_24)};
     SNDFILE *file = sf_open(path, SFM_WRITE, &info);
     if (!file) {
         fprintf(stderr, "Could not open the recording file: %s\n", sf_strerror(NULL));
@@ -164,6 +177,11 @@ int main(int argc, char **argv)
         puts("houston-capture 2");
         return 0;
     }
+    if (argc == 10 && strcmp(argv[1], "--measure") == 0) {
+        measure = 1;
+        ++argv;
+        --argc;
+    }
     if (argc != 9 && argc != 6) {
         fprintf(stderr, "Usage: houston-capture INPUT.wav OUTPUT.wav PRE_DAC POST_ADC POST_DAC PRE_ADC SEND_DB RETURN_DB\n");
         return 1;
@@ -174,6 +192,7 @@ int main(int argc, char **argv)
     preview = compare || strcmp(argv[1], "--preview") == 0;
     if ((preview && argc != 9) || (argc == 9 && !set_levels(strtof(argv[7], NULL), strtof(argv[8], NULL)))) return 1;
     int probe = !preview && strcmp(argv[2], "--probe") == 0;
+    if (measure && (probe || preview)) return 1;
     if (!preview && !load_sweep(argv[1])) return 1;
     if (probe) {
         /* Sweep v3 has timing impulses near 10 s followed by sustained
@@ -202,6 +221,7 @@ int main(int argc, char **argv)
         guitar_port = jack_port_register(client, "guitar", JACK_DEFAULT_AUDIO_TYPE, JackPortIsInput, 0);
         monitor_port = jack_port_register(client, "monitor", JACK_DEFAULT_AUDIO_TYPE, JackPortIsOutput, 0);
     }
+    quantum = jack_get_buffer_size(client);
     if (jack_get_sample_rate(client) != 48000) {
         error = "Capture requires JACK to run at 48 kHz.";
         goto done;
@@ -234,6 +254,7 @@ int main(int argc, char **argv)
         float level = atomic_exchange(&peak, 0);
         if (preview ? atomic_exchange(&clipped, 0) : atomic_load(&clipped)) level = 1;
         if (argc == 9) {
+            if (measure) printf("%zu ", frames);
             printf("%zu %.6f\n", atomic_load(&played), level);
             fflush(stdout);
         }

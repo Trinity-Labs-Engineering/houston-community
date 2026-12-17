@@ -3276,9 +3276,12 @@ def _capture_rpc(operation: str):
     def handle(context: BackendContext, params: dict[str, Any]) -> dict[str, Any]:
         def record(loops, source, output, **options):
             from .capture_audio import compare_capture, preview_chain, record_capture
+            if "profile" in options:
+                from .modulation_capture import record_modulation
+                return record_modulation(context, loops, output, **options)
             model_path = options.pop("model_path", None)
             if model_path:
-                if nam_profile.MODE == "lite" and not nam_profile.has_lite(model_path):
+                if not model_path.endswith(".vir") and nam_profile.MODE == "lite" and not nam_profile.has_lite(model_path):
                     raise ToneError("This capture has no Lite variant. Choose Single NAM mode to compare it.")
                 _, config = _runtime_config_for_stack(context, "primary")
                 context.prepared_song_scenes.mark_runtime_dirty(resident_pool_dirty=True)
@@ -3294,7 +3297,8 @@ def _capture_rpc(operation: str):
                     client = context.runtime_services.get("tone3000")
                     if client is None:
                         client = context.runtime_services["tone3000"] = Tone3000Client()
-                    service = CaptureService(client, record, lambda ids: _download_tone_model(context, client, ids))
+                    service = CaptureService(client, record, lambda ids: _download_tone_model(context, client, ids),
+                                             library=context.root / "LTVIR")
                     context.runtime_services["capture"] = service
             return getattr(service, operation)(params)
         except (ToneError, OSError) as exc:
@@ -5776,6 +5780,7 @@ METHODS = {
     "capture.start": _capture_rpc("start"),
     "capture.cancel": _capture_rpc("cancel"),
     "capture.retry": _capture_rpc("retry"),
+    "capture.rename": _capture_rpc("rename"),
     "capture.remove": _capture_rpc("remove"),
     "capture.train": _capture_rpc("train"),
     "capture.preview": _capture_rpc("preview"),
