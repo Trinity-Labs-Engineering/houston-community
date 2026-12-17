@@ -19,8 +19,22 @@ def main():
             raise RuntimeError("Unexpected capture profiles. Check the installed LTVIR version.")
         # Denser doubles Dense's impulse window with the same phase grid.
         studio.PROFILES += ((4096, 2048),)
-        studio_worker.run(action, folder, Path(guitar), Path(renderer))
-        if action == "fit" and os.environ.get("HOUSTON_LTVIR_STOCK") != "1":
+        stock = os.environ.get("HOUSTON_LTVIR_STOCK") == "1"
+        if action == "fit" and not stock:
+            from modulation_rotary import PROBE, fit
+            if json.loads((folder / "session.json").read_text()).get("probe") == PROBE:
+                fit(folder, Path(renderer))
+                return
+        try:
+            studio_worker.run(action, folder, Path(guitar), Path(renderer))
+        except ValueError:
+            # Preserve successful single-clock captures and other profiles.
+            if stock or action != "schedule":
+                raise
+            from modulation_rotary import schedule
+            if not schedule(folder, Path(guitar)):
+                raise
+        if action == "fit" and not stock:
             from modulation_quality import refine
             refine(folder, Path(renderer))
     except Exception as exc:

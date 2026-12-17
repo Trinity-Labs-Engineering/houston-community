@@ -210,5 +210,6 @@ def record_modulation(context, loops, destination, *, profile, levels, cancel, p
             else:
                 (folder / name).rename(candidate / name)
         candidate.rename(destination)
-        return dict(hz=cfg["clock"]["hz"], sendDb=levels[0], returnDb=levels[1], delay=cfg["delay"], noiseDb=scores["test_db"],
+        rates = scores.get("artemis", {}).get("rates_hz")
+        return dict(hz=rates[0] if rates else cfg["clock"]["hz"], sendDb=levels[0], returnDb=levels[1], delay=cfg["delay"], noiseDb=scores["test_db"],
                     guitarDb=scores["guitar_db"])

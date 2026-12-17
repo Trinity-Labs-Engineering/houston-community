@@ -247,6 +247,18 @@ int main(int argc, char **argv)
            and isolated full-level impulses. Jitter avoids locking to an LFO. */
         if (frames < 8 * 48000) return 1;
         frames = 8 * 48000;
+        /* The repeating 251-frame tile has no non-DC energy below 191 Hz.
+           Check resonant bass cabinets in its silent lead-in, before the
+           clicks. Leave the timing and clock measurements unchanged. */
+        if (getenv("HOUSTON_PROBE_RMS")) {
+            const double slope = log(420.0 / 42.0) / 0.45;
+            for (size_t i = 0; i < 21600; ++i) {
+                double t = i / 48000.0;
+                double fade = fmin(1, 50 * fmin(t, 0.45 - t));
+                double cycles = 42 * expm1(slope * t) / slope;
+                sweep[i] = (float)(0.055 * fade * sin(2 * acos(-1.0) * cycles));
+            }
+        }
         for (size_t i = 24000; i + 4096 < frames; i += 4319 + (i % 1013)) {
             memset(sweep + i, 0, 4096 * sizeof(float));
             sweep[i + 1024] = 0.25f;

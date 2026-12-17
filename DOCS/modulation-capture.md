@@ -12,7 +12,9 @@ Times at 2 Hz include the rate pilot. Allow extra time for gain and latency
 calibration and fitting. Audio is mono 48 kHz float32 and fitting is float64.
 If the return gets weaker than expected as the send rises, calibration can
 run another eight-second check at a lower level. This leaves room for
-pedals that compress before the input meter shows clipping.
+pedals that compress before the input meter shows clipping. A short 42–420 Hz
+sweep in the level check also measures bass resonances that the repeating
+noise can miss.
 
 | Profile | Maximum Phases | Maximum Taps | Recording |
 | --- | ---: | ---: | ---: |
@@ -26,6 +28,17 @@ The fitter selects a response length and phase count
 from the measured data. A larger grid can help with rapid changes within
 a cycle. Distortion, unsynchronised oscillators and drifting clocks can
 reduce accuracy. Use NAM Capture for drive pedals.
+
+For rotary speakers, use Detail and hold the speed steady through the
+recording. If the normal measurement cannot find a single rate, Detail
+checks for separate periodic movement in the bass and treble. When both
+are clear, it measures them together with irregularly timed clicks.
+The new bank uses two independent clocks and a shared set of filters in
+the existing mono player. Rate scales both speeds together. The displayed
+frequency is the low rotor, and the two measured speeds are in
+`scores.json` under `artemis.rates_hz`. The capture represents the sound
+at the selected speed. It does not model the motor ramp between speeds or
+the stereo spread of a two-output cabinet.
 
 For new captures, Houston checks phase smoothing and a short correction
 filter against separate portions of validation noise. It keeps the original
@@ -93,5 +106,5 @@ directories manually. Unset the variable to resume temporary storage.
 
 For a controlled comparison, `HOUSTON_LTVIR_STOCK=1` uses the original
 calibration and fitter for new takes. Unset it to re-enable refinement.
-Rebuild the capture helper and install both Python files in `bin/capture`
+Rebuild the capture helper and install all three `modulation_*.py` files in `bin/capture`
 together. Apply environment changes on the next launch of Houston.

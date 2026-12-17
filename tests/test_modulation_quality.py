@@ -25,6 +25,17 @@ class QualityTests(unittest.TestCase):
         self.assertIsNone(quality.loop_gain(x, y, 106))
         self.assertIsNone(quality.loop_gain(x, np.zeros_like(y), 0))
 
+    def test_quiet_send_preserves_signed_calibration_with_low_return_trim(self):
+        x = loopback(1)
+        gain = -0.46 * 10 ** (-6 / 20)
+        y = np.roll(x, 106) * gain
+        cfg = dict(delay=106, send_db=-6, return_db=6.4)
+        with patch.object(quality.sf, "read", side_effect=[(x, 48000), (y, 48000)] * 3):
+            self.assertAlmostEqual(quality.calibration(Path(), cfg), 1 / (gain * 10 ** 0.32))
+            # Same ratio with an unusually weak reference, or excessive boost.
+            self.assertEqual(quality.calibration(Path(), dict(cfg, send_db=0)), 1.0)
+            self.assertEqual(quality.calibration(Path(), dict(cfg, return_db=0)), 1.0)
+
     def test_filter_has_no_access_to_second_validation_half(self):
         rng = np.random.default_rng(2401)
         model = rng.normal(size=96000)

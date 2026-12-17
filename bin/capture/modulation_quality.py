@@ -51,8 +51,13 @@ def calibration(folder, session):
     if gain is None:
         return 1.0
     scale = 1 / (gain * 10 ** (session["return_db"] / 20))
-    # Don't turn an abnormal measurement into a large gain boost.
-    return scale if 0.0625 <= abs(scale) <= 2 else 1.0
+    # A healthy loop measures about -0.46 at unity send. With little
+    # return trim, even this can need slightly more than 2x correction.
+    # Allow that only when the measured loop supports it. Keep the bound
+    # on gain and never compensate the bank for send attenuation twice.
+    unity_gain = abs(gain) * 10 ** (-session.get("send_db", 0) / 20)
+    limit = 2.25 if 0.4 <= unity_gain <= 0.55 else 2.0
+    return scale if 0.0625 <= abs(scale) <= limit else 1.0
 
 
 def passage(folder, scores, name, seconds):
