@@ -100,6 +100,7 @@ describe('virtual pedal drawer organisation', () => {
       'Phase 90',
       'Mono Flanger',
       'Mono Flanger Plus',
+      'Modulation Capture',
     ]);
   });
 

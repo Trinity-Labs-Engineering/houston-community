@@ -84,7 +84,8 @@ def _measure(folder, stage, ports, levels, cancel, progress):
 def _calibrate(folder, ports, levels, cancel, progress):
     # A digital gain reduction cannot repair ADC clipping. Start with a
     # conservative send and measure the raw return before adding any gain.
-    send = min(-18, levels[0])
+    ceiling = levels[0]
+    send = min(-18, ceiling)
     for _ in range(4):
         progress(stage="levels", sendDb=send, returnDb=0)
         peak = _measure(folder, "levels", ports, (send, 0), cancel, progress)
@@ -94,7 +95,12 @@ def _calibrate(folder, ports, levels, cancel, progress):
         if peak >= 1 or correction < -1:
             if send <= -24:
                 raise RuntimeError("Lower the pedal output and try again. The return is too loud.")
-            send = max(-24, send - (6 if peak >= 1 else math.ceil(-correction)))
+            ceiling = send = max(-24, send - (6 if peak >= 1 else math.ceil(-correction)))
+            continue
+        # Recover headroom on a quiet pedal before amplifying the converter
+        # noise digitally. Re-probe at the new send and respect Check Levels.
+        if correction > 12 and send < ceiling:
+            send = min(ceiling, send + math.floor(correction - 6))
             continue
         if correction > 36:
             raise RuntimeError("Raise the pedal output and try again. The return is too quiet.")

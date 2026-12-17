@@ -5,7 +5,7 @@ loop and tap Capture… → Modulation Capture. The recommendation uses the
 assigned pedal type. Select the method manually for a multi-effect unit.
 Turn the effect on and keep the rate and volume steady. Start with 1K.
 
-Calibrate & Record measures the raw return, reduces the send if necessary,
+Calibrate & Record measures the raw return, adjusts the send up to the limit in Check Levels,
 calibrates loop latency with the physical loops bypassed and measures the
 LFO. Each grid records two passes with a 4096-sample window, followed by
 validation audio. Allow roughly 3½, 6½ or 12½ minutes for 1K, 2K or 4K,

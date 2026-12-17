@@ -263,6 +263,7 @@ const wahModelSlugs: Record<string, string> = {
 };
 
 function artworkSlug(pedal: Pedal): string | null {
+  if (pedal.id === 'mod-ltvir' || pedal.metadata?.ltvir_path) return 'ltvir';
   if (pedal.id === 'neural-inline-ir' || pedal.metadata?.runtime_gtx_prefix === 'inline_ir') return 'tone3000';
   if (isVirtualCapo(pedal)) return 'virtual_capo';
   if (isHarmonicTremolo(pedal)) return 'harmonic_tremolo';
@@ -671,8 +672,8 @@ export function VirtualPedalArtwork({
   const origin = toneOrigin(pedal.metadata?.tone3000);
   const [failedImage, setFailedImage] = useState<string>();
   const hasImage = Boolean(origin?.image && failedImage !== origin.image);
-  if (pedal.metadata?.ltvir_path) return (
-    <div className={`pointer-events-none relative overflow-hidden rounded-[inherit] ${className}`}
+  if (artworkSlug(pedal) === 'ltvir') return (
+    <div data-virtual-pedal-renderer="ltvir" className={`pointer-events-none relative overflow-hidden rounded-[inherit] ${className}`}
       style={{ backgroundColor: '#392b50', color: '#fff', containerType: 'inline-size', opacity: bypassed ? bypassedOpacity : 1 }}>
       <svg className="absolute inset-0 h-full w-full" viewBox="0 0 168 220" aria-hidden="true">
         <rect x="4" y="4" width="160" height="212" rx="12" fill="none" stroke="#a996cc" />

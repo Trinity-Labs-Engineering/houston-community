@@ -87,6 +87,15 @@ describe('VirtualPedalArtwork', () => {
         unmount();
         continue;
       }
+      if (slug === 'ltvir') {
+        expect(container.querySelector('[data-virtual-pedal-renderer="ltvir"] svg path')).toBeTruthy();
+        const saved = { ...pedal, name: 'Tremolo', metadata: { ltvir_path: '/data/LTVIR/a.vir' } };
+        rerender(<VirtualPedalArtwork pedal={saved} interactive />);
+        expect(virtualPedalArtworkSlug(saved)).toBe('ltvir');
+        expect(container.querySelector('strong')?.textContent).toBe('Tremolo');
+        unmount();
+        continue;
+      }
       if (slug === 'artemis-eq') {
         expect(container.querySelector('[data-virtual-pedal-renderer="eq"]')).toBeTruthy();
         expect(container.querySelector('svg path')).toBeTruthy();

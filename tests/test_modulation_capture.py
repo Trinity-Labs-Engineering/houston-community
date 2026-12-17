@@ -86,11 +86,20 @@ class ModulationTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "too loud"):
                 _calibrate(*args)
 
+    def test_quiet_pedal_uses_available_send_before_digital_gain(self):
+        with patch("backend.modulation_capture._measure", side_effect=[0.013, 0.052]) as measure:
+            result = _calibrate(self.root, (), (-6, 0), threading.Event(), Mock())
+            self.assertEqual([call.args[3] for call in measure.call_args_list], [(-18, 0), (-6, 0)])
+            self.assertEqual(result, (-6, 17.7))
+
     def test_prepare_recall_and_directory_invalidation(self):
         bank = Path(self.capture()["bankPath"])
         self.enterContext(patch.object(engine, "LOCAL_DATA_DIR", self.root))
         pedal = dict(id="mod-ltvir", name="mY trem", type="mod", enabled=True, instance_id="first",
                      metadata=dict(runtime_gtx_prefix="ltvir", ltvir_path=str(bank), ltvir_hz=2.2))
+        template = next(item for item in engine.Pedalboard().get_virtual_pedal_library()
+                        if item["id"] == "mod-ltvir")
+        pedal = {**template, **pedal, "parameters": dict(rate=1.34, mix=0.56, freeze=1)}
         saved = VirtualConfig.from_list([pedal]).to_dict()
         scene = VirtualConfig.from_dict(saved).to_list()
         self.assertEqual(scene[0]["metadata"], pedal["metadata"])
@@ -99,7 +108,11 @@ class ModulationTests(unittest.TestCase):
         board.prepare_sync_source(scene)
         self.assertIn(("ltvir.prepare", str(bank)), [event[-1] for event in events])
         board.sync(scene)
-        self.assertIn("ltvir.bank", str(events))
+        pairs = next(event[-1] for event in events if event[2] == "set_scene")
+        applied = dict(zip(pairs[::2], pairs[1::2]))
+        self.assertEqual(applied["ltvir.bank"], str(bank))
+        for field, value in pedal["parameters"].items():
+            self.assertEqual(applied["ltvir." + field], value)
         with self.assertRaisesRegex(ValueError, "Only one"):
             board.sync([pedal, dict(pedal, instance_id="second")])
         before, stamp = _file_content_identity(bank), _file_stamp(bank)
