@@ -163,9 +163,9 @@
 }
 .capture-screen > .capture-gallery { padding: clamp(12px, 3dvh, 26px) var(--gutter); }
 .capture-card, .capture-empty { padding: 1em; border-radius: 12px; border: 1px solid var(--capture-border); background: var(--capture-panel); }
-.capture-card { min-width: 0; display: grid; grid-template-rows: 2.9em 1.65em auto; align-items: center; gap: .65em; }
+.capture-card { min-width: 0; display: grid; grid-template-rows: minmax(2.9em, 1fr) minmax(1.65em, auto) auto; align-items: center; gap: .65em; }
 .capture-card h3 { font-size: 1.18em; }
-.capture-card-identity h3, .capture-card-identity small { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.capture-card-identity small { display: block; overflow-wrap: anywhere; }
 .capture-card-meta { display: flex; align-items: baseline; justify-content: space-between; gap: .4em; min-width: 0; }
 .capture-card-meta time { color: var(--capture-muted); font-size: .84em; text-align: end; }
 .capture-card-meta .capture-status, .capture-card-body .capture-status { margin-left: 0; }
@@ -274,3 +274,8 @@ body:has(.osk-root--visible) .capture-setup-dialog:has(input:focus) .capture-tab
 .capture-profiles .capture-gear[aria-pressed=true] { outline: 2px solid var(--capture-accent); }
 .capture-profiles .capture-gear[aria-pressed=true] strong { color: var(--capture-accent); }
 .capture-profiles .capture-gear small { font-variant-numeric: tabular-nums; font-size: .78em; }
+
+.capture-dialog.capture-picker { grid-template-rows: auto minmax(0, 1fr); height: 92dvh; overflow: hidden; }
+.capture-card-meta small { font-size: .8em; font-variant-numeric: tabular-nums; }
+.capture-error-scores { display: flex; flex-wrap: wrap; gap: .5em 1em; }
+.capture-error-scores b { display: block; font-size: 1.4em; color: var(--capture-text); font-variant-numeric: tabular-nums; }

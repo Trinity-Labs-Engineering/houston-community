@@ -643,6 +643,16 @@
                 "step": 0.01
             },
             {
+                "key": "phase_position",
+                "display_name": "Position",
+                "gtx_name": "ltvir.phase_position",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0,
+                "step": 0.001
+            },
+            {
                 "key": "mix",
                 "display_name": "Mix",
                 "gtx_name": "ltvir.mix",
@@ -654,7 +664,7 @@
             },
             {
                 "key": "freeze",
-                "display_name": "Freeze",
+                "display_name": "Manual",
                 "gtx_name": "ltvir.freeze",
                 "pot_type": "Toggle",
                 "min_val": 0,

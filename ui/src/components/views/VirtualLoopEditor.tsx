@@ -104,6 +104,7 @@ import {
   virtualAmpStagePresent,
   type AmpStageId,
 } from './models/virtual-stack/ampStageConfig';
+import { CaptureGallery } from './models/capture/CaptureGallery';
 import { useCaptureController } from '../../lib/useCaptureController';
 import toneWordmark from '../../assets/tone3000-wordmark.svg';
 import { toneOrigin } from './models/tone3000/ToneBlock';
@@ -1984,8 +1985,13 @@ function SvgPedalDetailPanel({
   const wah = useMemo(() => virtualPedalWahRocker(pedal), [pedal]);
   const parameters = useMemo(() => buildParameterEntries(pedal), [pedal]);
   const modulationHz = pedal.id === 'mod-ltvir' ? Number(pedal.metadata?.ltvir_hz) : 0;
-  const bassMode = parameters.find(parameter => parameter.key === (modulationHz ? 'freeze' : 'bass_mode') && isTogglePot(parameter.pot_type));
-  const artworkParameters = useMemo(() => parameters.filter(parameter => parameter !== bassMode), [parameters, bassMode]);
+  const bassMode = parameters.find(parameter => parameter.key === 'bass_mode' && isTogglePot(parameter.pot_type));
+  const freeze = pedal.id === 'mod-ltvir' ? parameters.find(parameter => parameter.key === 'freeze') : undefined;
+  const frozen = !!freeze && freeze.value >= 0.5;
+  const modeSwitch = freeze ?? bassMode;
+  const artworkParameters = useMemo(() => parameters.filter(parameter =>
+    parameter !== modeSwitch && (!freeze || parameter.key !== (frozen ? 'rate' : 'phase_position'))),
+    [parameters, modeSwitch, freeze, frozen]);
   const artworkControlPlacements = useMemo(() => new Map(
     virtualPedalControlPlacements(pedal).map((placement) => [placement.parameterKey, placement]),
   ), [pedal]);
@@ -2161,11 +2167,11 @@ function SvgPedalDetailPanel({
   const firstPotRow = rockerKey && panelControls.length
     ? Math.min(...panelControls.map(parameter => Math.round((artworkControlPlacements.get(parameter.key)?.y ?? 0) * 1000)))
     : 0;
-  const footswitchItems = useMemo<FootswitchNavItem[]>(() => (bassMode ? [...activePage, bassMode] : activePage).map((parameter, index) => {
+  const footswitchItems = useMemo<FootswitchNavItem[]>(() => (modeSwitch ? [...activePage, modeSwitch] : activePage).map((parameter, index) => {
     const placement = artworkControlPlacements.get(parameter.key);
     return {
       id: `vl-svg-param-${parameter.key}`,
-      row: parameter.key === rockerKey ? firstPotRow : parameter === bassMode ? 1000 : placement ? Math.round(placement.y * 1000) : Math.floor(index / 3),
+      row: parameter.key === rockerKey ? firstPotRow : parameter === modeSwitch ? 1000 : placement ? Math.round(placement.y * 1000) : Math.floor(index / 3),
       col: parameter.key === rockerKey ? -1 : placement ? Math.round(placement.x * 1000) : index % 3,
       label: parameter.label,
       selectEntersFineMode: true,
@@ -2198,7 +2204,7 @@ function SvgPedalDetailPanel({
     };
   }), [
     activePage,
-    bassMode,
+    modeSwitch,
     rockerKey,
     firstPotRow,
     artworkControlPlacements,
@@ -2292,13 +2298,19 @@ function SvgPedalDetailPanel({
       </div>
     );
   };
+  function toggleFreeze() {
+    if (!freeze) return;
+    selectParameterControl(freeze);
+    tapTimesRef.current.ltvir = [];
+    setParameterValue(freeze, frozen ? 0 : 1);
+  }
   const rockerParameter = rockerKey ? activePage.find(parameter => parameter.key === rockerKey) : undefined;
   return (
     <motion.aside
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       transition={{ duration: 0.18, ease: 'easeOut' }}
       data-expanded-virtual-pedal={pedalIdentity}
-      data-pedal-focus-has-variants={Boolean(loadedNamFileName || bassMode)} data-zoomed={zoomed}
+      data-pedal-focus-has-variants={Boolean(loadedNamFileName || modeSwitch)} data-zoomed={zoomed}
       data-focus-dismiss-area
       className="absolute inset-0 z-[120] pedal-art-focus"
     >
@@ -2340,7 +2352,7 @@ function SvgPedalDetailPanel({
           </svg>}
         </div>}
         <div className="pedal-focus-crop" data-wah-surface={rockerParameter ? 'controls' : undefined}
-          style={{ '--control-bottom': controlBottom } as CSSProperties}>
+          style={{ '--control-bottom': freeze ? 0.545 : controlBottom } as CSSProperties}>
         <div className="pedal-art-focus-artwork" data-pedal-focus-artwork="true">
           <VirtualPedalArtwork pedal={pedal} bypassed={pedal.enabled === false} interactive wahControls={Boolean(rockerParameter)} showToneBlock={false}
             trackingStatus={trackingStatus} previewParameters={displayedPreviewParameters}
@@ -2354,6 +2366,17 @@ function SvgPedalDetailPanel({
             aria-label={`${pedal.enabled === false ? 'Enable' : 'Bypass'} ${pedalFocusTitle(pedal)}`}
             aria-pressed={pedal.enabled !== false} title={pedal.enabled === false ? 'Enable Effect' : 'Bypass Effect'} />}
           {panelControls.map(renderArtworkControl)}
+          {freeze && <button type="button" className="ltvir-freeze" role="switch" aria-label="Manual"
+            aria-checked={frozen} data-no-swipe="true" {...footswitchNav.selectableProps('vl-svg-param-freeze')}
+            onFocus={() => selectParameterControl(freeze)}
+            onPointerUp={event => {
+              // Chromium can suppress the first compatibility click after a pot drag.
+              if (event.pointerType !== 'touch' || !event.isPrimary) return;
+              const box = event.currentTarget.getBoundingClientRect();
+              if (event.clientX >= box.left && event.clientX <= box.right &&
+                  event.clientY >= box.top && event.clientY <= box.bottom) toggleFreeze();
+            }}
+            onClick={event => { if ((event.nativeEvent as PointerEvent).pointerType !== 'touch') toggleFreeze(); }} />}
           {activePage.length === 0 ? <div className="pedal-art-focus-empty">No Editable Parameters</div> : null}
         </div>
         </div>
@@ -2370,7 +2393,10 @@ function SvgPedalDetailPanel({
         <footer className="pedal-art-focus-variants" data-pedal-focus-footer="true" data-pedal-focus-variants={loadedNamFileName ? 'true' : undefined} data-no-swipe="true"
           aria-label={loadedNamFileName ? `Loaded ${captureType} file: ${loadedNamFileName}` : 'Pedal Controls'} aria-busy={namBusy}>
           <FocusVariantBar label={loadedNamFileName ? `${captureType} Pedal Variants` : 'Pedal Controls'}>
-          {modulationHz > 0 && <button type="button" className="focus-variant-button px-4"
+          {frozen && <span className="focus-variant-name text-2xl">
+            Manual · Position {((displayedPreviewParameters.phase_position ?? pedal.parameters?.phase_position ?? 0) * 100).toFixed(1)}%
+          </span>}
+          {modulationHz > 0 && !frozen && <button type="button" className="focus-variant-button flex-1 px-4"
             onClick={() => {
               const now = Date.now();
               const previous = tapTimesRef.current.ltvir?.[0];
@@ -2380,14 +2406,14 @@ function SvgPedalDetailPanel({
             }}>Tap Tempo · {(modulationHz * (pedal.parameters?.rate ?? 1)).toFixed(2)} Hz</button>}
           {bassMode ? (
             <div className="focus-variant-group">
-              <button type="button" role="switch" aria-label={modulationHz ? 'Freeze' : 'Bass mode'}
+              <button type="button" role="switch" aria-label="Bass mode"
                 aria-checked={bassMode.value >= 0.5}
-                title={modulationHz ? 'Freeze' : 'Guitar: lower delay. Bass: supports low notes with extra delay.'}
+                title="Guitar: lower delay. Bass: supports low notes with extra delay."
                 className="focus-variant-button w-full"
                 {...footswitchNav.selectableProps(`vl-svg-param-${bassMode.key}`)}
                 onFocus={() => selectParameterControl(bassMode)}
                 onClick={() => { selectParameterControl(bassMode); setParameterValue(bassMode, bassMode.value >= 0.5 ? 0 : 1); }}>
-                {modulationHz ? (bassMode.value >= 0.5 ? 'Frozen' : 'Freeze') : bassMode.value >= 0.5 ? 'Bass' : 'Guitar'}
+                {bassMode.value >= 0.5 ? 'Bass' : 'Guitar'}
               </button>
             </div>
           ) : null}
@@ -3010,6 +3036,7 @@ export function VirtualLoopEditor({
   }, [ampOnly]);
   const colorPalettes = useColorPaletteConfig();
   const capture = useCaptureController();
+  const [captureBusy, setCaptureBusy] = useState(false);
   const [toneTarget, setToneTarget] = useState<ToneTarget | null>(null);
   const [drawerHeight, setDrawerHeight] = useState(0);
   const [librarySearch, setLibrarySearch] = useState('');
@@ -3257,20 +3284,14 @@ export function VirtualLoopEditor({
     }
   }, [editingPedal, editingPedalTarget]);
 
+  const modulationTemplate = virtualLibrary.find(pedal => pedal.id === 'mod-ltvir');
   const contextualVirtualLibrary = useMemo(
     () => organiseVirtualPedalLibrary(virtualLibrary)
       .filter((pedal) => isVirtualPedalDrawerVisible(pedal) && !isStandaloneLowHighPassPedal(pedal))
       .flatMap((pedal) => {
         let entries = [pedal];
-        if (pedal.id === 'mod-ltvir') {
-          const banks = capture?.state?.jobs.filter(job => job.kind === 'ltvir' && job.status === 'ready' && job.downloaded && job.bankPath) ?? [];
-          entries = banks.map(job => ({
-            ...pedal, id: `mod-ltvir::${job.id}`,
-            name: banks.filter(other => other.name === job.name).length > 1 ? `${job.name} · ${job.id.slice(0, 5)}` : job.name,
-            metadata: { ...pedal.metadata, source_id: 'mod-ltvir', runtime_gtx_prefix: 'ltvir',
-              ltvir_path: job.bankPath, ltvir_hz: job.hz },
-          }));
-        }
+        // Local modulation banks are selected from My Captures.
+        if (pedal.id === 'mod-ltvir') return [];
         if (pedal.id === 'neural-inline-ir') {
           const base = { ...pedal, metadata: { ...pedal.metadata, source_id: 'neural-inline-ir', runtime_gtx_prefix: 'inline_ir' } };
           entries = namMode === 'legacy' ? [] : [
@@ -3293,7 +3314,7 @@ export function VirtualLoopEditor({
           color: paletteColor('virtualPedal', virtualPedalCategoryIndex(entry.type), colorPalettes),
         }));
       }),
-    [capture?.state?.jobs, colorPalettes, namMode, standaloneNamFiles, inlineIrFiles, virtualLibrary],
+    [colorPalettes, namMode, standaloneNamFiles, inlineIrFiles, virtualLibrary],
   );
   const pedalLibrary = useMemo(
     () => contextualVirtualLibrary.filter((pedal) => (
@@ -3318,10 +3339,11 @@ export function VirtualLoopEditor({
   const targetingNam = Boolean(drawerOccupant && standaloneNamPedalPrefix(drawerOccupant));
   const hideNam = namAtLimit && !targetingNam;
   const toneBrowserPedal = pedalLibrary.find(pedal => standaloneNamPedalPrefix(pedal) && pedal.metadata?.tone3000_browser === true);
+  const captureNamTemplate = !hideNam || namMode === 'legacy' ? toneBrowserPedal : undefined;
   const availablePedalLibrary = useMemo(
     () => pedalLibrary.filter((pedal) => (
       standaloneNamPedalPrefix(pedal) === 'nam' ? !hideNam
-        : !drawerActivePedalIds.has(virtualPedalPlacementIdentity(pedal)) || Boolean(pedal.metadata?.runtime_gtx_prefix === 'ltvir' && drawerOccupant?.id === 'mod-ltvir')
+        : !drawerActivePedalIds.has(virtualPedalPlacementIdentity(pedal))
           || Boolean(isInlineIr(pedal) && drawerOccupant && isInlineIr(drawerOccupant))
     )),
     [drawerActivePedalIds, pedalLibrary, hideNam, drawerOccupant],
@@ -3546,7 +3568,9 @@ export function VirtualLoopEditor({
     const targetMatches = browseTones && target && virtualPedalPlacementIdentity(target) === placementIdentity;
     const index = existingIndex < 0 || targetMatches ? targetIndex : existingIndex;
     const occupant = nextPedals[index];
-    if (!canReplaceBankSlot(loopId, occupant)) return false;
+    // My Captures can also select a modulation processor in a different slot.
+    // Validate the actual destination when the player chooses the model.
+    if (!myCaptures && !canReplaceBankSlot(loopId, occupant)) return false;
     if (browseTones) {
       // Selecting the cloud block opens its focus browser. A processor is
       // placed only after the guitarist picks a model and confirms Add.
@@ -3557,7 +3581,7 @@ export function VirtualLoopEditor({
     }
     let placed = instance;
     if (existingIndex >= 0 && occupant && instance.id === 'mod-ltvir') {
-      placed = { ...occupant, name: instance.name, metadata: { ...occupant.metadata, ...instance.metadata } };
+      placed = { ...occupant, name: instance.name, enabled: isBankEditor || occupant.enabled, metadata: { ...occupant.metadata, ...instance.metadata } };
     } else if (existingIndex >= 0 && occupant) {
       // NAM captures are alternate files for one processor. Selecting a new
       // capture from its drawer folder replaces the existing NAM in place.
@@ -4762,26 +4786,52 @@ export function VirtualLoopEditor({
       pedals[index] = { ...updated, enabled: true, metadata };
       return composeVirtualStack(virtualPedalsFromSlots(pedals), parts.ampInStack, parts.ampUtilityPedal, parts.inputGate);
     };
-    return <Tone3000LoopBrowser songAmpBypass={songAmpBypass} initialMyCaptures={toneTarget.kind === 'pedal' && toneTarget.myCaptures} loop={loopId} kind={toneTarget.kind === 'amp' ? toneTarget.stage : isInlineIr(toneTarget.pedal) ? 'ir' : 'nam'}
+    const commit = async (stack: Pedal[]) => {
+      if (runtimeEnabled) {
+        if (!onCommitToneStack) throw new Error('The Houston audio engine is unavailable.');
+        await onCommitToneStack(loopId, stack);
+      } else {
+        (loopId === 'loop1' ? onUpdateLoop1Stack : onUpdateLoop2Stack)(stack);
+      }
+      setCaptureBusy(false);
+      setToneTarget(null);
+      if (toneTarget.kind === 'amp') {
+        focusAmpStage(loopId, toneTarget.stage, toneTarget.slot);
+      } else {
+        closeDrawer();
+        setFocusedAmp(null);
+        setSelectedLoop(loopId);
+        setEditingPedalTarget({ loopId, instanceId: toneTarget.pedal.instanceId ?? toneTarget.pedal.id });
+      }
+    };
+    if (toneTarget.kind === 'pedal' && toneTarget.myCaptures && capture && drawerTarget?.kind === 'pedal') {
+      const close = () => { if (!captureBusy) setToneTarget(null); };
+      return <Dialog.Root open onOpenChange={open => { if (!open) close(); }}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="capture-overlay" />
+          <Dialog.Content className="capture-dialog capture-picker" aria-describedby={undefined} data-no-swipe="true">
+            <header><Dialog.Title>My Captures</Dialog.Title>
+              <Dialog.Close className="capture-button capture-icon" disabled={captureBusy} aria-label="Close My Captures"><X /></Dialog.Close>
+            </header>
+            <CaptureGallery completedOnly state={capture.state} error={capture.error} onRefresh={capture.refresh}
+              onBusyChange={setCaptureBusy}
+              onSelect={captureNamTemplate ? file => commit(makeStack(file)) : undefined}
+              onSelectModulation={modulationTemplate ? job => {
+                if (!job.bankPath) return;
+                const pedal = { ...modulationTemplate, name: job.name,
+                  metadata: { ...modulationTemplate.metadata, source_id: 'mod-ltvir', runtime_gtx_prefix: 'ltvir',
+                    ltvir_path: job.bankPath, ltvir_hz: job.hz } };
+                setToneTarget(null);
+                replaceOrInsertPedal(loopId, drawerTarget.slotIndex, pedal);
+              } : undefined} />
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>;
+    }
+    return <Tone3000LoopBrowser songAmpBypass={songAmpBypass} loop={loopId} kind={toneTarget.kind === 'amp' ? toneTarget.stage : isInlineIr(toneTarget.pedal) ? 'ir' : 'nam'}
       destination={toneTarget.kind} canAudition={runtimeEnabled && loopOn && (toneTarget.kind === 'amp' ? !songAmpBypass : !effectsLoopBypass.bypassed[loopId])}
       makeStack={makeStack} onClose={() => { setToneTarget(null); libraryPlacementInProgressRef.current = false; }}
-      onCommit={async stack => {
-        if (runtimeEnabled) {
-          if (!onCommitToneStack) throw new Error('The Houston audio engine is unavailable.');
-          await onCommitToneStack(loopId, stack);
-        } else {
-          (loopId === 'loop1' ? onUpdateLoop1Stack : onUpdateLoop2Stack)(stack);
-        }
-        setToneTarget(null);
-        if (toneTarget.kind === 'amp') {
-          focusAmpStage(loopId, toneTarget.stage, toneTarget.slot);
-        } else {
-          closeDrawer();
-          setFocusedAmp(null);
-          setSelectedLoop(loopId);
-          setEditingPedalTarget({ loopId, instanceId: toneTarget.pedal.instanceId ?? toneTarget.pedal.id });
-        }
-      }} />;
+      onCommit={commit} />;
   })();
   const parts = selectedLoop === 'loop1' ? loop1Parts : loop2Parts;
   const selectedNam = normaliseStageConfig(parts.ampInStack?.metadata).nam;
@@ -5418,11 +5468,17 @@ export function VirtualLoopEditor({
                       className="flex h-full w-full"
                       style={{ border: 0, borderRadius: 0, padding: 0 }}
                     >
-                      {capture && (!hideNam || namMode === 'legacy') && toneBrowserPedal && drawerTarget?.kind === 'pedal' && (
+                      {capture && (captureNamTemplate || modulationTemplate) && drawerTarget?.kind === 'pedal' && (
                         <button type="button" className="h-full min-w-24 flex-[1_0_auto] border-b-2 border-transparent px-5 text-base font-semibold whitespace-nowrap"
                           disabled={!canEditLoop(drawerTarget.loopId)}
                           onClick={() => {
-                            replaceOrInsertPedal(drawerTarget.loopId, drawerTarget.slotIndex, toneBrowserPedal, true);
+                            if (captureNamTemplate) {
+                              replaceOrInsertPedal(drawerTarget.loopId, drawerTarget.slotIndex, captureNamTemplate, true);
+                            } else if (modulationTemplate) {
+                              dismissOnScreenKeyboard();
+                              setToneTarget({ kind: 'pedal', loopId: drawerTarget.loopId, index: drawerTarget.slotIndex,
+                                myCaptures: true, pedal: modulationTemplate, slotOccupant: null });
+                            }
                             void capture.refresh();
                           }}>
                           My Captures

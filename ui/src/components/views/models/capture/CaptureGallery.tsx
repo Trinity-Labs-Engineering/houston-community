@@ -1,4 +1,4 @@
-import { modulationProfileName } from '../../../../lib/capture';
+import { modulationError, modulationProfileName } from '../../../../lib/capture';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { AudioWaveform, Check, Download, LoaderCircle, Plus, FolderOpen, ArrowRight, ExternalLink, Info, Trash2, X } from 'lucide-react';
@@ -19,6 +19,9 @@ interface GalleryProps {
   error?: string;
   onRefresh: () => Promise<void>;
   completedOnly?: boolean;
+  resultId?: string;
+  onResultShown?: () => void;
+  onSelectModulation?: (job: CaptureJob) => void;
   onCompare?: (job: CaptureJob) => void;
   onDetails?: (job: CaptureJob) => void;
   onRecapture?: (job: CaptureJob) => void;
@@ -26,9 +29,15 @@ interface GalleryProps {
   onBusyChange?: (busy: boolean) => void;
 }
 
-export function CaptureGallery({ state, error, onRefresh, completedOnly = false, onSelect, onBusyChange, onCompare, onDetails, onRecapture }: GalleryProps) {
+export function CaptureGallery({ state, error, onRefresh, completedOnly = false, resultId, onResultShown, onSelectModulation, onSelect, onBusyChange, onCompare, onDetails, onRecapture }: GalleryProps) {
   const connect = useCaptureConnection();
   const [detailId, setDetailId] = useState('');
+  useEffect(() => {
+    if (resultId) {
+      setDetailId(resultId);
+      onResultShown?.();
+    }
+  }, [resultId, onResultShown]);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [newName, setNewName] = useState<string>();
   const [saving, setSaving] = useState(false);
@@ -42,9 +51,23 @@ export function CaptureGallery({ state, error, onRefresh, completedOnly = false,
     return () => { mounted.current = false; };
   }, []);
 
+  const showModulation = !!onSelectModulation;
+  const showNam = !!onSelect || !showModulation;
+  const jobs = useMemo(() => completedOnly ? state?.jobs.filter(job => job.status === 'ready'
+    && (job.kind === 'ltvir' ? showModulation : showNam)) : state?.jobs,
+    [state?.jobs, completedOnly, showModulation, showNam]);
+  const duplicateNames = useMemo(() => {
+    const seen = new Set<string>();
+    const duplicates = new Set<string>();
+    for (const job of jobs ?? []) {
+      if (seen.has(job.name)) duplicates.add(job.name);
+      seen.add(job.name);
+    }
+    return duplicates;
+  }, [jobs]);
   // Acknowledge just the completions this view has actually displayed.
-  const unreadIds = useMemo(() => state?.jobs
-    .filter(job => (!completedOnly || job.kind !== 'ltvir') && job.status === 'ready' && job.unread).map(job => job.id) ?? [], [state?.jobs, completedOnly]);
+  const unreadIds = useMemo(() => jobs?.filter(job => job.status === 'ready' && job.unread)
+    .map(job => job.id) ?? [], [jobs]);
   useEffect(() => {
     if (!unreadIds.length) return;
     let cancelled = false;
@@ -124,7 +147,6 @@ export function CaptureGallery({ state, error, onRefresh, completedOnly = false,
     } finally { setSaving(false); }
   }
 
-  const jobs = completedOnly ? state?.jobs.filter(job => job.status === 'ready' && job.kind !== 'ltvir') : state?.jobs;
   const detail = jobs?.find(job => job.id === detailId);
   const removable = detail && ['ready', 'failed', 'cancelled', 'recorded'].includes(detail.status);
   function closeDetails() {
@@ -139,15 +161,21 @@ export function CaptureGallery({ state, error, onRefresh, completedOnly = false,
     {!state && !error && <p role="status">Loading captures…</p>}
     {jobs && !jobs.length && <div className="capture-empty"><AudioWaveform aria-hidden="true" />
       <h2>{completedOnly ? 'No Completed Captures Yet' : 'No Captures Yet'}</h2>
-      <p>{completedOnly ? 'Your models appear here when training finishes.' : 'Choose a pedal in Signal Chain to record a modulation or NAM model.'}</p></div>}
+      <p>{completedOnly ? 'Finish a capture in Capture to add it here.' : 'Choose a pedal in Signal Chain to record a modulation or NAM model.'}</p></div>}
     {jobs?.map(job => {
-      const saved = job.downloaded && !onSelect;
+      const saved = job.downloaded && !completedOnly;
       const gear = gearTypes[job.gear ?? 'pedal'] ?? gearTypes.pedal;
-      const Icon = gear.icon;
+      const Icon = job.kind === 'ltvir' ? AudioWaveform : gear.icon;
+      const identity = job.kind === 'ltvir'
+        ? ['Modulation', job.profile && modulationProfileName(job.profile), job.hz && job.hz.toFixed(2) + ' Hz'].filter(Boolean).join(' · ')
+        : gear.title;
       const needsName = job.needsDetails && (job.status === 'uploading' || job.status === 'recorded');
       const created = new Date(job.createdAt * 1000);
       let action;
-      if (needsName && onDetails) {
+      if (job.kind === 'ltvir' && onSelectModulation && job.downloaded && job.bankPath) {
+        action = <button className="capture-button" disabled={!!busy || state.locked}
+          onClick={() => onSelectModulation(job)}><Plus />Add to Chain</button>;
+      } else if (needsName && onDetails) {
         action = <button className="capture-button" onClick={() => onDetails(job)}>Name Model <ArrowRight /></button>;
       } else if (job.status === 'ready' && saved && onCompare) {
         action = <button className="capture-button" disabled={!!busy || state.locked} onClick={() => onCompare(job)}>Compare A/B</button>;
@@ -166,9 +194,10 @@ export function CaptureGallery({ state, error, onRefresh, completedOnly = false,
         <div className="capture-card-title">
           <div className="capture-gear-icon"><Icon /></div>
           <div className="capture-card-identity"><h3 title={job.name}>{job.name}</h3>
-            <small>{job.kind === 'ltvir' ? `Modulation · ${job.hz?.toFixed(2)} Hz` : gear.title} · {job.loops.map(loop => 'L' + loop).join(' → ')}</small></div>
+            <small>{duplicateNames.has(job.name) && job.id.slice(0, 6) + ' · '}{identity} · {job.loops.map(loop => 'L' + loop).join(' → ')}</small></div>
         </div>
         <div className="capture-card-meta"><span className={'capture-status capture-status-' + job.status}>{statusLabels[job.status]}</span>
+          {job.kind === 'ltvir' && job.status === 'ready' && <small>Guitar ESR {modulationError(job.guitarDb)}</small>}
           <time dateTime={created.toISOString()}>{created.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</time></div>
         <div className="capture-card-actions">{action}
           <button className="capture-button capture-details-button" aria-haspopup="dialog" onClick={e => {
@@ -198,7 +227,7 @@ export function CaptureGallery({ state, error, onRefresh, completedOnly = false,
           </> : <>
             <div className="capture-card-body">
               <span className={'capture-status capture-status-' + detail.status}>{statusLabels[detail.status]}</span>
-              <time>{new Date(detail.createdAt * 1000).toLocaleString()}</time>
+              <time>{new Date(detail.createdAt * 1000).toLocaleString()}{duplicateNames.has(detail.name) && ' · ' + detail.id.slice(0, 6)}</time>
               {detail.packName && <span className="capture-pack-meta"><FolderOpen />{detail.packName}</span>}
               {detail.error && <p className="capture-error">{detail.error}</p>}
               {detail.trainingError === 'inconsistent' && <p>Training this recording anyway may produce a poor-quality model.</p>}
@@ -210,21 +239,30 @@ export function CaptureGallery({ state, error, onRefresh, completedOnly = false,
               {!!detail.esrs?.length && <div className="capture-metrics">{detail.esrs.map(({ esr, max_value }) =>
                 <span key={max_value}>{max_value === 0.5 ? 'Lite' : max_value === 1 ? 'Full' : max_value} ESR <b>{esr.toPrecision(3)}</b></span>)}</div>}
               {detail.kind === 'ltvir' && detail.status === 'ready' && <>
-                <p>{detail.downloaded ? 'Choose this capture under Modulation in either virtual loop.' : 'The bank is missing. Restore your backup or capture again.'}</p>
-                <p>{detail.profile && modulationProfileName(detail.profile) + ' · '}{detail.hz?.toFixed(3)} Hz · Send {detail.sendDb} dB · Return {detail.returnDb} dB</p>
-                <p>Model error · Noise {detail.noiseDb?.toFixed(1)} dB · Guitar {detail.guitarDb?.toFixed(1)} dB</p>
+                {!detail.downloaded ? <p>The bank is missing. Restore your backup or capture again.</p>
+                  : !completedOnly && <p>Choose My Captures in the pedal drawer of either virtual loop.</p>}
+                <p>{[detail.profile && modulationProfileName(detail.profile), detail.hz && detail.hz.toFixed(3) + ' Hz',
+                  detail.sendDb != null && `Send ${detail.sendDb} dB`, detail.returnDb != null && `Return ${detail.returnDb} dB`].filter(Boolean).join(' · ')}</p>
+                <div className="capture-error-scores">
+                  <span>Guitar ESR <b>{modulationError(detail.guitarDb)}</b></span>
+                  <span>Noise ESR <b>{modulationError(detail.noiseDb)}</b></span>
+                </div>
+                <small>Error ranges from 0 to 1. Lower is better.</small>
               </>}
               {detail.kind !== 'ltvir' && detail.downloaded && <span className="capture-pack-meta"><Check />Downloaded</span>}
             </div>
             <div className="capture-detail-actions">
-              {detail.kind === 'ltvir' && detail.downloaded && <button className="capture-button" onClick={() => setNewName(detail.name)}>Rename Capture</button>}
+              {detail.kind === 'ltvir' && detail.downloaded && onSelectModulation &&
+                <button className="capture-button capture-primary" disabled={!!busy || state?.locked}
+                  onClick={() => { closeDetails(); onSelectModulation(detail); }}><Plus />Add to Chain</button>}
+              {!completedOnly && detail.kind === 'ltvir' && detail.downloaded && <button className="capture-button" onClick={() => setNewName(detail.name)}>Rename Capture</button>}
               {detail.status === 'ready' && (detail.kind !== 'ltvir' || detail.downloaded) && onCompare && <button className="capture-button" disabled={!!busy || state?.locked} onClick={() => { closeDetails(); onCompare(detail); }}>Compare A/B</button>}
               {detail.status === 'ready' && onRecapture && <button className="capture-button" onClick={() => { closeDetails(); onRecapture(detail); }}>Capture Another</button>}
               {detail.toneUrl && ['training', 'ready'].includes(detail.status) &&
                 <a className="capture-button" href={detail.toneUrl} target="_blank" rel="noreferrer">Edit on TONE3000 <ExternalLink /></a>}
               {detail.status === 'failed' && detail.trainingError === 'inconsistent' &&
                 <button className="capture-button" disabled={saving} onClick={() => void updateEntry(detail.id, 'retry')}>Train Anyway</button>}
-              {removable && !onSelect && <button className="capture-button capture-remove" disabled={!!busy || state?.locked} onClick={() => setConfirmRemove(true)}><Trash2 />Remove Capture</button>}
+              {removable && !completedOnly && <button className="capture-button capture-remove" disabled={!!busy || state?.locked} onClick={() => setConfirmRemove(true)}><Trash2 />Remove Capture</button>}
             </div>
           </>}
           {actionError && <p className="capture-error" role="alert">{actionError}</p>}

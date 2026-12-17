@@ -5,7 +5,7 @@ import { CaptureScreen } from '../../src/components/views/CaptureScreen';
 import { CaptureGallery } from '../../src/components/views/models/capture/CaptureGallery';
 import { createCaptureDemo } from '../../src/components/views/models/capture/captureDemo';
 import { CaptureConnection } from '../../src/components/views/models/capture/captureSession';
-import type { CaptureState } from '../../src/lib/capture';
+import { modulationError, type CaptureState } from '../../src/lib/capture';
 
 const client = vi.hoisted(() => ({ compare: vi.fn(), auth: vi.fn(), train: vi.fn(), search: vi.fn(), seen: vi.fn(), download: vi.fn(), cancel: vi.fn(), preview: vi.fn(), previewTick: vi.fn(), endPreview: vi.fn() }));
 vi.mock('../../src/lib/houstonApi', () => ({
@@ -38,6 +38,29 @@ function SampleCaptureScreen({ demo, page }: { demo: ReturnType<typeof createCap
 }
 
 describe('Capture', () => {
+  it('shows the measured modulation errors on completion and when reopening Details', async () => {
+    const page = props();
+    const take = { ...first, name: 'L1 Tremolo – Detail', kind: 'ltvir' as const, profile: 'detail', unread: false };
+    const { rerender } = render(<CaptureScreen {...page} state={{ ...idle, locked: true,
+      jobs: [{ ...take, status: 'preparing', stage: 'fitting' }] }} />);
+    rerender(<CaptureScreen {...page} state={{ ...idle, jobs: [{ ...take, status: 'ready', downloaded: true,
+      guitarDb: -26.65, noiseDb: -30.35, hz: 2.62, sendDb: 0, returnDb: 11.7 }] }} />);
+    const result = within(await screen.findByRole('dialog', { name: 'Capture Details' }));
+    expect(result.getByText('0.00216')).toBeTruthy();
+    expect(result.getByText('0.00092')).toBeTruthy();
+    expect(result.getByText(/Lower is better/)).toBeTruthy();
+    fireEvent.click(result.getByRole('button', { name: 'Close' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Details' }));
+    expect(within(await screen.findByRole('dialog')).getByText('0.00216')).toBeTruthy();
+  });
+
+  it('bounds energy ratios without reporting missing data as a perfect match', () => {
+    expect(modulationError(-10)).toBe('0.10000');
+    expect(modulationError(2)).toBe('1.00000');
+    expect(modulationError(-90)).toBe('<0.00001');
+    expect(modulationError()).toBe('—');
+  });
+
   it('records assigned loops in signal order and submits one named pack', async () => {
     client.auth.mockResolvedValue({ connected: true, configured: true });
     const page = props();

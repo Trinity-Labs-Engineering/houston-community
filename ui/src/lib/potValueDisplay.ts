@@ -41,6 +41,7 @@ export function potValueFormatter(control: PotDisplayControl, readout = false): 
     return value => `${Math.round(fraction(value) * 100)}%`;
   }
   const source = control.gtxName ?? control.gtx_name ?? '';
+  if (source === 'ltvir.phase_position') return value => `${(value * 100).toFixed(1)}%`;
   if (source === 'spring_reverb.character') {
     return value => ['Tight', 'Wide', 'Balanced'][Math.max(0, Math.min(2, Math.round(value)))];
   }

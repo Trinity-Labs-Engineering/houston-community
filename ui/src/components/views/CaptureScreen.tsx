@@ -57,6 +57,7 @@ export function CaptureScreen({ state, error, locked = false, initialTab = 'chai
   const [setup, setSetup] = useState(false);
   const [startError, setStartError] = useState('');
   const [notice, setNotice] = useState('');
+  const [resultId, setResultId] = useState('');
   const lastSweep = useRef<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
@@ -91,6 +92,10 @@ export function CaptureScreen({ state, error, locked = false, initialTab = 'chai
       }
     } else if (state && !state.locked && lastSweep.current) {
       const finished = state.jobs.find(job => job.id === lastSweep.current);
+      if (finished?.kind === 'ltvir' && finished.status === 'ready') {
+        setResultId(finished.id);
+        setTab('gallery');
+      }
       if (finished?.needsDetails && ['uploading', 'recorded'].includes(finished.status)) {
         setDetailsId(finished.id);
         setTab('gallery');
@@ -111,7 +116,7 @@ export function CaptureScreen({ state, error, locked = false, initialTab = 'chai
       'octave', 'pitch', 'wah', 'vibrato', 'univibe', 'uni-vibe', 'rotary'].includes(pedal.type.toLowerCase()) ? [`L${loop} · ${pedal.name} (${pedal.type})`] : [];
   });
   const defaultName = loops.map(loop => library[loop - 1].pedal!.name).join(' + ');
-  const gallery = <CaptureGallery onCompare={setCompare} state={state} error={error} onRefresh={onRefresh} onDetails={job => setDetailsId(job.id)}
+  const gallery = <CaptureGallery resultId={resultId} onResultShown={() => setResultId('')} onCompare={setCompare} state={state} error={error} onRefresh={onRefresh} onDetails={job => setDetailsId(job.id)}
     onRecapture={job => {
       setDraft(Array.from({ length: 5 }, (_, i) => job.loops[i] ?? null));
       setGear(job.gear ?? 'pedal');

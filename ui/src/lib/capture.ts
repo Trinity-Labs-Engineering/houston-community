@@ -12,6 +12,13 @@ export type ModulationProfile = typeof modulationProfiles[number]['id'];
 export function modulationProfileName(id: string) {
   return modulationProfiles.find(profile => profile.id === id)?.name ?? id.toUpperCase();
 }
+/** LTVIR reports 10 log10(error energy / reference energy). */
+export function modulationError(db?: number): string {
+  if (db === undefined || !Number.isFinite(db)) return '—';
+  const ratio = Math.min(1, 10 ** (db / 10));
+  return ratio < 0.00001 ? '<0.00001' : ratio.toFixed(5);
+}
+
 export interface CaptureJob {
   kind?: 'nam' | 'ltvir';
   stage?: 'scheduling' | 'levels' | 'calibrating' | 'detecting' | 'measuring' | 'fitting';

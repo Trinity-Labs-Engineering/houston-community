@@ -26,10 +26,16 @@ reduce accuracy. Use NAM Capture for drive pedals.
 
 In My Captures, Compare A/B plays the recorded guitar and its prediction.
 Input 1 or Input 2 switches to a live comparison through the original loops.
-Details shows validation errors in dB. More negative means a closer match.
-Select the saved name under Modulation in a virtual loop. Each loop can use
+Capture Details opens when fitting finishes. Open Details again to see Guitar ESR
+and Noise ESR for the held-out recordings. These are error-to-signal energy
+ratios from 0 to 1, calculated as `10^(dB/10)` and capped at 1. Lower is better.
+
+In the virtual loop editor or Bank mode, open the pedal drawer, choose
+My Captures and tap Add to Chain beside the saved name. Each loop can use
 one independent bank. Rate is relative to the measured frequency. Tap Tempo
-sets one cycle per tap interval. Freeze holds the current phase.
+sets one cycle per tap interval. Tap Manual on the pedal to switch
+from Rate to Position. Position selects a point in the cycle from 0 to 100%.
+Tap Manual again to resume at the saved rate. Mix works in both modes.
 
 ## Development Installation
 

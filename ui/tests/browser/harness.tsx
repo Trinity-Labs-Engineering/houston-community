@@ -390,7 +390,7 @@ function VirtualLoopDrawerHarness() {
         onLoop1TogglePedalEnabled={(instanceId, enabled) => setLoop1Stack(stack => stack.map(pedal =>
           pedal.instanceId === instanceId ? { ...pedal, enabled } : pedal))}
         onLoop2TogglePedalEnabled={() => undefined}
-        virtualLibrary={harnessParams.has('nam-pedal') ? VIRTUAL_PEDALS.filter(pedal => pedal.name === 'NAM') : harnessParams.has('continuous-library') ? continuousVirtualLibrary : harnessParams.has('large-library') ? largeVirtualLibrary : harnessParams.has('svg-library') ? VIRTUAL_PEDALS.filter((pedal) => pedal.name === 'Digital Delay') : harnessParams.has('category-library') ? [virtualDrawerPedal, { ...virtualDrawerPedal, id: 'browser-chorus', name: 'Browser Chorus', type: 'modulation' }] : [artworkPedal ?? virtualDrawerPedal]}
+        virtualLibrary={harnessParams.has('capture-library') ? VIRTUAL_PEDALS.filter(pedal => pedal.name === 'NAM' || pedal.id === 'mod-ltvir') : harnessParams.has('nam-pedal') ? VIRTUAL_PEDALS.filter(pedal => pedal.name === 'NAM') : harnessParams.has('continuous-library') ? continuousVirtualLibrary : harnessParams.has('large-library') ? largeVirtualLibrary : harnessParams.has('svg-library') ? VIRTUAL_PEDALS.filter((pedal) => pedal.name === 'Digital Delay') : harnessParams.has('category-library') ? [virtualDrawerPedal, { ...virtualDrawerPedal, id: 'browser-chorus', name: 'Browser Chorus', type: 'modulation' }] : [artworkPedal ?? virtualDrawerPedal]}
         theme={DEFAULT_APP_THEME}
         renderNavigation={snapshotNav ? ({ virtualLoadIndicator }) => <nav className="flex h-16">{virtualLoadIndicator}<input aria-label="Snapshot name" /></nav> : harnessParams.has('mixer-nav') ? undefined : () => null}
       />

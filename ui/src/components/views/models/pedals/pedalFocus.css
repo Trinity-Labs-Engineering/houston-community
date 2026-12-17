@@ -141,3 +141,21 @@
 .nam-pedal-files { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow-y: auto; gap: 10px; }
 .nam-pedal-files [aria-pressed="true"] { border-color: #f15025; }
 .nam-pedal-file-picker [data-footswitch-selected="true"] { outline: 2px solid #f15025; outline-offset: -2px; }
+
+/* Match the 64 × 20 switch centred at (84, 84) on the LTVIR assembly. */
+.ltvir-freeze {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  top: 38.1818%;
+  transform: translate(-50%, -50%);
+  width: 38.0952%;
+  height: 9.0909%;
+  min-height: 48px;
+  border-radius: 12px;
+  touch-action: manipulation;
+}
+.ltvir-freeze:focus-visible, .ltvir-freeze[data-footswitch-selected="true"] {
+  outline: 3px solid var(--app-highlight);
+  outline-offset: 2px;
+}

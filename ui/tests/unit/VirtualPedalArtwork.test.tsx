@@ -69,6 +69,19 @@ describe('VirtualPedalArtwork', () => {
     expect(view.container.querySelector('img')?.getAttribute('src')).toContain('nam-168.png');
   });
 
+  it.each(['L1 Tremolo – Detail', 'NAM', 'Digital Delay'])('keeps LTVIR artwork when named %s', name => {
+    const pedal = VIRTUAL_PEDALS.find(p => p.id === 'mod-ltvir')!;
+    const saved = { ...pedal, name, metadata: { ltvir_path: '/data/LTVIR/a.vir' } };
+    expect(virtualPedalArtworkSlug(saved)).toBe('ltvir');
+    const { container, rerender } = render(<VirtualPedalArtwork pedal={saved} loopPreview />);
+    expect(container.querySelector('img')?.getAttribute('src')).toContain('ltvir-168.png');
+    expect(container.querySelector('strong')?.textContent).toBe(name);
+    rerender(<VirtualPedalArtwork pedal={saved} interactive />);
+    expect(container.querySelector('[data-pedal-control-layer="rate"]')).toBeTruthy();
+    expect(container.querySelector('[data-pedal-control-layer="position"]')).toBeTruthy();
+    expect(container.querySelector('[data-pedal-control-layer="mix"]')).toBeTruthy();
+  });
+
   it('loads preview and focus artwork for every supported pedal in the drawer', () => {
     const pedals = VIRTUAL_PEDALS.filter(isVirtualPedalDrawerVisible);
     for (const pedal of pedals) {
@@ -84,15 +97,6 @@ describe('VirtualPedalArtwork', () => {
         for (const parameter of knobs) {
           expect(container.querySelector(`[data-pedal-control-layer="${parameter.key}"]`)).toBeTruthy();
         }
-        unmount();
-        continue;
-      }
-      if (slug === 'ltvir') {
-        expect(container.querySelector('[data-virtual-pedal-renderer="ltvir"] svg path')).toBeTruthy();
-        const saved = { ...pedal, name: 'Tremolo', metadata: { ltvir_path: '/data/LTVIR/a.vir' } };
-        rerender(<VirtualPedalArtwork pedal={saved} interactive />);
-        expect(virtualPedalArtworkSlug(saved)).toBe('ltvir');
-        expect(container.querySelector('strong')?.textContent).toBe('Tremolo');
         unmount();
         continue;
       }

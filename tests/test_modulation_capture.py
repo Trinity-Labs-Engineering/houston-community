@@ -99,7 +99,7 @@ class ModulationTests(unittest.TestCase):
                      metadata=dict(runtime_gtx_prefix="ltvir", ltvir_path=str(bank), ltvir_hz=2.2))
         template = next(item for item in engine.Pedalboard().get_virtual_pedal_library()
                         if item["id"] == "mod-ltvir")
-        pedal = {**template, **pedal, "parameters": dict(rate=1.34, mix=0.56, freeze=1)}
+        pedal = {**template, **pedal, "parameters": dict(rate=1.34, mix=0.56, freeze=1, phase_position=0.325)}
         saved = VirtualConfig.from_list([pedal]).to_dict()
         scene = VirtualConfig.from_dict(saved).to_list()
         self.assertEqual(scene[0]["metadata"], pedal["metadata"])
