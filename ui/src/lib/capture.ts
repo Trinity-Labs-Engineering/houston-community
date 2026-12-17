@@ -1,16 +1,19 @@
 import type { AmpAssetFile } from './houstonApi';
 
 export const modulationProfiles = [
-  { id: 'quick', name: 'Quick', time: '0:43', phases: 256, taps: 512 },
-  { id: 'detail', name: 'Detail', time: '1:45', phases: 1024, taps: 1536 },
-  { id: 'dense', name: 'Dense', time: '3:43', phases: 4096, taps: 1024 },
-  { id: 'denser', name: 'Denser', time: '6:37', phases: 4096, taps: 2048 },
-  { id: 'long', name: 'Long', time: '12:27', phases: 4096, taps: 4096 },
+  { id: 'fast', name: 'Fast', time: '0:54', phases: 256, taps: 1536, hint: 'Quick check' },
+  { id: 'detail', name: 'Detail', time: '1:45', phases: 1024, taps: 1536, hint: 'General use and rotary' },
+  { id: 'extended', name: 'Extended', time: '3:34', phases: 1024, taps: 4096, hint: 'Longer modulation tails' },
 ] as const;
+
+// Older jobs retain their original measurement names in My Captures.
+const previousProfiles = new Map([
+  ['quick', 'Quick'], ['dense', 'Dense'], ['denser', 'Denser'], ['long', 'Long'],
+]);
 
 export type ModulationProfile = typeof modulationProfiles[number]['id'];
 export function modulationProfileName(id: string) {
-  return modulationProfiles.find(profile => profile.id === id)?.name ?? id.toUpperCase();
+  return modulationProfiles.find(profile => profile.id === id)?.name ?? previousProfiles.get(id) ?? id.toUpperCase();
 }
 /** LTVIR reports 10 log10(error energy / reference energy). */
 export function modulationError(db?: number): string {

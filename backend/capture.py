@@ -21,10 +21,11 @@ from .tone3000 import ApiFailure, ORIGIN, ToneError, _https, account_id, positiv
 SWEEP_URL = ORIGIN + "/T3K-sweep-v3.wav"
 FRAMES = 190 * 48000
 # Worker profile index and minimum free working space in MiB. Keep the four
-# upstream indices stable and append Denser in the isolated worker.
+# upstream indices and Denser stable for saved jobs and older clients.
 MODULATION_PROFILES = {
     "quick": (0, 96), "detail": (1, 160), "dense": (2, 256),
     "denser": (4, 448), "long": (3, 768),
+    "fast": (5, 128), "extended": (6, 256),
 }
 PUBLIC_FIELDS = ("kind", "profile", "hz", "noiseDb", "guitarDb", "delay", "id", "name", "loops", "createdAt", "status", "unread", "error",
                  "statusText", "epochs", "maxEpochs", "esrs", "toneUrl", "gear", "needsDetails", "packName", "toneId", "trainingError", "sendDb", "returnDb")

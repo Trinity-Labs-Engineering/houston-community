@@ -17,8 +17,9 @@ def main():
     try:
         if studio.PROFILES != ((256, 512), (1024, 1536), (4096, 1024), (4096, 4096)):
             raise RuntimeError("Unexpected capture profiles. Check the installed LTVIR version.")
-        # Denser doubles Dense's impulse window with the same phase grid.
-        studio.PROFILES += ((4096, 2048),)
+        # Keep the original Denser index, then append Fast and Extended.
+        # Both schedule and fit must reconstruct the same click spacing.
+        studio.PROFILES += ((4096, 2048), (256, 1536), (1024, 4096))
         stock = os.environ.get("HOUSTON_LTVIR_STOCK") == "1"
         if action == "fit" and not stock:
             from modulation_rotary import PROBE, fit

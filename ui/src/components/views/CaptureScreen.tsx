@@ -258,12 +258,12 @@ export function CaptureScreen({ state, error, locked = false, initialTab = 'chai
           </div> : setup && method === 'ltvir' ? <div className="capture-wizard capture-setup">
             <label>Capture Name<input maxLength={64} value={captureName} onChange={event => setCaptureName(event.target.value)} /></label>
             <div className="capture-gear-grid capture-profiles" role="group" aria-label="Capture Profile">
-              {modulationProfiles.map(({ id, name, time, phases, taps }) =>
+              {modulationProfiles.map(({ id, name, time, phases, taps, hint }) =>
                 <button className="capture-gear" key={id} aria-pressed={profile === id} onClick={() => setProfile(id)}>
-                  <span><strong>{name}</strong><small>{time} · {phases} × {taps}</small></span>
+                  <span><strong>{name} · {time}</strong><small>{hint}</small><small>{phases} phases × {taps} taps</small></span>
                 </button>)}
             </div>
-            <p>Recording times are approximate. Allow extra time for calibration and fitting. Keep the effect on and its controls still through both passes.</p>
+            <p>Times are approximate. Allow extra time for calibration and fitting. Keep the effect on and its controls still through both passes.</p>
             <div className="capture-stage-actions">
               <button className="capture-button" onClick={() => setMethod(undefined)}>Back</button>
               <button className="capture-button" onClick={() => setAudition(true)}>Check Levels</button>

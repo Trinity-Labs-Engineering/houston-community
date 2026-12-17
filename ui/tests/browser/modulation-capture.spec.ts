@@ -24,7 +24,7 @@ test.beforeEach(async ({ page }) => {
       return { id: String(sessions.length) };
     }, previewTick: async (_id: string, params: { compare: string }) => ({ source: params.compare, peakDb: -12 }),
     endPreview: async (id: string) => { sessions.push(['stop', id]); }, start: async (...args: unknown[]) => {
-      Object.assign(saved, { name: args[0], status: 'preparing', stage: 'levels', profile: 'denser', sendDb: 0, returnDb: 11.7 });
+      Object.assign(saved, { name: args[0], status: 'preparing', stage: 'levels', profile: (args[2] as { profile: string }).profile, sendDb: 0, returnDb: 11.7 });
       Object.assign(window, { captureRequest: args, saved });
       return status();
     } } };
@@ -47,7 +47,9 @@ test('recommends offline modulation, preserves spelling and selects each measure
   await page.getByRole('button', { name: /Modulation Capture.*Recommended/ }).tap();
   const dialog = page.getByRole('dialog', { name: 'Modulation Capture' });
   await expect(dialog.getByRole('button', { name: /Detail/ })).toHaveAttribute('aria-pressed', 'true');
-  for (const label of [/Quick/, /Dense /, /Long/, /Denser/]) {
+  const profiles = dialog.getByRole('group', { name: 'Capture Profile' });
+  await expect(profiles.getByRole('button')).toHaveCount(3);
+  for (const label of [/Fast.*256 phases × 1536 taps/, /Detail.*1024 phases × 1536 taps/, /Extended.*1024 phases × 4096 taps/]) {
     const choice = dialog.getByRole('button', { name: label });
     await choice.tap();
     await expect(choice).toHaveAttribute('aria-pressed', 'true');
@@ -59,13 +61,14 @@ test('recommends offline modulation, preserves spelling and selects each measure
   await keyboard.getByText('HIDE', { exact: true }).tap();
   await dialog.getByRole('button', { name: 'Calibrate & Record' }).tap();
   await expect.poll(() => page.evaluate(() => (window as any).captureRequest)).toEqual([
-    'Blue Tremolo', [1], { kind: 'ltvir', profile: 'denser', sendDb: 0, returnDb: 0 },
+    'Blue Tremolo', [1], { kind: 'ltvir', profile: 'extended', sendDb: 0, returnDb: 0 },
   ]);
   await expect(page.getByRole('dialog', { name: 'Calibrating Volume' })).toBeVisible();
   await page.evaluate(() => Object.assign((window as any).saved, { stage: 'fitting' }));
   await expect(page.getByRole('dialog', { name: 'Building Capture' })).toBeVisible();
   await page.evaluate(() => Object.assign((window as any).saved, { status: 'ready', stage: undefined }));
   const result = page.getByRole('dialog', { name: 'Capture Details' });
+  await expect(result.getByText(/Extended/)).toBeVisible();
   await expect(result.getByText('0.00216')).toBeVisible();
   await expect(result.getByText('0.00092')).toBeVisible();
   await page.screenshot({ path: info.outputPath('complete.png') });

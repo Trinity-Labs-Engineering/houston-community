@@ -85,6 +85,16 @@ class ModulationTests(unittest.TestCase):
         self.assertFalse(Path(b["bankPath"]).exists())
         self.client.opener.open.assert_not_called()
 
+    def test_current_and_previous_profiles_survive_library_rebuild(self):
+        profiles = ("fast", "detail", "extended", "quick", "dense", "denser", "long")
+        jobs = {name: self.capture(profile=name)["id"] for name in profiles}
+        self.service.state_file.unlink()
+        restarted = CaptureService(self.client, self.record, Mock())
+        self.addCleanup(restarted.shutdown_service)
+        for name, key in jobs.items():
+            with self.subTest(profile=name):
+                self.assertEqual(restarted.jobs[key]["profile"], name)
+
     def test_cancel_does_not_publish_partial_bank(self):
         started = threading.Event()
 
