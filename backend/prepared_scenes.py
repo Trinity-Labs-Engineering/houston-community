@@ -21,6 +21,7 @@ from time import perf_counter
 from typing import Any, Callable, Iterable
 
 from models.objects.base.mixer import Mixer
+from models.objects.base.lib.modulation_bank import refinement_folder
 from .artemis_acp_runtime import midi_send_commands_from_preset
 from .preset_firmware import preset_settings_from_payload
 from .virtual_splits import split_inputs
@@ -528,6 +529,9 @@ def _file_content_identity(path: Path) -> tuple[int, str] | None:
             digest = sha256()
             total = 0
             for child in sorted(path.iterdir()):
+                # Offline training WAVs have no effect on scene playback.
+                if refinement_folder(child):
+                    continue
                 if child.is_symlink() or not child.is_file():
                     return None
                 identity = _file_content_identity(child)

@@ -125,6 +125,12 @@ class ModulationTests(unittest.TestCase):
             (folder / "session.json").write_text("{}")
             (folder / "private.log").touch()
             _keep_recording(folder, bank)
+        from models.objects.base.lib.modulation_bank import valid_modulation_bank
+        (bank / "metadata.json").write_text(json.dumps(dict(version=0, layout="mono", fs=48000)))
+        (bank / "snapshots.wav").write_bytes(b"fixture")
+        self.assertTrue(valid_modulation_bank(bank))
+        identity = _file_content_identity(bank)
+        self.assertIsNotNone(identity)
         src = bank / "refinement"
         self.assertFalse((src / "private.log").exists())
         lines = (src / "SHA256SUMS").read_text().splitlines()
@@ -132,6 +138,14 @@ class ModulationTests(unittest.TestCase):
         for line in lines:
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((src / name).read_bytes()).hexdigest(), digest)
+
+        (src / "session.json").write_text("changed")
+        self.assertEqual(identity, _file_content_identity(bank))
+        (src / "take-return.wav").unlink()
+        self.assertFalse(valid_modulation_bank(bank))
+        (src / "take-return.wav").symlink_to(bank / "snapshots.wav")
+        self.assertFalse(valid_modulation_bank(bank))
+        self.assertIsNone(_file_content_identity(bank))
 
     def test_cancel_does_not_publish_partial_bank(self):
         started = threading.Event()

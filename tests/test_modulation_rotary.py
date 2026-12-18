@@ -119,3 +119,31 @@ class RotaryTests(unittest.TestCase):
             self.assertFalse((work / "candidate.vir").exists())
             select.assert_called_once()
             self.assertEqual(render.call_args.args[-1], 2.0)
+
+    def test_compact_retry_applies_only_before_the_independent_tests(self):
+        from vir.bank import Bank
+        cfg = dict(clock={"detected": [1.0, 2.1]}, frames=480000,
+                   sections={"Select N and L": 0, "Test on new noise": 96000,
+                             "Record guitar for A/B": 192000})
+        signal = np.full(cfg["frames"], 0.1)
+        bank = Bank(np.ones((2, 1, 10)), 48000, 48000.0)
+        row = {"validation_db": -40., "second_db": -40., "active_taps": 20}
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(rotary, "extract", return_value=(cfg, signal, signal, 0, None, None, None)),
+            patch.object(rotary, "tune", return_value=[1., 2.1]),
+            patch.object(rotary, "select", return_value=(bank, row, [])) as select,
+            patch.object(rotary, "localize", side_effect=rotary.PlaybackLimit("over budget")),
+            patch.object(rotary, "calibration", return_value=1),
+            patch.object(rotary, "predict", side_effect=[signal[:96000], np.zeros(96000)]),
+        ):
+            with self.assertRaisesRegex(ValueError, "over budget"):
+                rotary.fit(Path(tmp), None)
+            select.assert_called_once()
+            select.reset_mock()
+            cfg["fitMode"] = "enhanced"
+            with self.assertRaisesRegex(ValueError, "independent recording"):
+                rotary.fit(Path(tmp), None)
+            self.assertEqual(select.call_count, 2)
+            self.assertEqual(select.call_args.kwargs, {"compact": True})
+            self.assertFalse((Path(tmp) / "candidate.vir").exists())

@@ -10,6 +10,7 @@ from backend.capture import MODULATION_PROFILES
 
 try:
     from bin.capture import modulation_music as music, modulation_worker as worker
+    from bin.capture import modulation_motion as motion
     import numpy as np
 except ModuleNotFoundError as exc:
     if exc.name not in {"vir", "numpy", "soundfile", "scipy"}:
@@ -65,3 +66,56 @@ class ProfileTests(unittest.TestCase):
         for key in good:
             self.assertFalse(music.improves(baseline, dict(good, **{key: baseline[key] + 0.2})))
         self.assertFalse(music.improves(baseline, baseline))
+
+    def test_fractional_paths_match_output_phase_convolution(self):
+        rng = np.random.default_rng(923)
+        x = rng.standard_normal(1024)
+        offsets = np.arange(-2, 4)
+        lag = motion.feedback(np.array([25.7, 4.5, -1.]), 64, 4, 8, 3.7)
+        coeff = rng.normal(size=(4, len(offsets)))
+        ir = motion.bake(lag, offsets, coeff, 128)
+        frames = np.arange(128, 1024)
+        estimated = motion.basis(x, frames, 479, 3.7, lag, offsets) @ coeff.ravel()
+        phase = ((frames - 479) * 3.7 / 48000 % 1) * len(ir)
+        idx = phase.astype(int)
+        w = (phase - idx)[:, None]
+        taps = ir[idx, 0] * (1 - w) + ir[(idx + 1) % len(ir), 0] * w
+        actual = np.sum(taps * x[frames[:, None] - np.arange(128)], axis=1)
+        np.testing.assert_allclose(estimated, actual, atol=1e-12)
+
+    def test_reflection_discovery_needs_repeating_motion(self):
+        starts = np.arange(512) * 545
+        hz, dry, origin = 1.7, 43, 128
+        phase = np.arange(512) / 512
+        delay = 156 + 26 * np.sin(2 * np.pi * phase)
+        peaks = np.full(len(starts), 200.)
+        for _ in range(6):
+            peaks = dry + 156 + 26 * np.sin(2 * np.pi * (starts + peaks - origin) * hz / 48000)
+        rows = np.zeros((len(starts), 384))
+        rows[:, dry] = 1
+        with self.assertRaises(ValueError):
+            motion.reflections(rows, starts, origin, hz, 512, 1536)
+        rows[np.arange(len(starts)), np.rint(peaks).astype(int)] = 0.5
+        lag, kept = motion.reflections(rows, starts, origin, hz, 512, 1536)
+        self.assertGreaterEqual(kept, 460)
+        np.testing.assert_allclose(lag[:, 1] - dry, delay, atol=0.25)
+        self.assertLess(lag.max() + 36, 1536)
+        with self.assertRaises(ValueError):
+            motion.reflections(rows, starts, origin, 2.43, 512, 1536)
+
+    def test_slow_harmonics_need_independent_period_confirmation(self):
+        from bin.capture import modulation_slow as slow
+        s = slow.studio
+        t = np.arange(s.REPEATS) * s.SHORT / s.FS
+        tiles = np.zeros((s.REPEATS, s.SHORT // 2 + 1), complex)
+        for j, order in enumerate((5, 7, 11, 19, 25)):
+            tiles[:, 1 + j] = np.cos(2 * np.pi * 0.125 * order * t)
+        signal = np.fft.irfft(tiles, n=s.SHORT).ravel()
+        clock = slow.detect(np.pad(signal, s.LEAD), 0)
+        self.assertAlmostEqual(clock["hz"], 0.125, places=5)
+        plan = slow.plan(dict(profile=1, trim_db=0, clock=clock))
+        self.assertGreaterEqual(np.diff(plan.starts).min(), plan.length + 64)
+        self.assertLess(abs(np.exp(2j * np.pi * (plan.starts[plan.n] - plan.starts[0])
+                                          / plan.period) - 1), 1e-5)
+        signal[len(signal) // 2:] *= -1
+        self.assertIsNone(slow.detect(np.pad(signal, s.LEAD), 0))

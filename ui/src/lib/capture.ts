@@ -8,10 +8,13 @@ export function captureMinutes(recording: number, enhancedFit: number) {
   return Math.ceil((recording + pairedSeconds + setupSeconds + enhancedFit) / 60);
 }
 
+// Two-speed Detail may need a second search over compressed basis filters.
+// Allow four minutes for that CPU fit in addition to its own probe.
+const rotaryMinutes = captureMinutes(112, 240);
 export const modulationProfiles = [
-  { id: 'fast', name: 'Fast', minutes: captureMinutes(81, 40), phases: 256, taps: 1536, hint: 'Quick check' },
-  { id: 'detail', name: 'Detail', minutes: captureMinutes(132, 60), phases: 1024, taps: 1536, hint: 'General use and rotary' },
-  { id: 'extended', name: 'Extended', minutes: captureMinutes(241, 100), phases: 1024, taps: 4096, hint: 'Longer modulation tails' },
+  { id: 'fast', name: 'Fast', minutes: captureMinutes(90, 45), phases: 256, taps: 1536, hint: 'Quick check' },
+  { id: 'detail', name: 'Detail', minutes: captureMinutes(135, 65), phases: 1024, taps: 1536, hint: `General use · Rotary ${rotaryMinutes} min` },
+  { id: 'extended', name: 'Extended', minutes: captureMinutes(250, 105), phases: 1024, taps: 4096, hint: 'Longer modulation tails' },
 ] as const;
 
 export const modulationFits = [

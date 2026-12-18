@@ -232,7 +232,10 @@ def record_modulation(context, loops, destination, *, profile, levels, cancel, p
             _keep_recording(folder, candidate)
         candidate.rename(destination)
         rates = scores.get("artemis", {}).get("rates_hz")
-        return dict(fitResult=("desktop" if fit_mode == "refined" else
-                               "enhanced" if scores.get("music", {}).get("selected") == "paired FIR" else "standard"),
-                    hz=rates[0] if rates else cfg["clock"]["hz"], sendDb=levels[0], returnDb=levels[1], delay=cfg["delay"], noiseDb=scores["test_db"],
-                    guitarDb=scores["guitar_db"])
+        enhanced = (scores.get("music", {}).get("selected", "standard") != "standard"
+                    or scores.get("artemis", {}).get("compact_retry")
+                    or cfg["clock"].get("slow"))
+        result = "desktop" if fit_mode == "refined" else "enhanced" if enhanced else "standard"
+        return dict(fitResult=result, hz=rates[0] if rates else cfg["clock"]["hz"],
+                    sendDb=levels[0], returnDb=levels[1], delay=cfg["delay"],
+                    noiseDb=scores["test_db"], guitarDb=scores["guitar_db"])

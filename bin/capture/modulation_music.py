@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import tempfile
+from time import monotonic
 
 import numpy as np
 from scipy.linalg import solve_toeplitz
@@ -15,8 +16,10 @@ from vir.characterise import finite_db
 from vir.studio_worker import predict, read, store
 
 if __package__:
+    from .modulation_motion import estimate
     from .modulation_quality import filter_rows, passage
 else:
+    from modulation_motion import estimate
     from modulation_quality import filter_rows, passage
 
 FS = 48000
@@ -99,6 +102,7 @@ def improves(before, after):
 
 def enhance(folder: Path, renderer: Path, guitar: Path):
     """Keep Standard unless a new fit generalises to both instruments and fresh noise."""
+    started = monotonic()
     plan, _ = programme(guitar)
     path = folder / "candidate.vir"
     bank = read_vir(path)
@@ -109,7 +113,8 @@ def enhance(folder: Path, renderer: Path, guitar: Path):
     origin = scores["phase_origin_samples"]
     offset = cfg["extra"]["bass"][0]
     status = folder / "status.txt"
-    audit = {"selected": "standard"}
+    baseline = {k: scores[k] for k in ("N", "L", "validation_db", "test_db", "guitar_db")}
+    audit = {"selected": "standard", "standard": baseline}
     scores["music"] = audit
 
     def render(p, x, start):
@@ -134,7 +139,10 @@ def enhance(folder: Path, renderer: Path, guitar: Path):
         result = {}
         for key in ("bass", "guitar"):
             parts = [pair(p, *bounds) for bounds in blocks(role, key)]
-            result[key] = finite_db(*(np.concatenate(items) for items in zip(*parts)))
+            target, predicted = (np.concatenate(items) for items in zip(*parts))
+            result[key] = finite_db(target, predicted)
+            power = np.mean(((target - predicted) * scale) ** 2)
+            result[key + "_residual_dbfs"] = float(10 * np.log10(max(power, 1e-32)))
         if role == "check":
             result["noise"] = finite_db(*pair(p, *cfg["extra"]["fresh"]))
         else:
@@ -148,6 +156,7 @@ def enhance(folder: Path, renderer: Path, guitar: Path):
             old, new = evaluate(path, role), evaluate(trial, role)
             audit[role] = {"standard": old, "candidate": new}
             if not improves(old, new):
+                audit["reason"] = f"Did not pass {role} checks"
                 return False
         # The saved controls and A/B clip must describe the actual chosen bank.
         metrics = {}
@@ -157,26 +166,48 @@ def enhance(folder: Path, renderer: Path, guitar: Path):
             z = render(trial, x, origin + elapsed)
             metrics[key] = finite_db(y, z)
             if metrics[key] > scores[key] + 0.1 or metrics[key] >= (-12 if bank.mixing else 0):
+                audit["reason"] = f"Did not pass {key} control"
                 return False
         scores.update(metrics, validation_db=audit["select"]["candidate"]["noise"])
         sf.write(folder / "model.wav", z, FS, subtype="FLOAT")
         return True
 
-    status.write_text("Fitting bass, guitar and broadband response")
-    kernel = None if bank.rates or bank.dial_hz is not None else correction(training())
-    if kernel is not None:
+    def propose():
+        if bank.rates or bank.dial_hz is not None:
+            audit["reason"] = "Protected rate model"
+            return None
+        if not bank.mixing:
+            status.write_text("Checking for moving echoes")
+            try:
+                ir, audit["motion"] = estimate(folder, scores, bank.period_samples)
+                return "moving feedback", ir
+            except (ValueError, np.linalg.LinAlgError) as exc:
+                audit["motion_skipped"] = str(exc)
+        status.write_text("Fitting bass, guitar and broadband response")
+        kernel = correction(training())
+        if kernel is None:
+            audit["reason"] = "Unsuitable correction"
+            return None
+        ir = filter_rows(bank.ir, *kernel)
+        if bank.mixing:
+            ir[bank.ir == 0] = 0
+        return "paired FIR", ir
+
+    # Choose a single hypothesis before opening the music checks. A failed
+    # check keeps the untouched parent, never selects a second challenger.
+    proposal = propose()
+    if proposal is not None:
+        method, ir = proposal
+        audit["candidate"] = method
         with tempfile.TemporaryDirectory(dir=folder) as tmp:
             trial = Path(tmp) / "music.vir"
-            candidate = replace(bank, ir=filter_rows(bank.ir, *kernel))
-            # Preserve the existing live cost of localised rotary basis filters.
-            if bank.mixing:
-                candidate.ir[bank.ir == 0] = 0
-            candidate.source["artemis"]["music"] = "paired FIR"
+            source = dict(bank.source, artemis=dict(bank.source["artemis"], music=method))
+            candidate = replace(bank, ir=ir, source=source)
             write_vir(trial, candidate)
             if accept(trial):
-                audit["selected"] = "paired FIR"
+                scores.update(N=candidate.bins, L=ir.shape[-1])
+                audit["selected"] = method
                 path.rename(Path(tmp) / "standard.vir")
                 trial.rename(path)
-    else:
-        audit["reason"] = "Protected rate model or unsuitable correction"
+    audit["elapsed_s"] = monotonic() - started
     store(folder / "scores.json", scores)

@@ -69,7 +69,7 @@ test('recommends offline modulation, preserves spelling and selects each measure
     }
   }
   await expect(profiles.getByRole('button', { name: /Fast · 6 min/ })).toBeVisible();
-  await expect(profiles.getByRole('button', { name: /Detail · 7 min/ })).toBeVisible();
+  await expect(profiles.getByRole('button', { name: /Detail · 7 min.*Rotary 10 min/ })).toBeVisible();
   await expect(profiles.getByRole('button', { name: /Extended · 10 min/ })).toBeVisible();
   await page.screenshot({ path: info.outputPath('setup.png') });
   await dialog.getByLabel('Capture Name').tap();

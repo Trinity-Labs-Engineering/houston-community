@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Fit two independent repeating motions in the existing mono LTVIR basis format."""
 
+from copy import deepcopy
 import json
 import tempfile
 from dataclasses import replace
@@ -211,6 +212,10 @@ def compress(coef, rates, counts, K, L, N):
     )
 
 
+class PlaybackLimit(ValueError):
+    """A rotation basis could not be shortened enough for the live player."""
+
+
 def localize(bank):
     """Concentrate long tails into a few filters for the direct player.
 
@@ -234,11 +239,11 @@ def localize(bank):
     taps[(left < threshold) | (right < threshold)] = 0
     active = sum(int(np.ptp(np.flatnonzero(row))) + 1 for row in taps if np.any(row))
     if active > 24576:
-        raise ValueError("Two moving responses are too long for live playback.")
+        raise PlaybackLimit("Two moving responses are too long for live playback.")
     return active
 
 
-def select(folder, renderer, raw, amp, t, rates, x, y):
+def select(folder, renderer, raw, amp, t, rates, x, y, *, compact=False):
     """Rank candidates on independent full-band and bass-weighted validation."""
     best = None
     trials = []
@@ -257,7 +262,7 @@ def select(folder, renderer, raw, amp, t, rates, x, y):
 
     for counts in [(5, 32), (8, 46)]:
         coef = solve(t, raw, amp, rates, counts)
-        for rank in [40, 56]:
+        for rank in ([24, 32, 40, 56] if compact else [40, 56]):
             (folder / "status.txt").write_text(
                 f"Checking two motions with {rank} filters"
             )
@@ -269,6 +274,16 @@ def select(folder, renderer, raw, amp, t, rates, x, y):
                 corrected = replace(bank, ir=filter_rows(bank.ir, *kernel))
                 candidates.append(("response", corrected, render(corrected)))
             for method, b, m in candidates:
+                active = None
+                if compact:
+                    # Original and corrected candidates share mixing tables.
+                    # The basis rotation must not mutate their siblings.
+                    b = deepcopy(b)
+                    try:
+                        active = localize(b)
+                    except PlaybackLimit:
+                        continue
+                    m = render(b)
                 objective = score(m)
                 row = {
                     "harmonics": list(counts),
@@ -278,9 +293,13 @@ def select(folder, renderer, raw, amp, t, rates, x, y):
                     "validation_db": finite_db(y, m),
                     "second_db": finite_db(y[FS:], m[FS:]),
                 }
+                if compact:
+                    row.update(active_taps=active)
                 trials.append(row)
                 if best is None or objective < best[0] - 0.05:
                     best = objective, b, row
+    if best is None:
+        raise PlaybackLimit("Two moving responses are too long for live playback.")
     return best[1], best[2], trials
 
 
@@ -298,7 +317,27 @@ def fit(folder, renderer):
         raise ValueError(
             "The two motions do not repeat reliably. Check rate and drive."
         )
-    active = localize(bank)
+    retry = False
+    try:
+        active = localize(bank)
+        if cfg.get("fitMode") == "enhanced":
+            with tempfile.TemporaryDirectory(dir=folder) as tmp:
+                preview = Path(tmp) / "preview.vir"
+                write_vir(preview, bank)
+                check = finite_db(y[val], predict(renderer, preview, x[val], 0.0))
+                if check > winner["validation_db"] + 0.5:
+                    raise PlaybackLimit("The compact rotation model lost too much detail.")
+    except PlaybackLimit:
+        if cfg.get("fitMode") != "enhanced":
+            raise
+        bank, winner, alternatives = select(
+            folder, renderer, raw, amp, t, rates, x[val], y[val], compact=True
+        )
+        trials.extend(alternatives)
+        retry = True
+        active = winner["active_taps"]
+        if winner["second_db"] > -12:
+            raise ValueError("The compressed motions do not repeat reliably.")
     scale = calibration(folder, cfg)
     bank.ir *= scale
     measurement = {
@@ -311,6 +350,7 @@ def fit(folder, renderer):
         "playback_scale": scale,
         "rates_hz": rates,
         "active_taps": active,
+        "compact_retry": retry,
         "selected": winner,
     }
     bank.source.update(

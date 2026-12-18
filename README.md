@@ -154,6 +154,33 @@ to download a NAM to the pedal library. In the virtual loop editor, open a pedal
 **My captures → Add to chain** to load the trained pedal into that slot. Training requires a partner-enabled application key and a
 signed-in account. [TONE3000 Capture API](https://www.tone3000.com/api/capture/docs)
 
+### Offline Modulation Capture
+
+Select **Home → Capture → Modulation Capture** for a repeating mono effect.
+Use **Fast** for a short check, **Detail** for general use or two rotary speeds,
+and **Extended** for longer tails. Keep the effect enabled, its controls fixed
+and tempo changes off until the recording ends. Houston releases the audio
+route before it fits and checks the bank.
+
+- **Standard** runs the short probe and saves a playable LTVIR capture.
+- **Enhanced** adds 157 seconds of measurements. The Pi estimates a shared
+  response correction or tracks a moving reflection and its feedback. It
+  checks the new bank on separate bass, guitar and noise passages. If the
+  comparison fails it keeps the original fit. An unrepeatable measurement
+  can still fail. Detail can retry a two-speed rotary within the live tap limit.
+- **Refined** records the same extra audio and saves a playable Standard
+  bank with its measurement WAVs, session and hashes in `refinement/`.
+  Copy the complete bank for desktop training before deleting it. Houston
+  does not upload the audio or train a neural network.
+
+The runtime under `~/ltvir` needs its Python environment, `bin/vir-render`
+and `data/audition/dry-guitar.wav`. The two longer modes also require the
+private `paired.json` and `paired.wav` alongside that guitar. The worker
+checks both files before taking the audio route. Keep the pack off Git.
+Open **My Captures** for the A/B comparison and selected result. The bank's
+`scores.json` records the decisions. Music errors are ESR in dB and the
+`*_residual_dbfs` entries are RMS at calibrated playback gain.
+
 Launchpad can publish NAMs and IRs into the existing
 `Imports/NAM` and `Imports/IR` staging folders, with an adjacent
 `<filename>.provenance.json` containing `{"version":1,"source":"t3k","origin":"webkiosk"}`.

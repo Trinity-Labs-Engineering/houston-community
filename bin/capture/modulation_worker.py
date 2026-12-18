@@ -36,7 +36,11 @@ def main():
             else:
                 from modulation_quality import refine
                 if paired:
-                    plan = studio.plan(cfg["profile"], cfg["clock"]["hz"], 10 ** (cfg["trim_db"] / 20))
+                    if mode == "enhanced" and cfg["clock"].get("slow"):
+                        from modulation_slow import plan as slow_plan
+                        plan = slow_plan(cfg)
+                    else:
+                        plan = studio.plan(cfg["profile"], cfg["clock"]["hz"], 10 ** (cfg["trim_db"] / 20))
                     if plan.frames != cfg["extra"]["train"][0] or plan.starts.tolist() != cfg["onsets"]:
                         raise ValueError("Modulation schedule mismatch")
                     studio_worker.fit(folder, replace(plan, frames=cfg["frames"]), cfg["delay"], Path(renderer), cfg)
@@ -53,7 +57,9 @@ def main():
                 raise
             from modulation_rotary import schedule
             if not schedule(folder, Path(guitar)):
-                raise
+                from modulation_slow import schedule as slow_schedule
+                if mode != "enhanced" or not slow_schedule(folder, Path(guitar), cfg):
+                    raise
         if paired and action == "schedule":
             extend(folder, Path(guitar))
     except Exception as exc:

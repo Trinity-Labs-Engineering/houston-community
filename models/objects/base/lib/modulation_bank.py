@@ -4,11 +4,24 @@ import struct
 from pathlib import Path
 
 
+def refinement_folder(path: Path) -> bool:
+    """Allow only the offline recording set, with no links or nested directories."""
+    if path.name != "refinement" or path.is_symlink() or not path.is_dir():
+        return False
+    expected = {"session.json", "SHA256SUMS"}
+    expected.update(f"{stage}-{side}.wav" for stage in ("loop", "pilot", "take")
+                    for side in ("send", "return"))
+    files = list(path.iterdir())
+    return ({f.name for f in files} == expected
+            and all(not f.is_symlink() and f.is_file() for f in files))
+
+
 def valid_modulation_bank(path: Path) -> bool:
     """Check the mono container. Guitarix validates the actual DSP data."""
     try:
         if (path.suffix != ".vir" or path.is_symlink() or not path.is_dir()
-                or any(child.is_symlink() or not child.is_file() for child in path.iterdir())):
+                or any(child.is_symlink() or not (child.is_file() or refinement_folder(child))
+                       for child in path.iterdir())):
             return False
         metadata = path / "metadata.json"
         if metadata.stat().st_size > 4 * 1024**2:
