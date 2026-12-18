@@ -149,6 +149,11 @@ discards the unfinished take and restores the previous audio route.
 Houston holds the audio route during the 3:10 recording and restores it before
 uploading the take. You can leave Capture while the model trains.
 
+For NAM and Modulation Capture, Houston temporarily uses a 256-frame JACK
+buffer for level calibration and recording. It restores the previous buffer
+before fitting or uploading, including on cancellation or failure. Preview,
+comparison and the saved performance buffer setting are unchanged.
+
 The bell on **Capture** counts newly completed models. Open **My captures**
 to download a NAM to the pedal library. In the virtual loop editor, open a pedal slot and choose
 **My captures → Add to chain** to load the trained pedal into that slot. Training requires a partner-enabled application key and a

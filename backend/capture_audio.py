@@ -232,7 +232,7 @@ def record_capture(context, loops: list[int], input_path: Path | None, output_pa
     # relay path and codec returns are borrowed, with reverse-order cleanup.
     with session.serialized_recovery(), FastJackGraphClient(client_name="houston_capture_ctl") as graph:
         with ExitStack() as restore:
-            ports = restore.enter_context(graph.capture_codec_ports(include_input=True))
+            ports = restore.enter_context(graph.capture_codec_ports(include_input=True, recording=True))
             restore.enter_context(context.firmware_routes.temporary_capture_route(route))
             if cancel.is_set():
                 raise CaptureStopped("Capture was interrupted.")

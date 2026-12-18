@@ -199,7 +199,7 @@ def record_modulation(context, loops, destination, *, profile, levels, cancel, p
         with ExitStack() as lease:
             lease.enter_context(resident_audio_session(context).serialized_recovery())
             graph = lease.enter_context(FastJackGraphClient(client_name="houston_ltvir_ctl"))
-            ports = lease.enter_context(graph.capture_codec_ports(include_input=True))
+            ports = lease.enter_context(graph.capture_codec_ports(include_input=True, recording=True))
             lease.enter_context(routes.temporary_capture_route(capture_route(loops)))
             levels = _calibrate(folder, ports, levels, cancel, progress)
             routes.apply_structured(capture_route([]), group="capture", source="Calibrate Loop Latency")

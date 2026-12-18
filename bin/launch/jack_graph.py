@@ -62,6 +62,8 @@ class _LibJackBindings:
         library.jack_client_open.restype = ctypes.c_void_p
         library.jack_get_buffer_size.argtypes = [ctypes.c_void_p]
         library.jack_get_buffer_size.restype = ctypes.c_uint
+        library.jack_set_buffer_size.argtypes = [ctypes.c_void_p, ctypes.c_uint]
+        library.jack_set_buffer_size.restype = ctypes.c_int
         library.jack_client_close.argtypes = [ctypes.c_void_p]
         library.jack_client_close.restype = ctypes.c_int
         library.jack_get_ports.argtypes = [
@@ -132,6 +134,9 @@ class _LibJackBindings:
 
     def buffer_size(self, client: Any) -> int:
         return int(self._library.jack_get_buffer_size(client))
+
+    def set_buffer_size(self, client: Any, frames: int) -> int:
+        return int(self._library.jack_set_buffer_size(client, frames))
 
     def close_client(self, client: Any) -> int:
         return int(self._library.jack_client_close(client))
@@ -345,7 +350,34 @@ class FastJackGraphClient:
             return receivers
 
     @contextmanager
-    def capture_codec_ports(self, *, include_input=False, model_return=False):
+    def _recording_period(self, client: Any):
+        """Borrow a larger period while the DACs are isolated. Never persist it."""
+        original = self._bindings.buffer_size(client)
+        if original <= 0:
+            raise JackGraphError("Could not read the current JACK buffer size.")
+        if original >= 256:
+            yield
+            return
+        # This lease owns the graph and the caller serializes audio recovery.
+        # The synchronous call can fail after changing the server. Check the
+        # live period on both paths, including partial setup and cancellation.
+        try:
+            result = self._bindings.set_buffer_size(client, 256)
+            if result or self._bindings.buffer_size(client) != 256:
+                raise JackGraphError("Could not switch JACK to 256 frames for recording.")
+            yield
+        finally:
+            for attempt in range(3):
+                if self._bindings.buffer_size(client) == original:
+                    break
+                if attempt:
+                    time.sleep(0.05)
+                self._bindings.set_buffer_size(client, original)
+            if self._bindings.buffer_size(client) != original:
+                raise JackGraphError(f"Could not restore JACK to {original} frames after recording.")
+
+    @contextmanager
+    def capture_codec_ports(self, *, include_input=False, model_return=False, recording=False):
         """Lease the V1 DAC and V2 ADC, silencing both normal DAC returns."""
         with self._lock, ExitStack() as restore:
             client = self._require_client()
@@ -365,6 +397,9 @@ class FastJackGraphClient:
                     restore.callback(reconnect, source, target)
                     if self._bindings.disconnect(client, source, target) and self._bindings.connected_to(client, source, target):
                         raise JackGraphError(f"Could not isolate {target} for capture.")
+            if recording:
+                # LIFO restores the period before reconnecting either speaker.
+                restore.enter_context(self._recording_period(client))
             source = captures[1]
             if model_return:
                 primary = dict(_routed_guitarix_chains(ports)).get(0)

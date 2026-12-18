@@ -125,6 +125,65 @@ class JackGraphTests(unittest.TestCase):
                 raise RuntimeError("interrupted")
             self.assertEqual(bindings.routes, original)
 
+    def test_recording_borrows_period_only_while_outputs_are_isolated(self):
+        original = set(_managed_graph_routes())
+        for frames in (32, 64, 256, 512):
+            for interrupted in (False, True):
+                with self.subTest(frames=frames, interrupted=interrupted):
+                    bindings = FakeLibJackBindings(flags=_managed_graph_flags(), routes=original)
+                    bindings.buffer_size = mock.Mock(return_value=frames)
+                    def resize(client, size):
+                        self.assertIs(client, bindings.client)
+                        self.assertFalse(any(dst.startswith("system:playback") for _, dst in bindings.routes))
+                        bindings.buffer_size.return_value = size
+                        return 0
+                    bindings.set_buffer_size = mock.Mock(side_effect=resize)
+                    with jack_graph.FastJackGraphClient(bindings=bindings) as graph:
+                        with graph.capture_codec_ports(include_input=True):
+                            bindings.set_buffer_size.assert_not_called()
+                        try:
+                            with graph.capture_codec_ports(recording=True):
+                                self.assertEqual(bindings.buffer_size.return_value, max(frames, 256))
+                                if interrupted:
+                                    raise InterruptedError("cancelled")
+                        except InterruptedError:
+                            self.assertTrue(interrupted)
+                        else:
+                            self.assertFalse(interrupted)
+                    self.assertEqual(bindings.routes, original)
+                    self.assertEqual(bindings.buffer_size.return_value, frames)
+                    self.assertEqual([c.args[1] for c in bindings.set_buffer_size.call_args_list],
+                                     [256, frames] if frames < 256 else [])
+
+    def test_recording_requires_verified_period_and_restores_partial_setup(self):
+        for fault in ("no change", "changed on error", "retry", "stuck", "invalid"):
+            with self.subTest(fault=fault):
+                original = set(_managed_graph_routes())
+                bindings = FakeLibJackBindings(flags=_managed_graph_flags(), routes=original)
+                bindings.buffer_size = mock.Mock(return_value=0 if fault == "invalid" else 64)
+                calls = []
+                def resize(client, size):
+                    calls.append(size)
+                    if size == 64 and (fault == "stuck" or (fault == "retry" and len(calls) == 2)):
+                        return 1
+                    if fault != "no change":
+                        bindings.buffer_size.return_value = size
+                    return int(size == 256 and fault == "changed on error")
+                bindings.set_buffer_size = resize
+                with jack_graph.FastJackGraphClient(bindings=bindings) as graph:
+                    if fault == "retry":
+                        with graph.capture_codec_ports(recording=True):
+                            self.assertEqual(bindings.buffer_size.return_value, 256)
+                        self.assertEqual(calls, [256, 64, 64])
+                    else:
+                        with self.assertRaisesRegex(jack_graph.JackGraphError,
+                                                    "restore" if fault == "stuck" else "read|switch"):
+                            with graph.capture_codec_ports(recording=True):
+                                self.assertEqual(fault, "stuck")
+                self.assertEqual(bindings.routes, original)
+                self.assertEqual(bindings.buffer_size.return_value,
+                                 {"invalid": 0, "stuck": 256}.get(fault, 64))
+
     def test_model_comparison_monitors_vl1_and_restores_codec_outputs(self):
         original = set(_managed_graph_routes())
         bindings = FakeLibJackBindings(flags=_managed_graph_flags(), routes=original.copy())
