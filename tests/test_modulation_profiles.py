@@ -119,3 +119,46 @@ class ProfileTests(unittest.TestCase):
                                           / plan.period) - 1), 1e-5)
         signal[len(signal) // 2:] *= -1
         self.assertIsNone(slow.detect(np.pad(signal, s.LEAD), 0))
+
+    def test_missing_fundamental_within_normal_range_uses_standard_spacing(self):
+        from bin.capture import modulation_slow as slow
+        s = slow.studio
+        t = np.arange(s.REPEATS) * s.SHORT / s.FS
+        tiles = np.zeros((s.REPEATS, s.SHORT // 2 + 1), complex)
+        # No fundamental in the spectrum. Two adjacent high harmonics
+        # disambiguate the repeating pattern from the faster pulses.
+        for j, order in enumerate((6, 12, 17, 18, 24)):
+            tiles[:, j + 2] = np.sin(2 * np.pi * 0.3125 * order * t)
+        signal = np.fft.irfft(tiles, n=s.SHORT).ravel()
+        clock = slow.detect(np.pad(signal, s.LEAD), 0)
+        self.assertIsNotNone(clock)
+        self.assertFalse(clock["slow"])
+        self.assertAlmostEqual(clock["hz"], 0.3125, places=5)
+        cfg = dict(profile=1, trim_db=-6, clock=clock)
+        recovered = slow.plan(cfg)
+        standard = s.plan(1, clock["hz"], 10 ** (-6 / 20))
+        np.testing.assert_array_equal(recovered.starts, standard.starts)
+        self.assertEqual(recovered.frames, standard.frames)
+        tiles[:, 4] = np.cos(2 * np.pi * 5.16 * t)
+        unrelated = np.fft.irfft(tiles, n=s.SHORT).ravel()
+        self.assertIsNone(slow.detect(np.pad(unrelated, s.LEAD), 0))
+
+    def test_low_band_clock_alone_cannot_qualify_a_wandering_high_band(self):
+        from bin.capture import modulation_slow as slow
+        s = slow.studio
+        t = np.arange(s.REPEATS) * s.SHORT / s.FS
+        data = np.zeros((s.REPEATS, s.SHORT // 2 + 1), complex)
+        for j, order in enumerate((1, 3, 4, 6, 11)):
+            data[:, j + 1] = np.sin(2 * np.pi * 0.5 * order * t)
+        # One hundred Hz of envelope motion aliases on 251-frame tiles.
+        data[:, 90] = 2 * np.sin(2 * np.pi * 100 * t)
+        tiles = np.fft.irfft(data, n=s.SHORT)
+        fits, repeat = slow.confirmed_period(tiles, (0.49965, 0.50035))
+        self.assertEqual(len(repeat), 3)
+        self.assertGreater(min(repeat), 0.9)
+        self.assertAlmostEqual(fits[0][0], 0.5, places=5)
+        data[:, 90] = 2 * np.random.default_rng(211).normal(size=len(t))
+        tiles = np.fft.irfft(data, n=s.SHORT)
+        fits, repeat = slow.confirmed_period(tiles, (0.49965, 0.50035))
+        self.assertFalse(repeat)
+        self.assertLess(min(c for _, c in fits), 0.9)
