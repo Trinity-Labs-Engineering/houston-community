@@ -14,7 +14,7 @@ import time
 import uuid
 import wave
 
-from models.objects.base.lib.modulation_bank import valid_modulation_bank
+from models.objects.base.lib.modulation_bank import phase_restriction, valid_modulation_bank
 from .tone3000 import ApiFailure, ORIGIN, ToneError, _https, account_id, positive_int
 
 
@@ -234,7 +234,13 @@ class CaptureService:
                     if job.get("localPath"):
                         row["downloaded"] = self._available(job)
                         if job.get("kind") == "ltvir":
-                            row["bankPath"] = str(self._bank(job["id"]))
+                            bank = self._bank(job["id"])
+                            row["bankPath"] = str(bank)
+                            if row["downloaded"]:
+                                try:
+                                    row["linkRestriction"] = phase_restriction(bank)
+                                except (OSError, ValueError, TypeError):
+                                    row["downloaded"] = False
                     jobs.append(row)
             return {"jobs": jobs, "unread": sum(row["unread"] for row in jobs), "locked": self.locked}
 

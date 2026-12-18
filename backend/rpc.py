@@ -3300,7 +3300,16 @@ def _capture_rpc(operation: str):
                     service = CaptureService(client, record, lambda ids: _download_tone_model(context, client, ids),
                                              library=context.root / "LTVIR")
                     context.runtime_services["capture"] = service
-            return getattr(service, operation)(params)
+            result = getattr(service, operation)(params)
+            if operation == "status" and not result.get("locked"):
+                result["dualLoops"] = []
+                for lane, loop in (("primary", "loop1"), ("secondary", "loop2")):
+                    config = context.runtime_virtual_configs.get(lane)
+                    sock = getattr(getattr(config, "_board", None), "_sock", None)
+                    known = getattr(sock, "parameter_ids", None) or ()
+                    if {"ltvir_dual.prepare", "ltvir_dual.commit"}.issubset(known):
+                        result["dualLoops"].append(loop)
+            return result
         except (ToneError, OSError) as exc:
             raise RpcError(str(exc)) from exc
     return handle

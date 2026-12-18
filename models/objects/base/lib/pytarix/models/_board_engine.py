@@ -4,7 +4,7 @@ from collections import OrderedDict
 from contextvars import ContextVar
 from copy import deepcopy
 from functools import wraps
-from ...modulation_bank import valid_modulation_bank
+from ...modulation_bank import resolve_dual_banks, valid_modulation_bank
 from ...tempo_control_migration import migrate_tempo_controls
 from ...modulation_controls import refresh_modulation_definitions
 from ...delay_controls import refresh_delay_definitions
@@ -1109,7 +1109,14 @@ class Pedalboard:
         if cached is not None:
             self._normalized_scene_cache_hit = True
             self._normalized_scene_cache.move_to_end(cache_key)
-            return [] if prepare_only else self._clone_normalized_pedals(cached)
+            pedals = self._clone_normalized_pedals(cached)
+            # A gallery entry can disappear or be re-imported between preload and activation.
+            for pedal in pedals:
+                if hasattr(pedal, "_dual_banks"):
+                    self._check_dual_support()
+                    pedal._dual_banks = resolve_dual_banks(
+                        LOCAL_DATA_DIR / "LTVIR", pedal.metadata, pedal.parameters)
+            return pedals
 
         # from_source historically reused VirtualPedal instances and nested
         # payload data. A private copy prevents runtime edits or normalization
@@ -1138,10 +1145,16 @@ class Pedalboard:
             if prefix in {"nam", "snam", "inline_ir"}:
                 pedal._profile_bypass = nam_profile.block_reason(
                     prefix, self._extract_nam_path(pedal))
-        captures = [p for p in desired_pedals if self._extract_gtx_prefix(p) == "ltvir"]
+        captures = [p for p in desired_pedals if self._extract_gtx_prefix(p) in {"ltvir", "ltvir_dual"}]
         if len(captures) > 1:
             raise ValueError("Only one Modulation Capture can run in each virtual loop.")
-        if prepare_only and captures and captures[0].enabled:
+        if captures and self._extract_gtx_prefix(captures[0]) == "ltvir_dual":
+            pedal = captures[0]
+            self._check_dual_support()
+            pedal._dual_banks = resolve_dual_banks(LOCAL_DATA_DIR / "LTVIR", pedal.metadata, pedal.parameters)
+            if prepare_only and pedal.enabled:
+                self._send_dual(pedal, prepare=True)
+        elif prepare_only and captures and captures[0].enabled:
             path = self._modulation_bank(captures[0])
             self._notify_set("ltvir.prepare", "")
             self._notify_set("ltvir.prepare", path)
@@ -1419,6 +1432,10 @@ class Pedalboard:
                                     pedal,
                                     bool(pedal.enabled) and bool(resolved_path),
                                 )
+                            elif self._extract_gtx_prefix(pedal) == "ltvir_dual" and (
+                                getattr(previous, "_dual_banks", None) != pedal._dual_banks
+                            ):
+                                self._send_dual(pedal)
                             elif self._extract_gtx_prefix(pedal) == "ltvir" and previous.metadata.get("ltvir_path") != pedal.metadata.get("ltvir_path"):
                                 self._set_modulation_bank(pedal)
                             elif self._extract_gtx_prefix(pedal) == "inline_ir" and previous.metadata.get("ir_path") != pedal.metadata.get("ir_path"):
@@ -3317,6 +3334,8 @@ class Pedalboard:
         if pedal.type == "amp":
             return ""
         prefix = self._extract_gtx_prefix(pedal)
+        if prefix in {"ltvir", "ltvir_dual"}:
+            return ""
         if prefix in STANDALONE_NAM_FILE_PARAMETERS:
             return prefix
         # SNAM is no longer offered in the catalog, but saved stacks from older
@@ -4917,6 +4936,8 @@ class Pedalboard:
         if self._standalone_nam_prefix(pedal):
             resolved_path = self._apply_standalone_nam_file(pedal)
             self._set_standalone_nam_enabled(pedal, bool(resolved_path))
+        elif prefix == "ltvir_dual":
+            self._send_dual(pedal)
         elif prefix == "ltvir":
             self._set_modulation_bank(pedal)
         elif prefix == "inline_ir":
@@ -4933,6 +4954,22 @@ class Pedalboard:
                 or not valid_modulation_bank(path)):
             raise ValueError(f"Missing or incomplete modulation capture: {pedal.name}. Restore it or select another.")
         return str(path.resolve())
+
+    def _check_dual_support(self) -> None:
+        known = getattr(self._sock, "parameter_ids", None) or ()
+        if not {"ltvir_dual.prepare", "ltvir_dual.commit"}.issubset(known):
+            raise ValueError("This Guitarix build does not support Dual Modulation Capture.")
+
+    def _send_dual(self, pedal: VirtualPedal, *, prepare: bool = False) -> None:
+        """Activate both capture paths and their controls in one generation."""
+        self._check_dual_support()
+        self._dual_generation = getattr(self, "_dual_generation", 0) % 16777215 + 1
+        descriptor = dict(pedal._dual_banks, version=1, generation=self._dual_generation,
+                          controls=pedal.parameters)
+        self._notify_set("ltvir_dual.prepare" if prepare else "ltvir_dual.commit",
+                         dumps(descriptor, allow_nan=False, separators=(",", ":")))
+        if not prepare:
+            self._notify_set("ltvir_dual.on_off", 1)
 
     def _set_modulation_bank(self, pedal):
         known = getattr(self._sock, "parameter_ids", None)
@@ -4982,6 +5019,9 @@ class Pedalboard:
         if not prefix or pedal.type == "amp":
             return
         self._set_scene_resident(prefix, True)
+        if prefix == "ltvir_dual" and enabled:
+            self._send_dual(pedal)
+            return
         if prefix == "ltvir" and enabled:
             self._set_modulation_bank(pedal)
             return

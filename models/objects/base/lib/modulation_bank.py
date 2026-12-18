@@ -48,3 +48,56 @@ def valid_modulation_bank(path: Path) -> bool:
         return all((path / name).stat().st_size > 0 for name in files)
     except (OSError, ValueError, RecursionError, struct.error):
         return False
+
+
+def phase_restriction(path: Path) -> str:
+    """Return the player-facing reason a mono capture cannot phase link."""
+    info = json.loads((path / "metadata.json").read_bytes())
+    version = info.get("version")
+    if version == 5:
+        mode = struct.unpack("<IIIId", (path / "nm2.live").read_bytes())[1]
+        return "Reconstructed Cycle" if mode in (0, 5) else "Echo Spacing"
+    if version == 4:
+        return "Nonlinear Speed Dial"
+    if version == 1 and len(info.get("clocks_hz", [])) > 1:
+        return "Independent Rotor Clocks"
+    return "" if info.get("N", 0) > 1 else "No Periodic Motion"
+
+
+def resolve_dual_banks(root: Path, metadata: dict, controls: dict) -> dict:
+    """Validate both ordered IDs and the saved link before queuing a scene."""
+    import uuid
+
+    if metadata.get("ltvir_version") != 1:
+        raise ValueError("Unsupported dual capture version.")
+    paths = {}
+    stamps = []
+    linked = bool(controls.get("link") or controls.get("manual"))
+    for slot in ("a", "b"):
+        key = metadata.get("ltvir_id_" + slot)
+        supplied = metadata.get("ltvir_path_" + slot)
+        if not key and not supplied and not linked:
+            paths[slot] = ""
+            stamps.append(None)
+            continue
+        try:
+            if not isinstance(key, str) or uuid.UUID(hex=key).hex != key:
+                raise ValueError("Missing capture ID")
+            path = root / (key + ".vir")
+            if root.is_symlink() or (supplied and Path(supplied) != path) or not valid_modulation_bank(path):
+                raise ValueError("Missing or incomplete capture")
+            label = path / "capture.json"
+            if label.stat().st_size > 16384:
+                raise ValueError("Invalid label")
+            data = json.loads(label.read_bytes())
+            if data["id"] != key or data["kind"] != "ltvir" or data["status"] != "ready":
+                raise ValueError("Capture identity mismatch")
+            if linked and (reason := phase_restriction(path)):
+                raise ValueError(reason)
+            paths[slot] = str(path)
+            stamps.append([(f.name, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+                           for f in sorted(path.iterdir()) if f.is_file() for stat in (f.stat(),)])
+        except (OSError, ValueError, KeyError, TypeError, struct.error) as exc:
+            raise ValueError(f"Capture {slot.upper()}: {exc}") from exc
+    from hashlib import sha256
+    return dict(paths, identity=sha256(json.dumps(stamps).encode()).hexdigest())

@@ -49,6 +49,7 @@ export interface CaptureJob {
   duration?: number;
   detail?: string;
   bankPath?: string;
+  linkRestriction?: string;
   hz?: number;
   noiseDb?: number;
   guitarDb?: number;
@@ -78,6 +79,7 @@ export interface CaptureJob {
 }
 
 export interface CaptureState {
+  dualLoops?: string[];
   jobs: CaptureJob[];
   unread: number;
   locked: boolean;

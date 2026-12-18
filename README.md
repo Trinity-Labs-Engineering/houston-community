@@ -508,3 +508,9 @@ these delay parameters at 360 BPM.
 Audio timing, preset/clock behaviour, scene transactions and touchscreen controls
 are covered by automated tests. See the [implementation and validation notes](../guitarix/trunk/src/faust/FAUST_DELAYS.md).
 Hardware listening, XRUN and switch-latency checks remain to be performed.
+
+## Dual Modulation Capture
+
+In a virtual loop with a compatible Guitarix engine, open **My Captures → Dual Capture**, choose A and use the B selector on the pedal to add the second recording. This takes one slot. Choose the order on Routing or tap Parallel to blend with Bias. Mix at 100% preserves the balance in each recording. The Link page offers independent rates, a B-to-A ratio, reciprocal modulation and tap tempo for compatible periodic captures. Multiple rotors, echoes and reconstructed cycles retain independent playback.
+
+Local development requires the matching Dual LTVIR assembly and focus layers in artemis-ui-assets (community commit d9996b2) and a rack exposing both ltvir_dual.prepare and ltvir_dual.commit. The release pins are unchanged pending device review. Run the dual-modulation and modulation-capture browser specs together at 1560 × 720 and the Python test_dual_modulation suite with the existing prepared-scene tests.

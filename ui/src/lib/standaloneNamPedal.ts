@@ -3,7 +3,7 @@ import type { AmpAssetFile, Pedal } from '../components/views/models/virtual-sta
 type StandaloneNamPrefix = 'nam' | 'snam';
 
 export function standaloneNamPedalPrefix(pedal: Pedal): StandaloneNamPrefix | null {
-  if (pedal.metadata?.ltvir_path || pedal.id === 'mod-ltvir') return null;
+  if (pedal.metadata?.ltvir_path || pedal.id === 'mod-ltvir' || pedal.id === 'mod-ltvir-dual' || pedal.metadata?.runtime_gtx_prefix === 'ltvir_dual') return null;
   const prefixes = new Set((pedal.parameterDefs ?? []).map((definition) => (
     String(definition.gtx_name || '').split('.', 1)[0].trim().toLowerCase()
   )));

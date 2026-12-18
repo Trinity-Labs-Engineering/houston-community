@@ -82,6 +82,24 @@ describe('VirtualPedalArtwork', () => {
     expect(container.querySelector('[data-pedal-control-layer="mix"]')).toBeTruthy();
   });
 
+  it('maps the five Dual LTVIR knobs and nickel bypass to the board master', () => {
+    const pedal = VIRTUAL_PEDALS.find(p => p.id === 'mod-ltvir-dual')!;
+    expect(virtualPedalArtworkSlug(pedal)).toBe('ltvir-dual');
+    expect(virtualPedalControlPlacements(pedal).map(({ parameterKey, x, y }) =>
+      [parameterKey, Math.round(x * 168), Math.round(y * 220)])).toEqual([
+      ['rate_a', 35, 43], ['mix', 84, 43], ['rate_b', 133, 43], ['mix_a', 51, 91], ['mix_b', 117, 91],
+    ]);
+    expect(virtualPedalBypassPlacement(pedal)).toMatchObject({ x: .5, y: 185 / 220 });
+    const { container, rerender } = render(<VirtualPedalArtwork pedal={pedal} />);
+    expect(container.querySelector('img')?.getAttribute('src')).toContain('ltvir-dual-168.png');
+    rerender(<VirtualPedalArtwork pedal={pedal} interactive previewParameters={{ rate_a: 2, rate_b: 0 }} />);
+    expect(container.querySelectorAll('[data-pedal-control-layer]')).toHaveLength(5);
+    for (const [key, angle] of [['rate-a', 0], ['rate-b', -135], ['mix', 135]]) {
+      const grip = container.querySelector<HTMLElement>(`[data-pedal-control-layer="${key}"]`);
+      expect(grip?.style.transform).toBe(`rotate(${angle}deg)`);
+    }
+  });
+
   it('loads preview and focus artwork for every supported pedal in the drawer', () => {
     const pedals = VIRTUAL_PEDALS.filter(isVirtualPedalDrawerVisible);
     for (const pedal of pedals) {

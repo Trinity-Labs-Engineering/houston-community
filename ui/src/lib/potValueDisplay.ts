@@ -41,6 +41,14 @@ export function potValueFormatter(control: PotDisplayControl, readout = false): 
     return value => `${Math.round(fraction(value) * 100)}%`;
   }
   const source = control.gtxName ?? control.gtx_name ?? '';
+  if (source.startsWith('ltvir_dual.')) {
+    const field = source.slice(11);
+    if (field.startsWith('rate_')) return v => v.toFixed(2) + '×';
+    if (field === 'bpm') return v => Math.round(v) + ' BPM';
+    if (['p', 'q', 'beats'].includes(field)) return v => String(Math.round(v));
+    if (field === 'offset') return v => v.toFixed(3) + ' cyc';
+    return v => Number((100 * v).toFixed(1)) + '%';
+  }
   if (source === 'ltvir.phase_position') return value => `${(value * 100).toFixed(1)}%`;
   if (source === 'spring_reverb.character') {
     return value => ['Tight', 'Wide', 'Balanced'][Math.max(0, Math.min(2, Math.round(value)))];

@@ -513,8 +513,10 @@ def _prepared_resource_references(
                         yield "nam", config, "nam_path"
                     if isinstance(config, dict) and config.get("ir_path"):
                         yield "ir", config, "ir_path"
-                    if isinstance(config, dict) and config.get("ltvir_path"):
-                        yield "ltvir", config, "ltvir_path"
+                    if isinstance(config, dict):
+                        for field in ("ltvir_path", "ltvir_path_a", "ltvir_path_b"):
+                            if config.get(field):
+                                yield "ltvir", config, field
 
 
 def _file_content_identity(path: Path) -> tuple[int, str] | None:

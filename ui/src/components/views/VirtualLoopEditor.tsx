@@ -104,6 +104,7 @@ import {
   virtualAmpStagePresent,
   type AmpStageId,
 } from './models/virtual-stack/ampStageConfig';
+import { DualCapture, withCapture } from './models/pedals/DualCapture';
 import { CaptureGallery } from './models/capture/CaptureGallery';
 import { useCaptureController } from '../../lib/useCaptureController';
 import toneWordmark from '../../assets/tone3000-wordmark.svg';
@@ -700,7 +701,7 @@ export function buildStandaloneNamCollectionFolders(template: Pedal, files: AmpA
 }
 
 export function virtualPedalPlacementIdentity(pedal: Pedal): string {
-  if (pedal.metadata?.runtime_gtx_prefix === 'ltvir') return 'mod-ltvir';
+  if (pedal.id === 'mod-ltvir-dual' || pedal.id === 'mod-ltvir' || pedal.metadata?.runtime_gtx_prefix === 'ltvir') return 'mod-ltvir';
   const namPrefix = standaloneNamPedalPrefix(pedal);
   return namPrefix ? `standalone-nam:${namPrefix}` : pedal.metadata?.runtime_gtx_prefix === 'inline_ir' ? 'neural-inline-ir' : pedal.id;
 }
@@ -3284,6 +3285,8 @@ export function VirtualLoopEditor({
     }
   }, [editingPedal, editingPedalTarget]);
 
+  const [dualPick, setDualPick] = useState(false);
+  const dualTemplate = virtualLibrary.find(pedal => pedal.id === 'mod-ltvir-dual');
   const modulationTemplate = virtualLibrary.find(pedal => pedal.id === 'mod-ltvir');
   const contextualVirtualLibrary = useMemo(
     () => organiseVirtualPedalLibrary(virtualLibrary)
@@ -3291,7 +3294,7 @@ export function VirtualLoopEditor({
       .flatMap((pedal) => {
         let entries = [pedal];
         // Local modulation banks are selected from My Captures.
-        if (pedal.id === 'mod-ltvir') return [];
+        if (pedal.id === 'mod-ltvir' || pedal.id === 'mod-ltvir-dual') return [];
         if (pedal.id === 'neural-inline-ir') {
           const base = { ...pedal, metadata: { ...pedal.metadata, source_id: 'neural-inline-ir', runtime_gtx_prefix: 'inline_ir' } };
           entries = namMode === 'legacy' ? [] : [
@@ -3580,6 +3583,11 @@ export function VirtualLoopEditor({
       return true;
     }
     let placed = instance;
+    if (existingIndex >= 0 && occupant && (instance.id === 'mod-ltvir-dual' || occupant.id === 'mod-ltvir-dual')) {
+      setEditingPedalTarget({ loopId, instanceId: occupant.instanceId ?? occupant.id });
+      closeDrawer();
+      return false;
+    }
     if (existingIndex >= 0 && occupant && instance.id === 'mod-ltvir') {
       placed = { ...occupant, name: instance.name, enabled: isBankEditor || occupant.enabled, metadata: { ...occupant.metadata, ...instance.metadata } };
     } else if (existingIndex >= 0 && occupant) {
@@ -4805,18 +4813,31 @@ export function VirtualLoopEditor({
       }
     };
     if (toneTarget.kind === 'pedal' && toneTarget.myCaptures && capture && drawerTarget?.kind === 'pedal') {
-      const close = () => { if (!captureBusy) setToneTarget(null); };
+      const dual = dualTemplate && capture.state?.dualLoops?.includes(loopId) ? dualTemplate : undefined;
+      const occupied = (loopId === 'loop1' ? loop1VisiblePedals : loop2VisiblePedals)
+        .find(p => p && virtualPedalPlacementIdentity(p) === 'mod-ltvir');
+      const close = () => { if (!captureBusy) { setDualPick(false); setToneTarget(null); } };
       return <Dialog.Root open onOpenChange={open => { if (!open) close(); }}>
         <Dialog.Portal>
           <Dialog.Overlay className="capture-overlay" />
           <Dialog.Content className="capture-dialog capture-picker" aria-describedby={undefined} data-no-swipe="true">
             <header><Dialog.Title>My Captures</Dialog.Title>
+              {dual && !occupied && <button className="capture-button" aria-pressed={dualPick} onClick={() => setDualPick(v => !v)}>
+                {dualPick ? 'Dual · Choose A' : 'Dual Capture'}</button>}
+              {occupied?.id === 'mod-ltvir-dual' && <button className="capture-button" onClick={() => {
+                close(); closeDrawer(); setEditingPedalTarget({ loopId, instanceId: occupied.instanceId ?? occupied.id });
+              }}>Edit Dual Capture</button>}
               <Dialog.Close className="capture-button capture-icon" disabled={captureBusy} aria-label="Close My Captures"><X /></Dialog.Close>
             </header>
             <CaptureGallery completedOnly state={capture.state} error={capture.error} onRefresh={capture.refresh}
               onBusyChange={setCaptureBusy}
-              onSelect={captureNamTemplate ? file => commit(makeStack(file)) : undefined}
-              onSelectModulation={modulationTemplate ? job => {
+              onSelect={captureNamTemplate && !dualPick ? file => commit(makeStack(file)) : undefined}
+              onSelectModulation={modulationTemplate && occupied?.id !== 'mod-ltvir-dual' ? job => {
+                if (dualPick && dual && !occupied && job.bankPath) {
+                  close();
+                  replaceOrInsertPedal(loopId, drawerTarget.slotIndex, withCapture(dual, 'a', job));
+                  return;
+                }
                 if (!job.bankPath) return;
                 const pedal = { ...modulationTemplate, name: job.name,
                   metadata: { ...modulationTemplate.metadata, source_id: 'mod-ltvir', runtime_gtx_prefix: 'ltvir',
@@ -4923,7 +4944,21 @@ export function VirtualLoopEditor({
         : onLoop2ExpressionAssignmentChange;
       changeAssignment?.(editingPedal.instanceId ?? editingPedal.id, ...change);
     };
-    const focusedContent = isSpectrumEqPedal(editingPedal) ? (
+    const focusedContent = editingPedal.id === 'mod-ltvir-dual' ? (
+      <DualCapture key={editingPedal.instanceId} pedal={editingPedal} loop={editingPedalTarget.loopId}
+        preview={editingPreviewHandler} runtimeEnabled={runtimeEnabled} assign={changeFocusedExpressionAssignment}
+        change={editingPedalTarget.loopId === 'loop1' ? loop1EditingHandler : loop2EditingHandler}
+        locked={!!snapshotLocked} replace={async next => {
+          const { loopId, instanceId } = editingPedalTarget;
+          if (!canEditLoop(loopId) || !canReplaceBankSlot(loopId, editingPedal)) return;
+          const slots = (loopId === 'loop1' ? loop1VisiblePedals : loop2VisiblePedals)
+            .map(item => item && (item.instanceId ?? item.id) === instanceId ? next : item);
+          const parts = loopId === 'loop1' ? loop1Parts : loop2Parts;
+          if (runtimeEnabled && onCommitToneStack) {
+            await onCommitToneStack(loopId, composeVirtualStack(virtualPedalsFromSlots(slots), parts.ampInStack, parts.ampUtilityPedal, parts.inputGate));
+          } else updateLoopVisiblePedals(loopId, slots);
+        }} />
+    ) : isSpectrumEqPedal(editingPedal) ? (
       <div className="absolute inset-0 z-[210]" data-eq-spectrum-loop={editingPedalTarget.loopId}>
         <EqSpectrumEditor
           key={editingPedal.instanceId ?? editingPedal.id}

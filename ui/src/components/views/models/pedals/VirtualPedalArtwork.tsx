@@ -263,6 +263,7 @@ const wahModelSlugs: Record<string, string> = {
 };
 
 function artworkSlug(pedal: Pedal): string | null {
+  if (pedal.id === 'mod-ltvir-dual') return 'ltvir-dual';
   if (pedal.id === 'mod-ltvir' || pedal.metadata?.ltvir_path) return 'ltvir';
   if (pedal.id === 'neural-inline-ir' || pedal.metadata?.runtime_gtx_prefix === 'inline_ir') return 'tone3000';
   if (isVirtualCapo(pedal)) return 'virtual_capo';

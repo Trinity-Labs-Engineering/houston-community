@@ -64,6 +64,7 @@ const HIDDEN_DRAWER_EFFECTS = new Set([
 
 // The local catalogue uses explicit IDs and the device catalogue uses slugs.
 const HIDDEN_DRAWER_IDS = new Set([
+  'mod-ltvir-dual', // Only My Captures can create a pair on a capable loop.
   'virtual_capo', 'mod-virtual-capo',
   'audition_percolator_alternate', 'fuzz-harmonic-percolator-alternate',
   ...[1, 2, 3, 4].flatMap(n => [`audition_muff_${n}`, `fuzz-muff-laboratory-${n}-stage${n === 1 ? '' : 's'}`]),

@@ -673,5 +673,252 @@
                 "step": 1
             }
         ]
+    },
+    {
+        "id": "mod-ltvir-dual",
+        "source_id": "mod-ltvir-dual",
+        "name": "Dual Modulation Capture",
+        "pots": [
+            {
+                "key": "rate_a",
+                "display_name": "A Rate \u00d7",
+                "gtx_name": "ltvir_dual.rate_a",
+                "pot_type": "Stepped Pot",
+                "min_val": 0,
+                "max_val": 4,
+                "default_val": 1,
+                "step": 0.01
+            },
+            {
+                "key": "rate_b",
+                "display_name": "B Rate \u00d7",
+                "gtx_name": "ltvir_dual.rate_b",
+                "pot_type": "Stepped Pot",
+                "min_val": 0,
+                "max_val": 4,
+                "default_val": 1,
+                "step": 0.01
+            },
+            {
+                "key": "mix_a",
+                "display_name": "A Mix",
+                "gtx_name": "ltvir_dual.mix_a",
+                "pot_type": "Stepped Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 1,
+                "step": 0.01
+            },
+            {
+                "key": "mix_b",
+                "display_name": "B Mix",
+                "gtx_name": "ltvir_dual.mix_b",
+                "pot_type": "Stepped Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 1,
+                "step": 0.01
+            },
+            {
+                "key": "enabled_a",
+                "display_name": "A Enabled",
+                "gtx_name": "ltvir_dual.enabled_a",
+                "pot_type": "Toggle",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 1,
+                "step": 1
+            },
+            {
+                "key": "enabled_b",
+                "display_name": "B Enabled",
+                "gtx_name": "ltvir_dual.enabled_b",
+                "pot_type": "Toggle",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 1,
+                "step": 1
+            },
+            {
+                "key": "manual_a",
+                "display_name": "A Manual",
+                "gtx_name": "ltvir_dual.manual_a",
+                "pot_type": "Toggle",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0,
+                "step": 1
+            },
+            {
+                "key": "manual_b",
+                "display_name": "B Manual",
+                "gtx_name": "ltvir_dual.manual_b",
+                "pot_type": "Toggle",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0,
+                "step": 1
+            },
+            {
+                "key": "phase_a",
+                "display_name": "A Position",
+                "gtx_name": "ltvir_dual.phase_a",
+                "pot_type": "Stepped Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0,
+                "step": 0.001
+            },
+            {
+                "key": "phase_b",
+                "display_name": "B Position",
+                "gtx_name": "ltvir_dual.phase_b",
+                "pot_type": "Stepped Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0,
+                "step": 0.001
+            },
+            {
+                "key": "route",
+                "display_name": "Route",
+                "gtx_name": "ltvir_dual.route",
+                "pot_type": "Stepped Pot",
+                "min_val": 0,
+                "max_val": 2,
+                "default_val": 0,
+                "step": 1
+            },
+            {
+                "key": "mix",
+                "display_name": "Mix",
+                "gtx_name": "ltvir_dual.mix",
+                "pot_type": "Stepped Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 1,
+                "step": 0.01
+            },
+            {
+                "key": "bias",
+                "display_name": "Bias",
+                "gtx_name": "ltvir_dual.bias",
+                "pot_type": "Stepped Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0.5,
+                "step": 0.01
+            },
+            {
+                "key": "link",
+                "display_name": "Link",
+                "gtx_name": "ltvir_dual.link",
+                "pot_type": "Stepped Pot",
+                "min_val": 0,
+                "max_val": 3,
+                "default_val": 0,
+                "step": 1
+            },
+            {
+                "key": "p",
+                "display_name": "B Cycles",
+                "gtx_name": "ltvir_dual.p",
+                "pot_type": "Stepped Pot",
+                "min_val": 1,
+                "max_val": 32,
+                "default_val": 1,
+                "step": 1
+            },
+            {
+                "key": "q",
+                "display_name": "A Cycles",
+                "gtx_name": "ltvir_dual.q",
+                "pot_type": "Stepped Pot",
+                "min_val": 1,
+                "max_val": 32,
+                "default_val": 1,
+                "step": 1
+            },
+            {
+                "key": "offset",
+                "display_name": "Offset",
+                "gtx_name": "ltvir_dual.offset",
+                "pot_type": "Stepped Pot",
+                "min_val": -1,
+                "max_val": 1,
+                "default_val": 0,
+                "step": 0.001
+            },
+            {
+                "key": "ab",
+                "display_name": "A to B",
+                "gtx_name": "ltvir_dual.ab",
+                "pot_type": "Stepped Pot",
+                "min_val": -0.25,
+                "max_val": 0.25,
+                "default_val": 0,
+                "step": 0.01
+            },
+            {
+                "key": "ba",
+                "display_name": "B to A",
+                "gtx_name": "ltvir_dual.ba",
+                "pot_type": "Stepped Pot",
+                "min_val": -0.25,
+                "max_val": 0.25,
+                "default_val": 0,
+                "step": 0.01
+            },
+            {
+                "key": "bias_depth",
+                "display_name": "A to Bias",
+                "gtx_name": "ltvir_dual.bias_depth",
+                "pot_type": "Stepped Pot",
+                "min_val": -1,
+                "max_val": 1,
+                "default_val": 0,
+                "step": 0.01
+            },
+            {
+                "key": "manual",
+                "display_name": "Manual",
+                "gtx_name": "ltvir_dual.manual",
+                "pot_type": "Toggle",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0,
+                "step": 1
+            },
+            {
+                "key": "bpm",
+                "display_name": "Tempo",
+                "gtx_name": "ltvir_dual.bpm",
+                "pot_type": "Stepped Pot",
+                "min_val": 1,
+                "max_val": 500,
+                "default_val": 120,
+                "step": 1
+            },
+            {
+                "key": "beats",
+                "display_name": "Beats Per Cycle",
+                "gtx_name": "ltvir_dual.beats",
+                "pot_type": "Stepped Pot",
+                "min_val": 1,
+                "max_val": 16,
+                "default_val": 4,
+                "step": 1
+            },
+            {
+                "key": "reset",
+                "display_name": "Reset",
+                "gtx_name": "ltvir_dual.reset",
+                "pot_type": "Stepped Pot",
+                "min_val": 0,
+                "max_val": 1000000,
+                "default_val": 0,
+                "step": 1
+            }
+        ]
     }
 ]
