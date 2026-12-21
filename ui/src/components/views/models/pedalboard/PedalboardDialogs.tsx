@@ -398,7 +398,7 @@ function PedalDialogForm({
               </Label>
               <PaletteSwatchSelector
                 value={color}
-                colors={colorPalettes.realPedal}
+                colors={['#FFFFFF', '#C0C0C0', '#808080', '#404040', '#000000', ...colorPalettes.realPedal]}
                 ariaLabel="Real pedal colour options"
                 optionLabel="pedal"
                 onChange={onColorChange}

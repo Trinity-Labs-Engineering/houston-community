@@ -1,5 +1,6 @@
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { colorSurfaceStyle, normaliseHexColor } from '../../../../lib/colorPalettes';
+import { letteringColour } from '../../../../lib/appTheme';
 
 interface PaletteSwatchSelectorProps {
   value: string;
@@ -56,7 +57,7 @@ export function PaletteSwatchSelector({
                   aria-label={`Select ${optionLabel} colour ${index + 1}`}
                   aria-pressed={isSelected}
                 >
-                  {isSelected ? <Check className="h-5 w-5" strokeWidth={3} /> : null}
+                  {isSelected ? <Check className="h-5 w-5" strokeWidth={3} style={{ color: letteringColour(normalisedOption) }} /> : null}
                 </button>
               );
             })}
