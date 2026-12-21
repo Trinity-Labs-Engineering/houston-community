@@ -395,7 +395,7 @@ export function RoutingCircle({
       {highContrast && labelSide ? <span data-preset-routing-label aria-hidden="true" className="pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center gap-2 whitespace-nowrap text-[24px] font-bold text-white"
         style={labelPosition}>{controlLabel} <span style={{ color: detailLabelColor }}>{detailLabel}</span></span> : null}
       <span
-        hidden={highContrast && Boolean(labelSide)}
+        hidden={!controlLabel || (highContrast && Boolean(labelSide))}
         aria-hidden="true"
         className={`pointer-events-none absolute ${labelSide ? 'top-0' : '-top-9'} whitespace-nowrap rounded-full bg-black/55 px-3.5 py-1 text-[17px] font-black uppercase tracking-[0.14em] text-white/82`}
         style={labelPosition}
@@ -436,7 +436,7 @@ export function RoutingCircle({
       <span
         aria-hidden="true"
         data-preset-routing-detail="true"
-        hidden={highContrast && Boolean(labelSide)}
+        hidden={!detailLabel || (highContrast && Boolean(labelSide))}
         className={`pointer-events-none absolute ${labelSide ? 'bottom-0' : '-bottom-9'} whitespace-nowrap rounded-full bg-black/55 px-3.5 py-1 text-[16px] font-black uppercase tracking-[0.08em] text-white/78`}
         style={{ ...labelPosition, color: detailLabelColor }}
       >

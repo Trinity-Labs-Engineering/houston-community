@@ -1,3 +1,5 @@
+import { boardDisplay, boardTiles, StompboxPanel } from './StompboxPanel';
+import { changeBoard, resumeSettings, settingsForSession, startBoard, type Action, type LiveBoard } from './stompboxActions';
 import { SamplePadControls, useSamplePads } from './models/presets/SamplePads';
 import { useSceneReadyForUpdates } from '../../lib/deviceUpdates';
 import type { PreparedPresetReference } from '../../lib/preparedSceneRuntime';
@@ -39,10 +41,11 @@ import {
   completeRouteFromPresetPayload,
   firmwareRouteStateFromPresetPayload,
   virtualLoopAvailabilityFromPresetPayload,
-  type InputChannel,
 } from '../../lib/presetEditorState';
 import {
   MIXER_STRIPS,
+  virtualMixerLevelsFromState,
+  mixerRouteTargetsFromState,
   createDefaultMixerChannels,
   mixerPayloadFromPreset,
   levelToStripDb,
@@ -125,7 +128,6 @@ import {
 } from './models/song-editor/songModels';
 import {
   EMPTY_COLOR,
-  colorSurfaceStyle,
   presetDisplayColor,
   presetSurfaceStyle,
   normaliseHexColor,
@@ -149,14 +151,12 @@ import {
   loadActiveMyPedalboardNumber,
   loadMyPedalboardState,
   loadMyPedalboardStateFromApi,
-  type StoredPedal,
 } from '../../lib/myPedalboardStorage';
 import {
   DEFAULT_STOMPBOX_ORDER,
   stompboxPresetPayload,
-  stompboxDisplayState,
+  type StompboxSettings,
   stompboxRoute,
-  swapStompboxOrder,
   type StompboxDisplayState,
 } from '../../lib/stompboxMode';
 import {
@@ -207,12 +207,7 @@ interface JamPreset {
   routePayload?: Record<string, unknown>;
 }
 
-interface JamStompboxMode {
-  pedals: (StoredPedal | null)[];
-  enabled: boolean[];
-  input: InputChannel;
-  order: number[];
-  previousRoute: FirmwareRouteState | null;
+interface JamStompboxMode extends LiveBoard {
   previousSlotId: number | null;
   previousPath: string | null;
 }
@@ -759,25 +754,6 @@ function isSimplePresetPayload(source: unknown): boolean {
   return (uiState.path_b_mode ?? metadata.path_b_mode) === 'choose';
 }
 
-function mixerRouteTargetsFromState(mixerState: MixerStateSnapshot, busBForcedMuted = false): {
-  bus: 'a' | 'b';
-  attenuationDb: number;
-  mute: boolean;
-}[] {
-  return MIXER_STRIPS
-    .filter((strip) => strip.type === 'bus' && (strip.bus === 'BUSA' || strip.bus === 'BUSB'))
-    .map((strip) => {
-      const channel = mixerState.channels[strip.sourceIndex];
-      const channelDb = Number(channel?.db);
-      const db = Number.isFinite(channelDb) ? channelDb : levelToStripDb(strip, channel?.level ?? 0);
-      return {
-        bus: strip.bus === 'BUSA' ? 'a' : 'b',
-        attenuationDb: Math.round(Math.max(0, -db) * 100) / 100,
-        mute: Boolean(channel?.mute) || (busBForcedMuted && strip.bus === 'BUSB'),
-      };
-    });
-}
-
 function recorderWaveformGainsFromMixerState(mixerState: MixerStateSnapshot): { left: number; right: number } {
   const gainForBus = (bus: 'BUSA' | 'BUSB') => {
     const strip = MIXER_STRIPS.find((candidate) => candidate.type === 'bus' && candidate.bus === bus);
@@ -787,18 +763,6 @@ function recorderWaveformGainsFromMixerState(mixerState: MixerStateSnapshot): { 
   };
 
   return { left: gainForBus('BUSA'), right: gainForBus('BUSB') };
-}
-
-function virtualMixerLevelsFromState(mixerState: MixerStateSnapshot): {
-  stripId: string;
-  level: number;
-}[] {
-  return MIXER_STRIPS
-    .filter((strip) => strip.type !== 'bus')
-    .map((strip) => ({
-      stripId: strip.id,
-      level: mixerState.channels[strip.sourceIndex]?.level ?? 0,
-    }));
 }
 
 async function applyMixerStateToRuntime(
@@ -1277,9 +1241,9 @@ export function JamMode({
   const resumeAudioPathRef = useRef<string | null>(null);
   const [selectedPreset, setSelectedPreset] = useState<number | null>(null);
   const [stompboxMode, setStompboxMode] = useState<JamStompboxMode | null>(null);
-  const resumeStompboxRef = useRef<Pick<JamStompboxMode, 'enabled' | 'input' | 'order'> | null>(null);
+  const resumeStompboxRef = useRef<StompboxSettings | null>(null);
   const stompboxModeRef = useRef<JamStompboxMode | null>(null);
-  const queuedStompboxLoopsRef = useRef<number[]>([]);
+  const queuedBoardActions = useRef<Action[]>([]);
   const stompboxBusyRef = useRef(false);
   const stompboxExitRequestedRef = useRef(false);
   const [presetDraft, setPresetDraft] = useState<{
@@ -1288,6 +1252,7 @@ export function JamMode({
   const [savingStompboxPreset, setSavingStompboxPreset] = useState(false);
   const [stompboxSaveError, setStompboxSaveError] = useState('');
   const [presetLibraryRevision, setPresetLibraryRevision] = useState(0);
+  const [boardError, setBoardError] = useState('');
   const [stompboxBusy, setStompboxBusy] = useState(false);
   const onStompboxStateChangeRef = useRef(onStompboxStateChange);
   onStompboxStateChangeRef.current = onStompboxStateChange;
@@ -2384,7 +2349,7 @@ export function JamMode({
         && Array.isArray(stompbox.enabled) && stompbox.enabled.length === 5 && stompbox.enabled.every(v => typeof v === 'boolean')
         && Array.isArray(stompbox.order) && stompbox.order.length === 5 && new Set(stompbox.order).size === 5
         && stompbox.order.every(v => Number.isInteger(v) && v >= 1 && v <= 5)) {
-        resumeStompboxRef.current = { enabled: stompbox.enabled, input: stompbox.input, order: stompbox.order };
+        resumeStompboxRef.current = { ...resumeSettings(stompbox), enabled: stompbox.enabled, input: stompbox.input, order: stompbox.order };
       }
       const external = jam.externalPreset;
       if (isRecord(external) && (external.source === 'midi' || external.source === 'library')
@@ -3285,7 +3250,7 @@ export function JamMode({
         audiblePresetPath: audiblePresetPath ?? resumeAudioPathRef.current,
         globalMuteOverride,
         stompbox: stompboxMode
-          ? { enabled: stompboxMode.enabled, input: stompboxMode.input, order: stompboxMode.order }
+          ? settingsForSession(stompboxMode)
           : resumeStompboxRef.current,
         externalPreset: standaloneActivePreset ? {
           source: standaloneActivePreset.source, presetName: standaloneActivePreset.name,
@@ -3808,8 +3773,9 @@ export function JamMode({
       return;
     }
     stompboxExitRequestedRef.current = false;
+    if (selectedUtilityAction) resumeAudioPathRef.current = audiblePresetPath;
     stompboxModeRef.current = null;
-    queuedStompboxLoopsRef.current = [];
+    queuedBoardActions.current = [];
     setStompboxMode(null);
     onStompboxStateChange?.(null);
     onPresetRuntimePendingChange?.(true);
@@ -3818,12 +3784,13 @@ export function JamMode({
     // all return through the existing preset transaction.
     lastAppliedSelectionRef.current = null;
     setPresetActivationNonce((current) => current + 1);
-  }, [onPresetRuntimePendingChange, onStompboxStateChange]);
+  }, [audiblePresetPath, onPresetRuntimePendingChange, onStompboxStateChange, selectedUtilityAction]);
 
   const enterStompboxMode = useCallback(() => {
     if (stompboxModeRef.current || stompboxBusyRef.current) {
       return;
     }
+    setBoardError('');
     const boardNumber = loadActiveMyPedalboardNumber();
     const localBoard = loadMyPedalboardState(boardNumber);
     const previousRoute = activePreset?.routePayload
@@ -3831,6 +3798,8 @@ export function JamMode({
       : null;
     stompboxExitRequestedRef.current = false;
     const mode: JamStompboxMode = {
+      page: { kind: 'a' },
+      mixer: activePreset?.mixerState ?? mixerStateFromPayload(),
       pedals: Array.from({ length: 5 }, (_, index) => localBoard?.slots[index] ?? null),
       enabled: [false, false, false, false, false],
       input: 1,
@@ -3851,7 +3820,7 @@ export function JamMode({
     directActivationTokenRef.current += 1;
     stompboxModeRef.current = mode;
     setStompboxMode(mode);
-    onStompboxStateChange?.(stompboxDisplayState(mode.pedals, mode.enabled, mode.order));
+    onStompboxStateChange?.(boardDisplay(mode));
     onPresetRuntimePendingChange?.(true);
 
     void (async () => {
@@ -3864,7 +3833,7 @@ export function JamMode({
         if (remoteBoard) {
           mode.pedals = Array.from({ length: 5 }, (_, index) => remoteBoard.slots[index] ?? null);
           setStompboxMode({ ...mode });
-          onStompboxStateChange?.(stompboxDisplayState(mode.pedals, mode.enabled, mode.order));
+          onStompboxStateChange?.(boardDisplay(mode));
         }
         const api = await getApiClient();
         if (!api) {
@@ -3887,16 +3856,13 @@ export function JamMode({
         } catch (error) {
           console.warn('Could not read the current firmware route before Stompbox Mode', error);
         }
-        const response = await api.applyFirmwareRoute(stompboxRoute(mode), 'stompbox');
-        if (!response.ok) {
-          throw new Error(response.error ?? 'Firmware rejected the Stompbox route');
-        }
+        await startBoard(api, mode);
         setStompboxMode({ ...mode });
       } catch (error) {
         console.warn('Stompbox Mode could not start', error);
         if (stompboxModeRef.current === mode) {
           stompboxModeRef.current = null;
-          queuedStompboxLoopsRef.current = [];
+          queuedBoardActions.current = [];
           setStompboxMode(null);
           onStompboxStateChange?.(null);
           lastAppliedSelectionRef.current = null;
@@ -3916,81 +3882,49 @@ export function JamMode({
     if (isRuntimeReady && !isRestoringSong && resumeStompboxRef.current) enterStompboxMode();
   }, [enterStompboxMode, isRestoringSong, isRuntimeReady]);
 
-  const applyStompboxChange = useCallback((changes: Partial<Pick<JamStompboxMode, 'enabled' | 'input' | 'order'>>) => {
+  const sendBoardAction = useCallback((action: Action) => {
     const mode = stompboxModeRef.current;
-    if (!mode || stompboxBusyRef.current) {
+    if (!mode || presetDraft) return;
+    if (stompboxBusyRef.current) {
+      queuedBoardActions.current.push(action);
       return;
     }
     stompboxBusyRef.current = true;
     setStompboxBusy(true);
+    setBoardError('');
     onPresetRuntimePendingChange?.(true);
     void (async () => {
       try {
         const api = await getApiClient();
-        if (!api) {
-          throw new Error('Houston is unavailable');
-        }
-        const response = await api.applyFirmwareRoute(stompboxRoute({ ...mode, ...changes }), 'stompbox');
-        if (!response.ok) {
-          throw new Error(response.error ?? 'Firmware rejected the Stompbox route change');
-        }
-        const currentMode = stompboxModeRef.current;
-        if (currentMode) {
-          const nextMode = { ...currentMode, ...changes };
+        if (!api) throw new Error('Houston is unavailable');
+        if (stompboxModeRef.current !== mode) return;
+        const result = await changeBoard(api, mode, action, colorPalettes);
+        if (stompboxModeRef.current !== mode) return;
+        if (!result) {
+          stompboxExitRequestedRef.current = true;
+        } else {
+          const nextMode = { ...mode, ...result };
           stompboxModeRef.current = nextMode;
           setStompboxMode(nextMode);
-          onStompboxStateChange?.(stompboxDisplayState(nextMode.pedals, nextMode.enabled, nextMode.order));
+          onStompboxStateChange?.(boardDisplay(nextMode));
         }
       } catch (error) {
-        console.warn('Stompbox route change failed', error);
-        if (stompboxModeRef.current) {
-          stompboxModeRef.current = null;
-          queuedStompboxLoopsRef.current = [];
-          setStompboxMode(null);
-          onStompboxStateChange?.(null);
-          lastAppliedSelectionRef.current = null;
-          setPresetActivationNonce((current) => current + 1);
-        }
+        queuedBoardActions.current = [];
+        setBoardError(error instanceof Error ? error.message : 'Could not update Stompbox Mode');
       } finally {
         stompboxBusyRef.current = false;
         setStompboxBusy(false);
-        if (stompboxModeRef.current) {
-          onPresetRuntimePendingChange?.(false);
-        }
+        if (stompboxExitRequestedRef.current) leaveStompboxMode();
+        else if (stompboxModeRef.current) onPresetRuntimePendingChange?.(false);
       }
     })();
-  }, [getApiClient, onPresetRuntimePendingChange, onStompboxStateChange]);
+  }, [colorPalettes, getApiClient, leaveStompboxMode, onPresetRuntimePendingChange, onStompboxStateChange, presetDraft]);
 
-  const toggleStompboxLoop = useCallback((slotId: number) => {
-    const mode = stompboxModeRef.current;
-    if (!mode || !Number.isInteger(slotId) || slotId < 1 || slotId > 5) {
-      return;
-    }
-    if (stompboxBusyRef.current) {
-      queuedStompboxLoopsRef.current.push(slotId);
-      return;
-    }
-    const loopId = mode.order[slotId - 1];
-    if (!loopId) {
-      return;
-    }
-    const nextEnabled = [...mode.enabled];
-    nextEnabled[loopId - 1] = !nextEnabled[loopId - 1];
-    applyStompboxChange({ enabled: nextEnabled });
-  }, [applyStompboxChange]);
+  const toggleStompboxLoop = useCallback((slot: number) => {
+    if (Number.isInteger(slot) && slot >= 1 && slot <= 5) sendBoardAction({ slot });
+  }, [sendBoardAction]);
 
-  const handleMoveStompboxSlot = useCallback((sourceSlotId: number, targetSlotId: number) => {
-    const mode = stompboxModeRef.current;
-    if (!mode || stompboxBusyRef.current) {
-      return;
-    }
-    const nextOrder = swapStompboxOrder(mode.order, sourceSlotId, targetSlotId);
-    if (nextOrder.every((loopId, index) => loopId === mode.order[index])) {
-      return;
-    }
-
-    applyStompboxChange({ order: nextOrder });
-  }, [applyStompboxChange]);
+  const handleMoveStompboxSlot = (from: number, to: number) => sendBoardAction({ from, to });
 
   async function saveStompboxPreset() {
     if (!presetDraft || savingStompboxPreset) return;
@@ -4006,7 +3940,7 @@ export function JamMode({
       if (!api) throw new Error('Houston is unavailable.');
       const payload = stompboxPresetPayload(presetDraft.mode, {
         name, color: presetDraft.color, tag: presetDraft.tag.trim(),
-      }, activePreset?.mixerState);
+      }, presetDraft.mode.mixer);
       const result = await api.savePreset(payload, '');
       if (!result.ok) throw new Error(result.error || 'Unable to save preset.');
       setPresetLibraryRevision(current => current + 1);
@@ -4017,12 +3951,6 @@ export function JamMode({
       setSavingStompboxPreset(false);
     }
   }
-
-  const selectStompboxInput = (input: InputChannel) => {
-    if (stompboxModeRef.current?.input !== input) {
-      applyStompboxChange({ input });
-    }
-  };
 
   const lastStompboxPedalboardRefreshTokenRef = useRef(stompboxPedalboardRefreshToken);
   useEffect(() => {
@@ -4043,9 +3971,7 @@ export function JamMode({
     };
     stompboxModeRef.current = nextMode;
     setStompboxMode(nextMode);
-    onStompboxStateChange?.(
-      stompboxDisplayState(nextMode.pedals, nextMode.enabled, nextMode.order),
-    );
+    onStompboxStateChange?.(boardDisplay(nextMode));
 
     void loadMyPedalboardStateFromApi(boardNumber).then((remoteBoard) => {
       if (!remoteBoard || stompboxModeRef.current !== nextMode) {
@@ -4057,9 +3983,7 @@ export function JamMode({
       };
       stompboxModeRef.current = refreshedMode;
       setStompboxMode(refreshedMode);
-      onStompboxStateChange?.(
-        stompboxDisplayState(refreshedMode.pedals, refreshedMode.enabled, refreshedMode.order),
-      );
+      onStompboxStateChange?.(boardDisplay(refreshedMode));
     }).catch((error) => {
       console.warn('Could not refresh Stompbox pedal labels', error);
     });
@@ -4073,13 +3997,11 @@ export function JamMode({
     if (!stompboxBusy && stompboxMode
       && selectedPreset === stompboxMode.previousSlotId
       && normalisePresetPathKey(activePresetPath) === stompboxMode.previousPath
-      && queuedStompboxLoopsRef.current.length > 0) {
-      const nextSlotId = queuedStompboxLoopsRef.current.shift();
-      if (nextSlotId) {
-        toggleStompboxLoop(nextSlotId);
-      }
+      && queuedBoardActions.current.length > 0) {
+      const next = queuedBoardActions.current.shift();
+      if (next) sendBoardAction(next);
     }
-  }, [activePresetPath, leaveStompboxMode, selectedPreset, stompboxBusy, stompboxMode, toggleStompboxLoop]);
+  }, [activePresetPath, leaveStompboxMode, selectedPreset, stompboxBusy, stompboxMode, sendBoardAction]);
 
   useEffect(() => {
     if (!stompboxBusy && stompboxMode && (
@@ -4150,14 +4072,14 @@ export function JamMode({
       activatePreparedSlotFromRuntimeEvent(slotId);
     };
     (window as any).__jamToggleStompboxLoopHandler = toggleStompboxLoop;
-    (window as any).__jamLeaveStompboxModeHandler = leaveStompboxMode;
+    (window as any).__jamHoldStompboxHandler = (slot: number) => sendBoardAction({ slot, hold: true });
 
     return () => {
       delete (window as any).__jamActivatePresetHandler;
       delete (window as any).__jamToggleStompboxLoopHandler;
-      delete (window as any).__jamLeaveStompboxModeHandler;
+      delete (window as any).__jamHoldStompboxHandler;
     };
-  }, [activatePreparedSlotFromRuntimeEvent, activateUtilitySlot, leaveStompboxMode, requestPresetActivation, requestStandaloneSlotChoice, toggleStompboxLoop]);
+  }, [activatePreparedSlotFromRuntimeEvent, activateUtilitySlot, leaveStompboxMode, requestPresetActivation, requestStandaloneSlotChoice, sendBoardAction, toggleStompboxLoop]);
 
   useEffect(() => {
     (window as any).__jamBeginFootswitchGesture = (slotId: number): JamFootswitchRelease | null => {
@@ -4350,6 +4272,7 @@ export function JamMode({
     if (!hasSamplePads || isRestoringSong) onSamplePadsOpenChange?.(false);
   }, [hasSamplePads, isRestoringSong, onSamplePadsOpenChange]);
   const performanceControls = recorderControlsActive || samplePadsOpen;
+  const holdMs = Math.max(500, footswitchConfig.holdDurationSeconds * 1000);
   const jamSlotItems = samplePadsOpen
     ? Array.from({ length: 5 }, (_, id) => {
       const lane = pads.state?.pads[pads.bank + id - 1];
@@ -4359,14 +4282,11 @@ export function JamMode({
         utilityActive: id === 0 ? undefined : pads.lastHit === pads.bank + id - 1 };
     })
     : stompboxMode
-    ? stompboxDisplayState(stompboxMode.pedals, stompboxMode.enabled, stompboxMode.order).slots.map((pedal, index) => ({
-      id: index + 1,
-      name: pedal.name,
-      description: `Physical loop ${pedal.loopId}`,
-      tag: `L${pedal.loopId}`,
-      color: pedal.color,
-      stompboxActive: pedal.active,
-      stompboxLoopId: pedal.loopId,
+    ? boardTiles(stompboxMode).map((tile, index) => ({
+      id: index + 1, name: tile.name, description: tile.tag, tag: tile.tag, color: tile.color,
+      stompboxActive: tile.active, stompboxLoopId: tile.loopId || undefined,
+      stompboxLabel: [tile.name, tile.tag].filter(Boolean).join(', ') || 'Unused',
+      artwork: 'artwork' in tile ? tile.artwork : undefined, disabled: !tile.name,
     }))
     : presets.map((preset) => {
       const isCopyTarget = Boolean(copyMode?.targetSlotIds.has(preset.id));
@@ -4937,8 +4857,11 @@ export function JamMode({
       ) : null}
       <PresetSlotBoard
         slots={jamSlotItems}
-        holdAction={recorderControlsActive && recorderTracksOpen && recorderFootswitchLabels?.[0] === 'Back' && onRecorderTrackPageToggle
-          ? { slotId: 1, durationMs: Math.max(500, footswitchConfig.holdDurationSeconds * 1000), run: onRecorderTrackPageToggle } : undefined}
+        holdAction={stompboxMode?.page.kind === 'b'
+          ? { slotIds: [1, 2], durationMs: holdMs,
+              run: slot => sendBoardAction({ slot, hold: true }) }
+          : recorderControlsActive && recorderTracksOpen && recorderFootswitchLabels?.[0] === 'Back' && onRecorderTrackPageToggle
+          ? { slotIds: [1], durationMs: holdMs, run: onRecorderTrackPageToggle } : undefined}
         deletedSlots={stompboxMode ? new Set() : deletedSlots}
         activeSlotId={performanceControls || stompboxMode ? null : selectedPreset}
         onSelectSlot={
@@ -4953,7 +4876,7 @@ export function JamMode({
         onAddSlot={stompboxMode || performanceControls || footswitchConfig.inverted || copyMode ? undefined : handleAddPresetClick}
         onMoveSlot={
           stompboxMode
-            ? stompboxBusy ? undefined : handleMoveStompboxSlot
+            ? stompboxBusy || ['picker', 'assign'].includes(stompboxMode.page.kind) ? undefined : handleMoveStompboxSlot
             : performanceControls || footswitchConfig.inverted
               ? undefined
               : handleMovePresetSlot
@@ -5227,43 +5150,15 @@ export function JamMode({
                 ) : showInlineTuner ? (
                   <JamInlineTunerWidget anchorBetweenPresetChips={Boolean(currentPreset)} model={tunerModel} />
                 ) : stompboxMode ? (
-                  <div className="grid h-full grid-rows-[auto_minmax(0,1fr)_3rem] lg:grid-rows-[auto_minmax(0,1fr)_4rem]">
-                    <div className="flex items-start justify-between">
-                      <button type="button" disabled={stompboxBusy}
-                        className="z-10 flex h-20 w-48 items-center justify-center gap-3 rounded-br-2xl border-b border-r border-white/15 bg-white/5 px-2 text-lg font-semibold whitespace-nowrap text-white hover:bg-white/10 disabled:opacity-40"
-                        onClick={() => {
-                          setStompboxSaveError('');
-                          setPresetDraft({ mode: stompboxMode, name: DEFAULT_PRESET_NAME, tag: '', color: colorPalettes.preset[0] });
-                        }}>
-                        <Save className="h-7 w-7" color={FLAME_THEME_COLOR} />Save as Preset
-                      </button>
-                      <div
-                        role="group"
-                        aria-label="Stompbox input"
-                        className="z-10 flex h-20 w-48 items-center justify-center gap-1 rounded-bl-2xl border-b border-l border-white/15 bg-white/5 px-2 py-1"
-                      >
-                        <span className="text-sm font-semibold tracking-wide text-white/80">INPUT</span>
-                        {([1, 2] as const).map((input) => (
-                          <button
-                            key={input}
-                            type="button"
-                            aria-label={`Input ${input}`}
-                            aria-pressed={stompboxMode.input === input}
-                            disabled={stompboxBusy}
-                            onClick={() => selectStompboxInput(input)}
-                            className="h-10 min-h-[48px] w-12 min-w-[52px] rounded-xl border border-white/15 bg-white/5 text-2xl font-bold text-white/80 transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-wait disabled:opacity-60 aria-pressed:text-black lg:h-12"
-                            style={stompboxMode.input === input ? colorSurfaceStyle(FLAME_THEME_COLOR) : undefined}
-                          >
-                            {input}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="flex flex-col items-center justify-center gap-1 px-4 text-center lg:gap-2">
-                      <div className="text-[clamp(1.5rem,4.5vw,6rem)] font-bold leading-none">Stompbox Mode</div>
-                      <div className="text-[clamp(0.75rem,1.8vw,1.125rem)] leading-tight text-white/65">Tap to bypass or enable. Drag pedals to reorder Bus A.</div>
-                    </div>
-                  </div>
+                  <>
+                    <StompboxPanel holdMs={holdMs} mode={stompboxMode} busy={stompboxBusy} send={sendBoardAction} api={apiClientRef.current}
+                      save={() => {
+                        setStompboxSaveError('');
+                        setPresetDraft({ mode: stompboxMode, name: DEFAULT_PRESET_NAME, tag: '', color: colorPalettes.preset[0] });
+                      }} />
+                    {boardError && <button type="button" role="alert" onClick={() => setBoardError('')}
+                      className="absolute inset-x-56 top-1/3 z-50 rounded-xl bg-orange-950 p-5 text-xl text-white">{boardError}</button>}
+                  </>
                 ) : currentPreset ? (
                   <div className="h-full w-full flex flex-col items-center justify-center text-center px-8 gap-2">
                     <AutoFitText
@@ -5319,7 +5214,7 @@ export function JamMode({
                   </div>
                 ) : null}
 
-                {stompboxMode && onStompboxPedalboardOpen ? (
+                {stompboxMode && !['editor', 'picker'].includes(stompboxMode.page.kind) && onStompboxPedalboardOpen ? (
                   <div className="absolute bottom-0 left-0 z-20">
                     <button
                       type="button"

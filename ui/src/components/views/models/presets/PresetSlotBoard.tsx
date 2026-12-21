@@ -23,6 +23,8 @@ export interface PresetSlotBoardItem {
   displayIcon?: ReactNode;
   footerIndicators?: ReactNode[];
   stompboxActive?: boolean;
+  stompboxLabel?: string;
+  artwork?: ReactNode;
   utilityActive?: boolean;
   unavailable?: boolean;
   disabled?: boolean;
@@ -34,7 +36,7 @@ interface PresetSlotBoardProps {
   slots: PresetSlotBoardItem[];
   deletedSlots: Set<number>;
   activeSlotId: number | null;
-  holdAction?: { slotId: number; durationMs: number; run: () => void };
+  holdAction?: { slotIds: number[]; durationMs: number; run: (slot: number) => void };
   onSelectSlot?: (slotId: number) => void;
   onAddSlot?: (slotId: number) => void;
   onDeleteSlot?: (slotId: number) => void;
@@ -242,7 +244,7 @@ function PresetSlotTile({
     <button
       disabled={slot.disabled}
       onClick={() => onSelectSlot?.(slot.id)}
-      aria-label={slot.utilityActive !== undefined ? slot.name : slot.stompboxActive === undefined ? undefined : `${slot.name}, ${slot.stompboxActive ? 'active' : 'bypassed'}. Toggle loop ${slot.stompboxLoopId ?? slot.id}`}
+      aria-label={slot.stompboxLabel ?? (slot.utilityActive !== undefined ? slot.name : slot.stompboxActive === undefined ? undefined : `${slot.name}, ${slot.stompboxActive ? 'active' : 'bypassed'}. Toggle loop ${slot.stompboxLoopId ?? slot.id}`)}
       aria-pressed={toggleActive}
       aria-disabled={slot.disabled || slot.unavailable || undefined}
       onPointerDown={(event) => onDragPointerDown?.(slot.id, event)}
@@ -332,7 +334,11 @@ function PresetSlotTile({
           </div>
         ) : null}
 
-        {slot.displayIcon ? (
+        {slot.artwork ? (
+          <div className="absolute inset-2 flex justify-center pointer-events-none">
+            <div className="h-full aspect-[168/220]">{slot.artwork}</div>
+          </div>
+        ) : slot.displayIcon ? (
           <div
             data-preset-function-slot="true"
             className={`absolute inset-0 -translate-x-2 flex flex-col items-center justify-center px-5 pb-2 text-center ${functionHint ? 'gap-1' : 'gap-3'}`}
@@ -419,7 +425,7 @@ export function PresetSlotBoard({
     isDragging: boolean;
     captureElement: HTMLButtonElement;
   } | null>(null);
-  const touchHold = useRef<{ pointer: number; started: number; x: number; y: number } | null>(null);
+  const touchHold = useRef<{ slotId: number; pointer: number; started: number; x: number; y: number } | null>(null);
   const suppressClickUntilRef = useRef(0);
   const [dragVisual, setDragVisual] = useState<{
     sourceSlotId: number;
@@ -450,8 +456,8 @@ export function PresetSlotBoard({
     slotId: number,
     event: ReactPointerEvent<HTMLButtonElement>,
   ) => {
-    if (slotId === holdAction?.slotId && event.isPrimary && event.button === 0) {
-      touchHold.current = { pointer: event.pointerId, started: performance.now(), x: event.clientX, y: event.clientY };
+    if (holdAction?.slotIds.includes(slotId) && event.isPrimary && event.button === 0) {
+      touchHold.current = { slotId, pointer: event.pointerId, started: performance.now(), x: event.clientX, y: event.clientY };
       event.currentTarget.setPointerCapture?.(event.pointerId);
       return;
     }
@@ -519,7 +525,7 @@ export function PresetSlotBoard({
       touchHold.current = null;
       if (!cancelled && holdAction && performance.now() - press.started >= holdAction.durationMs) {
         suppressClickUntilRef.current = performance.now() + 350;
-        holdAction.run();
+        holdAction.run(press.slotId);
       }
     }
     const session = dragSessionRef.current;

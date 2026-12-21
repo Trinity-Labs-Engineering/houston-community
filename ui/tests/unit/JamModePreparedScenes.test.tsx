@@ -571,6 +571,12 @@ describe('JamMode prepared scenes', () => {
     await waitFor(() => expect(api.saveJamState).toHaveBeenLastCalledWith(expect.objectContaining({
       selectedPreset: 2, audiblePresetPath: path,
     }), { progressIntent: 'background' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Enter Stompbox Mode' }));
+    const leave = await screen.findByRole<HTMLButtonElement>('button', { name: 'Leave Stompbox Mode' });
+    await waitFor(() => expect(leave.disabled).toBe(false));
+    fireEvent.click(leave);
+    await waitFor(() => expect(api.activatePresetScene).toHaveBeenCalledTimes(2));
+    expect(onUtilityAction).not.toHaveBeenCalled();
   });
 
   it('recalls a standalone sound and Stompbox routing from the persisted setlist session', async () => {
@@ -741,7 +747,7 @@ describe('JamMode prepared scenes', () => {
     render(<JamMode initialSongSession={cleanSong} onStompboxStateChange={onStompboxStateChange} onActivePresetChange={onActivePresetChange} />);
 
     await waitFor(() => expect(api.activatePreparedSongScene).toHaveBeenCalledTimes(1));
-    expect(screen.queryByRole('group', { name: 'Stompbox input' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Inputs' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Enter Stompbox Mode' }));
 
     await waitFor(() => expect(api.applyFirmwareRoute).toHaveBeenCalledTimes(1));
@@ -758,9 +764,7 @@ describe('JamMode prepared scenes', () => {
     expect(screen.getByTestId('preset-slot-1').textContent).toContain('Drive');
     expect(screen.getByTestId('preset-slot-2').textContent).toContain('Delay');
     expect(screen.getByTestId('preset-slot-board').dataset.inactiveSlotAppearance).toBe('outline');
-    const input1 = screen.getByRole<HTMLButtonElement>('button', { name: 'Input 1' });
-    const input2 = screen.getByRole<HTMLButtonElement>('button', { name: 'Input 2' });
-    expect(input1.getAttribute('aria-pressed')).toBe('true');
+    const input = screen.getByRole<HTMLButtonElement>('button', { name: /Path A input 1/ });
 
     act(() => {
       (window as Window & { __jamToggleStompboxLoopHandler?: (slot: number) => void }).__jamToggleStompboxLoopHandler?.(5);
@@ -787,18 +791,17 @@ describe('JamMode prepared scenes', () => {
       busASlots: [1, 2, 3, 4, 5],
     }), 'stompbox');
 
-    await waitFor(() => expect(input2.disabled).toBe(false));
-    fireEvent.click(input2);
+    await waitFor(() => expect(input.disabled).toBe(false));
+    fireEvent.click(input);
     await waitFor(() => expect(api.applyFirmwareRoute).toHaveBeenCalledTimes(7));
     expect(api.applyFirmwareRoute).toHaveBeenLastCalledWith(expect.objectContaining({
       stateCode: '12345000',
-      inputRouting: { A: 2, B: 2 },
+      inputRouting: { A: 2, B: 1 },
       outputRouting: { A: 'MIX', B: 'MIX' },
     }), 'stompbox');
-    expect(input2.getAttribute('aria-pressed')).toBe('true');
-    expect(input1.getAttribute('aria-pressed')).toBe('false');
+    expect(input.getAttribute('aria-label')).toContain('Path A input 2');
     expect(onActivePresetChange).toHaveBeenLastCalledWith(expect.objectContaining({
-      recorderRoute: expect.objectContaining({ inputRouting: { A: 2, B: 2 } }),
+      recorderRoute: expect.objectContaining({ inputRouting: { A: 2, B: 1 } }),
     }));
 
     fireEvent.click(screen.getByTestId('move-slot-3-to-1'));
@@ -806,12 +809,12 @@ describe('JamMode prepared scenes', () => {
     expect(api.applyFirmwareRoute).toHaveBeenLastCalledWith(expect.objectContaining({
       stateCode: '32145000',
       busASlots: [3, 2, 1, 4, 5],
-      inputRouting: { A: 2, B: 2 },
+      inputRouting: { A: 2, B: 1 },
       outputRouting: { A: 'MIX', B: 'MIX' },
     }), 'stompbox');
 
-    await waitFor(() => expect(input1.disabled).toBe(false));
-    fireEvent.click(input1);
+    await waitFor(() => expect(input.disabled).toBe(false));
+    fireEvent.click(input);
     await waitFor(() => expect(api.applyFirmwareRoute).toHaveBeenCalledTimes(9));
     expect(api.applyFirmwareRoute).toHaveBeenLastCalledWith(expect.objectContaining({
       stateCode: '32145000',
@@ -825,7 +828,7 @@ describe('JamMode prepared scenes', () => {
     expect(api.activatePreparedSongScene).toHaveBeenLastCalledWith(
       expect.any(String), expect.any(String), 1, 'preset', masterRouting,
     );
-    expect(screen.queryByRole('group', { name: 'Stompbox input' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Inputs' })).toBeNull();
     expect(screen.getByTestId('preset-slot-1').textContent).toContain('Clean');
     expect(screen.getByTestId('preset-slot-board').dataset.inactiveSlotAppearance).toBe('outline');
     expect(onStompboxStateChange).toHaveBeenLastCalledWith(null);

@@ -20,10 +20,14 @@ test.beforeEach(async ({ page }) => {
       footswitchMode: ['press', 'release', 'momentary', 'press', 'momentary'][index],
     }));
     const api = new Proxy({
+      getVirtualPedalLibrary: async () => ({ ok: true, virtualPedals: ['drive','delay'].map(type => ({
+        id: type, name: type, type, parameters: { gain: 1 }, parameter_defs: [{ key: 'gain', label: 'Gain', min: 0, max: 10 }],
+      })) }),
       loadMyPedalboardState: async () => ({ ok: true, exists: true, pedalboardState: {
         setupComplete: true, library: [], slots: [null, null, null, null, null],
       } }),
-      applyFirmwareRoute: async (_route: unknown, source: string) => {
+      applyFirmwareRoute: async (route: unknown, source: string) => {
+        if (source === 'stompbox') (window as any).__liveBoard = route;
         if (source === 'stompbox') (window as any).__stompboxRoutes += 1;
         return { ok: true };
       },
@@ -235,58 +239,128 @@ for (const viewport of [{ width: 800, height: 480 }, { width: 1560, height: 720 
   });
 }
 
-test('any footswitch hold exits Stompbox Mode without toggling a loop', async ({ page }) => {
-  test.setTimeout(60_000);
-  const enter = page.getByRole('button', { name: 'Enter Stompbox Mode' });
-  const leave = page.getByRole('button', { name: 'Leave Stompbox Mode' });
-  const routes = () => page.evaluate(() => (window as any).__stompboxRoutes as number);
+test.describe('Stompbox', () => {
+  test.describe.configure({ timeout: 60_000 });
+  test.use({ viewport: { width: 1560, height: 720 } });
+  test('FS1 to FS4 hold exits Stompbox Mode without toggling a loop', async ({ page }) => {
+    const enter = page.getByRole('button', { name: 'Enter Stompbox Mode' });
+    const leave = page.getByRole('button', { name: 'Leave Stompbox Mode' });
+    const routes = () => page.evaluate(() => (window as any).__stompboxRoutes as number);
 
-  await enter.click();
-  await expect(leave).toBeEnabled();
-  const initialRoutes = await routes();
-  await emit(page, 3, true);
-  expect(await routes()).toBe(initialRoutes);
-  await emit(page, 3, false);
-  await expect.poll(routes).toBe(initialRoutes + 1);
-  await expect(leave).toBeEnabled();
-
-  for (const slot of [1, 2, 3, 4, 5]) {
-    const beforeHold = await routes();
-    await emit(page, slot, true);
-    await expect(enter).toBeVisible();
-    await emit(page, slot, false);
-    expect(await routes()).toBe(beforeHold);
-    await expect(page.getByRole('button', { name: 'Preset 3 Footswitch Options: Momentary', exact: true })).toBeVisible();
     await enter.click();
     await expect(leave).toBeEnabled();
-  }
+    const initialRoutes = await routes();
+    await emit(page, 3, true);
+    expect(await routes()).toBe(initialRoutes);
+    await emit(page, 3, false);
+    await expect.poll(routes).toBe(initialRoutes + 1);
+    await expect(leave).toBeEnabled();
 
-  const beforeKeyboardHold = await routes();
-  await page.keyboard.down('2');
-  await expect(enter).toBeVisible();
-  await page.keyboard.up('2');
-  expect(await routes()).toBe(beforeKeyboardHold);
-});
+    for (const slot of [1, 2, 3, 4]) {
+      const beforeHold = await routes();
+      await emit(page, slot, true);
+      await expect(enter).toBeVisible();
+      await emit(page, slot, false);
+      expect(await routes()).toBe(beforeHold);
+      await expect(page.getByRole('button', { name: 'Preset 3 Footswitch Options: Momentary', exact: true })).toBeVisible();
+      await enter.click();
+      await expect(leave).toBeEnabled();
+    }
 
-test('Save as Preset captures Stompbox input and loop settings', async ({ page }) => {
-  const song = await page.getByRole('button', { name: 'Save as Song' }).boundingBox();
-  const edit = await page.getByRole('button', { name: 'Edit Preset' }).boundingBox();
-  await page.getByRole('button', { name: 'Enter Stompbox Mode' }).tap();
-  const save = page.getByRole('button', { name: 'Save as Preset' });
-  await expect(save).toBeEnabled();
-  expect(await save.boundingBox()).toEqual(song);
-  expect(await page.getByRole('group', { name: 'Stompbox input' }).boundingBox()).toEqual(edit);
-  await page.getByRole('button', { name: 'Input 2', exact: true }).tap();
-  await emit(page, 3, true);
-  await emit(page, 3, false);
-  await save.tap();
-  const dialog = page.getByRole('dialog', { name: 'Edit preset' });
-  await dialog.getByLabel('Preset Name').fill('my stomp');
-  await dialog.getByLabel('Tag', { exact: true }).fill('stage');
-  await dialog.getByRole('button', { name: 'Done' }).tap();
-  await expect(dialog).toHaveCount(0);
-  const saved = await page.evaluate(() => (window as any).__savedStompboxPreset);
-  expect(saved).toMatchObject({ name: 'my stomp', tag: 'stage', bus_b: [],
-    metadata: { ui_state: { path_b_mode: 'choose', bus_input_routing: { A: 2, B: 2 } } } });
-  expect(saved.bus_a.map((slot: { enabled: boolean }) => slot.enabled)).toEqual([false, false, true, false, false]);
+    const beforeKeyboardHold = await routes();
+    await page.keyboard.down('2');
+    await expect(enter).toBeVisible();
+    await page.keyboard.up('2');
+    expect(await routes()).toBe(beforeKeyboardHold);
+  });
+
+  test('Save as Preset captures Stompbox input and loop settings', async ({ page }) => {
+    const song = await page.getByRole('button', { name: 'Save as Song' }).boundingBox();
+    await page.getByRole('button', { name: 'Enter Stompbox Mode' }).tap();
+    const save = page.getByRole('button', { name: 'Save as Preset' });
+    await expect(save).toBeEnabled();
+    expect(await save.boundingBox()).toEqual(song);
+    await page.getByRole('button', { name: /Path A input 1/ }).tap();
+    await page.getByRole('button', { name: /Path B input 1/ }).tap();
+    await emit(page, 3, true);
+    await emit(page, 3, false);
+    await save.tap();
+    const dialog = page.getByRole('dialog', { name: 'Edit preset' });
+    await dialog.getByLabel('Preset Name').fill('my stomp');
+    await dialog.getByLabel('Tag', { exact: true }).fill('stage');
+    await dialog.getByRole('button', { name: 'Done' }).tap();
+    await expect(dialog).toHaveCount(0);
+    const saved = await page.evaluate(() => (window as any).__savedStompboxPreset);
+    expect(saved).toMatchObject({ name: 'my stomp', tag: 'stage', bus_b: [],
+      metadata: { ui_state: { path_b_mode: 'choose', bus_input_routing: { A: 2, B: 2 } } } });
+    expect(saved.bus_a.map((slot: { enabled: boolean }) => slot.enabled)).toEqual([false, false, true, false, false]);
+  });
+
+  test('FS5 opens Bus B, assigns L2 and edits a live virtual loop', async ({ page }) => {
+    const tap = async (id: number) => { await emit(page, id, true); await emit(page, id, false); };
+    const hold = async (id: number, label: string) => {
+      await emit(page, id, true);
+      await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
+      await emit(page, id, false);
+    };
+    await page.getByRole('button', { name: 'Enter Stompbox Mode' }).tap();
+    await expect(page.getByRole('button', { name: 'Save as Preset' })).toBeEnabled();
+    const live = () => page.evaluate(() => (window as any).__liveBoard);
+    expect((await live()).mixerTargets).toContainEqual(expect.objectContaining({ bus: 'b', mute: true }));
+    const preview = page.getByRole('button', { name: /Virtual Loop 2, Bus A Post/ });
+    await preview.click({ delay: 1600 });
+    await expect(page.getByText('Add Effect').first()).toBeVisible();
+    await page.locator('[data-preset-active-panel]').getByRole('button', { name: 'Back' }).tap();
+    await expect(preview).toHaveAttribute('aria-pressed', 'false');
+    await hold(5, 'Virtual Loop 1');
+    await tap(3);
+    await expect(page.getByText('Move a Pedal to Bus B 1')).toBeVisible();
+    await tap(4);
+    await expect(page.getByText('Loop 2', { exact: true })).toBeVisible();
+    const route = await live();
+    expect(route.busBSlots).toEqual([2]);
+    expect(route.mixerTargets).toContainEqual(expect.objectContaining({ bus: 'b', mute: false }));
+    await page.getByRole('button', { name: /Left output source MIX/ }).tap();
+    await expect(page.getByRole('button', { name: /Left output source BUSA/ })).toBeEnabled();
+    const v1 = page.getByRole('button', { name: /Virtual Loop 1, Bus A Pre/ });
+    await v1.dragTo(page.locator('[data-insert="B-mid"]'));
+    const moved = page.getByRole('button', { name: /Virtual Loop 1, Bus B Mid/ });
+    await expect(moved).toHaveAttribute('aria-pressed', 'false');
+    expect((await live()).virtualRoute.v1).toBe(5);
+    await tap(1);
+    await expect(moved).toHaveAttribute('aria-pressed', 'true');
+    await hold(1, 'Add Effect');
+    await expect(page.getByRole('button', { name: /Path A input/ })).toHaveCount(0);
+    await tap(1);
+    await expect(page.getByText(/Preview · 1/)).toBeVisible();
+    await tap(5);
+    await expect(page.getByText(/Preview · 2/)).toBeVisible();
+    await tap(4);
+    await expect(page.locator('[data-parameter-control]').first()).toBeVisible();
+    const knob = page.getByRole('slider', { name: 'Gain' });
+    const bounds = (await knob.boundingBox())!;
+    expect(bounds.width).toBeGreaterThan(130);
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y - 50, { steps: 10 });
+    await page.mouse.up();
+    await expect(knob).not.toHaveAttribute('aria-valuenow', '1');
+    await tap(1);
+    await expect(page.locator('[data-preset-slot-id="1"] button')).toHaveAttribute('aria-pressed', 'false');
+    await page.locator('[data-preset-slot-id="1"] button').dragTo(page.locator('[data-preset-slot-id="4"] button'));
+    await expect(page.locator('[data-preset-slot-id="4"] button')).toHaveAccessibleName(/drive|delay/i);
+    await hold(5, 'Virtual Loop 1');
+    await hold(5, 'Return to A');
+    await page.getByRole('button', { name: 'Save as Preset' }).tap();
+    const dialog = page.getByRole('dialog', { name: 'Edit preset' });
+    await dialog.getByLabel('Preset Name').fill('Split');
+    await dialog.getByRole('button', { name: 'Done' }).tap();
+    await expect(dialog).toHaveCount(0);
+    const saved = await page.evaluate(() => (window as any).__savedStompboxPreset);
+    expect(saved.bus_b[0]).toMatchObject({ loop_id: 'L2', enabled: true });
+    expect(saved.virtual_stack[0]).toMatchObject({ enabled: false, metadata: { virtual_slot_index: 3 } });
+    expect(saved.virtual_stack[0].parameters.gain).toBeGreaterThan(1);
+    expect(saved.metadata.ui_state.virtual_loop_1_enabled).toBe(true);
+    expect(saved.virtual_route.v1).toBe(5);
+  });
 });

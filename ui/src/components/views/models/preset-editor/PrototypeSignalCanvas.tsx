@@ -59,12 +59,12 @@ interface Props {
   renderVirtualPositions: (bus: BusId, placements?: Partial<Record<PrototypePosition, PrototypeInsertPlacement>>) => ReactNode;
 }
 
-function prototypeOutputLabel(source: OutputSource): 'L' | 'R' | 'MIX' {
+export function prototypeOutputLabel(source: OutputSource): 'L' | 'R' | 'MIX' {
   if (source === 'MIX') return 'MIX';
   return source === 'BUSA' ? 'L' : 'R';
 }
 
-function prototypeOutputColor(source: OutputSource): string {
+export function prototypeOutputColor(source: OutputSource): string {
   if (source === 'MIX') return MIX_SIGNAL_COLOR;
   return source === 'BUSA' ? PATH_A_SIGNAL_COLOR : PATH_B_SIGNAL_COLOR;
 }

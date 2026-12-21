@@ -550,3 +550,34 @@ export function updateMixerChannelsFromAmpHead(
 export function isAmpHeadMasterParamKey(paramName: string): boolean {
   return AMP_HEAD_MASTER_KEYS.includes(paramName as typeof AMP_HEAD_MASTER_KEYS[number]);
 }
+
+export function mixerRouteTargetsFromState(mixerState: MixerStateSnapshot, busBForcedMuted = false): {
+  bus: 'a' | 'b';
+  attenuationDb: number;
+  mute: boolean;
+}[] {
+  return MIXER_STRIPS
+    .filter((strip) => strip.type === 'bus' && (strip.bus === 'BUSA' || strip.bus === 'BUSB'))
+    .map((strip) => {
+      const channel = mixerState.channels[strip.sourceIndex];
+      const channelDb = Number(channel?.db);
+      const db = Number.isFinite(channelDb) ? channelDb : levelToStripDb(strip, channel?.level ?? 0);
+      return {
+        bus: strip.bus === 'BUSA' ? 'a' : 'b',
+        attenuationDb: Math.round(Math.max(0, -db) * 100) / 100,
+        mute: Boolean(channel?.mute) || (busBForcedMuted && strip.bus === 'BUSB'),
+      };
+    });
+}
+
+export function virtualMixerLevelsFromState(mixerState: MixerStateSnapshot): {
+  stripId: string;
+  level: number;
+}[] {
+  return MIXER_STRIPS
+    .filter((strip) => strip.type !== 'bus')
+    .map((strip) => ({
+      stripId: strip.id,
+      level: mixerState.channels[strip.sourceIndex]?.level ?? 0,
+    }));
+}

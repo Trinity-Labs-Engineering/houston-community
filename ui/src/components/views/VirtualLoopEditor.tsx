@@ -1949,7 +1949,8 @@ function PedalDetailPanel({
   );
 }
 
-function SvgPedalDetailPanel({
+export function SvgPedalDetailPanel({
+  embedded = false,
   pedal,
   loopId,
   loopEnabled,
@@ -1964,6 +1965,7 @@ function SvgPedalDetailPanel({
   onNamFileChange,
   onNamError,
 }: {
+  embedded?: boolean;
   pedal: Pedal;
   loopId: LoopId;
   loopEnabled: boolean;
@@ -2209,7 +2211,7 @@ function SvgPedalDetailPanel({
     setParameterValue,
   ]);
   const footswitchNav = useFootswitchNavigation({
-    active: runtimeEnabled && !filePickerOpen,
+    active: !embedded && runtimeEnabled && !filePickerOpen,
     items: [...namVariantItems,
       ...(capturePedal ? [{ id: 'nam-pedal-browse', row: -1, col: 2, label: `Choose ${captureType} File`,
         disabled: namBusy, selectEntersFineMode: false, onSelect: openNamFiles }] : []),
@@ -2281,7 +2283,7 @@ function SvgPedalDetailPanel({
           label={parameter.label}
           onTap={isTapPot(parameter.pot_type) ? () => registerTapTempo(parameter) : undefined}
           renderArtwork={!artworkPosition} />
-        <FootswitchSelectionOverlay selected={parameter.key !== rockerKey && footswitchNav.isSelected(footswitchId)} fineMode={footswitchNav.fineMode}
+        <FootswitchSelectionOverlay selected={!embedded && parameter.key !== rockerKey && footswitchNav.isSelected(footswitchId)} fineMode={footswitchNav.fineMode}
           persistExpressionBadge
           expressionPedal={footswitchNav.isSelected(footswitchId) && footswitchNav.expressionPedal !== null
             ? footswitchNav.expressionPedal : expressionAssignmentPedal(expressionAssignments[parameter.key])}
@@ -2291,6 +2293,24 @@ function SvgPedalDetailPanel({
     );
   };
   const rockerParameter = rockerKey ? activePage.find(parameter => parameter.key === rockerKey) : undefined;
+  // Crop unused enclosure space to keep the controls large on the Jam panel.
+  const crop = rockerParameter || !activePage.length ? 1 : Math.max(.68, controlBottom);
+  if (embedded) return (
+    <div className="relative h-full" style={{ aspectRatio: 168 / (220 * crop) }} data-no-swipe="true">
+      <div className="absolute inset-0 overflow-hidden rounded-2xl">
+        <div className="relative w-full aspect-[168/220]">
+          <VirtualPedalArtwork pedal={pedal} bypassed={pedal.enabled === false} interactive showToneBlock={false}
+            trackingStatus={trackingStatus} previewParameters={displayedPreviewParameters}
+            className="absolute inset-0 h-full w-full rounded-2xl" />
+          {activePage.map(renderArtworkControl)}
+        </div>
+      </div>
+      {pages.length > 1 && <button type="button" className="absolute left-full top-0 h-14 w-24"
+        onClick={() => setPageIndex(index => (index + 1) % pages.length)}>More</button>}
+      {bassMode && <button type="button" className="absolute left-full bottom-0 h-14 w-24"
+        aria-pressed={Boolean(bassMode.value)} onClick={() => setParameterValue(bassMode, bassMode.value ? 0 : 1)}>Bass {bassMode.value ? 'On' : 'Off'}</button>}
+    </div>
+  );
   return (
     <motion.aside
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -2900,8 +2920,37 @@ function VirtualAmpSlot({
   );
 }
 
+export function createVirtualInstance(pedal: Pedal, colorPalettes: ReturnType<typeof useColorPaletteConfig>): Pedal {
+  const sourceId = (standaloneNamPedalPrefix(pedal) || pedal.metadata?.runtime_gtx_prefix === 'inline_ir') && typeof pedal.metadata?.source_id === 'string'
+    ? pedal.metadata.source_id
+    : pedal.id;
+  return {
+    ...pedal,
+    // Drawer variants need unique ids for rendering, but the placed pedal
+    // keeps the catalog id expected by existing presets and the runtime.
+    id: sourceId,
+    color: paletteColor('virtualPedal', virtualPedalCategoryIndex(pedal.type), colorPalettes),
+    enabled: pedal.enabled !== false,
+    instanceId: pedal.instanceId && pedal.instanceId.trim()
+      ? pedal.instanceId
+      : `${sourceId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    parameters: { ...(pedal.parameters ?? {}) },
+    parameterDefs: pedal.parameterDefs ? pedal.parameterDefs.map((definition) => ({ ...definition })) : undefined,
+    metadata: pedal.metadata && typeof pedal.metadata === 'object' ? { ...pedal.metadata } : undefined,
+    shape: normaliseShape(pedal.shape),
+  };
+}
+
+// File choosers need a separate asset selection before they can be auditioned.
+export function playableEffects(library: Pedal[]) {
+  return organiseVirtualPedalLibrary(library).filter(pedal =>
+    isVirtualPedalDrawerVisible(pedal) && !isStandaloneLowHighPassPedal(pedal)
+    && pedal.type !== 'amp' && !isAmpUtilityPedal(pedal)
+    && !standaloneNamPedalPrefix(pedal) && pedal.id !== 'neural-inline-ir');
+}
+
 // Keep gaps in editor metadata while the DSP stack stays in signal order.
-function virtualPedalSlots(pedals: Pedal[], slotCount: number): (Pedal | null)[] {
+export function virtualPedalSlots(pedals: Pedal[], slotCount: number): (Pedal | null)[] {
   const slots = Array<Pedal | null>(slotCount).fill(null);
   const visible = pedals.slice(0, slotCount);
   let nextSlot = 0;
@@ -2917,7 +2966,7 @@ function virtualPedalSlots(pedals: Pedal[], slotCount: number): (Pedal | null)[]
   return slots;
 }
 
-function virtualPedalsFromSlots(slots: (Pedal | null)[]): Pedal[] {
+export function virtualPedalsFromSlots(slots: (Pedal | null)[]): Pedal[] {
   const pedals: Pedal[] = [];
   slots.forEach((pedal, index) => {
     if (!pedal) return;
@@ -3351,26 +3400,8 @@ export function VirtualLoopEditor({
     else if (selectedBounds.right > viewportBounds.right) viewport.scrollLeft += selectedBounds.right - viewportBounds.right;
   }, [drawerHeight, libraryCategory]);
 
-  const createStackInstance = useCallback((pedal: Pedal): Pedal => {
-    const sourceId = (standaloneNamPedalPrefix(pedal) || pedal.metadata?.runtime_gtx_prefix === 'inline_ir') && typeof pedal.metadata?.source_id === 'string'
-      ? pedal.metadata.source_id
-      : pedal.id;
-    return {
-      ...pedal,
-      // Drawer variants need unique ids for rendering, but the placed pedal
-      // keeps the catalog id expected by existing presets and the runtime.
-      id: sourceId,
-      color: paletteColor('virtualPedal', virtualPedalCategoryIndex(pedal.type), colorPalettes),
-      enabled: pedal.enabled !== false,
-      instanceId: pedal.instanceId && pedal.instanceId.trim()
-        ? pedal.instanceId
-        : `${sourceId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      parameters: { ...(pedal.parameters ?? {}) },
-      parameterDefs: pedal.parameterDefs ? pedal.parameterDefs.map((definition) => ({ ...definition })) : undefined,
-      metadata: pedal.metadata && typeof pedal.metadata === 'object' ? { ...pedal.metadata } : undefined,
-      shape: normaliseShape(pedal.shape),
-    };
-  }, [colorPalettes]);
+  const createStackInstance = useCallback((pedal: Pedal) =>
+    createVirtualInstance(pedal, colorPalettes), [colorPalettes]);
 
   const updateLoopVisiblePedals = useCallback((loopId: LoopId, nextVisiblePedals: (Pedal | null)[]) => {
     if (!canEditLoop(loopId)) {

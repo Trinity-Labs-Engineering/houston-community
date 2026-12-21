@@ -822,7 +822,7 @@ type FootswitchActionId =
   | 'manager_select_left'
   | 'manager_select_middle'
   | 'manager_select_right'
-  | 'exit_stompbox'
+  | 'hold_stompbox'
   | `toggle_stompbox_loop_${1 | 2 | 3 | 4 | 5}`
   | `activate_preset_${1 | 2 | 3 | 4 | 5}`;
 
@@ -4605,7 +4605,7 @@ export function AppShell() {
     if (context === 'jam-pads') return level === 0 ? 'sample_pad' : 'none';
 
     if ((context === 'jam' || context === 'jam-recorder') && stompboxState) {
-      if (level === 1) return 'exit_stompbox';
+      if (level === 1) return 'hold_stompbox';
       if (level === 0) return `toggle_stompbox_loop_${switchIndex + 1}` as FootswitchActionId;
       return 'none';
     }
@@ -4832,8 +4832,8 @@ export function AppShell() {
       }
 
       switch (action) {
-        case 'exit_stompbox':
-          (window as any).__jamLeaveStompboxModeHandler?.();
+        case 'hold_stompbox':
+          (window as any).__jamHoldStompboxHandler?.(payload.switchIndex + 1);
           return;
         case 'enable_footswitch_invert':
           setFootswitchConfig((current) => (
@@ -5122,7 +5122,7 @@ export function AppShell() {
     if (resolveFootswitchAction(switchIndex, 1) === 'recorder_next_empty') {
       return held => { if (!held) setRecorderTrackPage(0); };
     }
-    if (resolveFootswitchAction(switchIndex, 1) === 'exit_stompbox') {
+    if (resolveFootswitchAction(switchIndex, 1) === 'hold_stompbox') {
       return (held) => {
         if (!held) {
           (window as any).__jamToggleStompboxLoopHandler?.(switchIndex + 1);
@@ -5232,7 +5232,7 @@ export function AppShell() {
           });
         }
 
-        const stompboxHold = footswitchRuntimeRef.current.resolveFootswitchAction(mapped.switchIndex, 1) === 'exit_stompbox';
+        const stompboxHold = footswitchRuntimeRef.current.resolveFootswitchAction(mapped.switchIndex, 1) === 'hold_stompbox';
         const release = footswitchRuntimeRef.current.beginJamFootswitchGesture(mapped.switchIndex);
         const tapAction = footswitchRuntimeRef.current.resolveFootswitchAction(mapped.switchIndex, 0);
         if (!release) void footswitchRuntimeRef.current.executeFootswitchAction(tapAction, {
@@ -5255,8 +5255,8 @@ export function AppShell() {
             }
             const currentAction = footswitchRuntimeRef.current.resolveFootswitchAction(mapped.switchIndex, level as FootswitchLevel);
             hold.triggeredLevels.add(level as FootswitchLevel);
-            if (!stompboxHold && currentAction === 'exit_stompbox') return;
-            const holdAction = stompboxHold ? 'exit_stompbox' : currentAction;
+            if (!stompboxHold && currentAction === 'hold_stompbox') return;
+            const holdAction = stompboxHold ? 'hold_stompbox' : currentAction;
             void footswitchRuntimeRef.current.executeFootswitchAction(holdAction, {
               switchIndex: mapped.switchIndex,
               level: level as FootswitchLevel,
@@ -5362,13 +5362,13 @@ export function AppShell() {
         hold.triggered = true;
       }
       if (hold?.stompboxHold) {
-        void footswitchRuntimeRef.current.executeFootswitchAction('exit_stompbox', {
+        void footswitchRuntimeRef.current.executeFootswitchAction('hold_stompbox', {
           switchIndex,
           level: 1,
           sourceKey: holdKey,
           source: 'hold-threshold',
         });
-      } else if (footswitchRuntimeRef.current.resolveFootswitchAction(switchIndex, 1) !== 'exit_stompbox') {
+      } else if (footswitchRuntimeRef.current.resolveFootswitchAction(switchIndex, 1) !== 'hold_stompbox') {
         dispatchSyntheticFootswitchKey(holdKey);
       }
       footswitchRuntimeRef.current.logFootswitchEvent('hardware_hold_key', {
@@ -5436,7 +5436,7 @@ export function AppShell() {
         }
         const release = footswitchRuntimeRef.current.beginJamFootswitchGesture(switchIndex);
         if (!release) dispatchSyntheticFootswitchKey(pressKey);
-        const stompboxHold = footswitchRuntimeRef.current.resolveFootswitchAction(switchIndex, 1) === 'exit_stompbox';
+        const stompboxHold = footswitchRuntimeRef.current.resolveFootswitchAction(switchIndex, 1) === 'hold_stompbox';
         const hold = {
           release,
           stompboxHold,
