@@ -70,6 +70,24 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => { (window as any).__modeCalls = []; });
 });
 
+test.describe('preset copy controls', () => {
+  test.use({ viewport: { width: 1560, height: 720 } });
+
+  test('selected slots can be removed or confirm all copies', async ({ page }) => {
+    const slot = (id: number) => page.locator(`[data-preset-slot-id="${id}"]`);
+    await slot(1).getByRole('button', { name: 'Choose slots to receive preset 1', exact: true }).tap();
+    await slot(2).locator('button').first().tap({ position: { x: 20, y: 80 } });
+    await slot(3).locator('button').first().tap({ position: { x: 20, y: 80 } });
+    await expect(slot(1).getByText('Source', { exact: true })).toHaveCSS('font-size', '21.6px');
+    await expect(slot(2).getByText('Copy Here', { exact: true })).toHaveCSS('font-size', '21.6px');
+    await slot(2).getByRole('button', { name: 'Remove Slot 2 From Copy', exact: true }).tap();
+    await expect(slot(2).getByText('Copy Here', { exact: true })).toHaveCount(0);
+    await slot(2).locator('button').first().tap({ position: { x: 20, y: 80 } });
+    await slot(3).getByRole('button', { name: 'Copy Preset 1 to 2 Selected Slots', exact: true }).tap();
+    await expect.poll(() => page.evaluate(() => (window as any).__savedModeState.slots.slice(1, 3).map((entry: any) => entry.name))).toEqual(['Clean', 'Clean']);
+  });
+});
+
 test('Press stays immediate, Release waits for release, and Momentary returns on release', async ({ page }) => {
   await emit(page, 4, true);
   await expect.poll(() => calls(page)).toEqual([4]);

@@ -188,7 +188,7 @@ function PresetSlotTile({
           }}
         >
           <Copy className="h-7 w-7" style={{ color: FLAME_THEME_COLOR }} />
-          <span className="text-sm font-semibold text-white/75">Copy Here</span>
+          <span className="scale-150 text-sm font-semibold text-white/75">Copy Here</span>
         </button>
       );
     }
@@ -280,7 +280,7 @@ function PresetSlotTile({
           : presetSurfaceStyle(slot.color)}
       >
         {isCopySource || isCopyTarget ? (
-          <div className={`absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold tracking-wide ${isCopyTarget ? 'bg-emerald-300 text-black' : 'bg-black/45 text-white'}`}>
+          <div className={`absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-lg font-bold tracking-wide ${isCopyTarget ? 'bg-emerald-300 text-black' : 'bg-black/45 text-white'}`}>
             {isCopyTarget ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" style={{ color: FLAME_THEME_COLOR }} />}
             {isCopyTarget ? 'Copy Here' : 'Source'}
           </div>

@@ -4963,7 +4963,20 @@ export function JamMode({
         isCopyMode={Boolean(copyMode) && !stompboxMode}
         copySourceSlotId={copyMode?.sourceSlotId}
         copyTargetSlotIds={copyMode?.targetSlotIds}
-        renderDeleteAction={stompboxMode || performanceControls || footswitchConfig.inverted || copyMode ? undefined : (slot) => {
+        renderDeleteAction={stompboxMode || performanceControls || footswitchConfig.inverted ? undefined : (slot) => {
+          if (copyMode) {
+            return copyMode.targetSlotIds.has(slot.id) ? (
+              <button
+                type="button"
+                onClick={() => handleCopyTargetSlotClick(slot.id)}
+                className="flex h-full w-full items-center justify-center rounded-tr-xl bg-black/40 transition-all hover:bg-black/60"
+                title={`Remove Slot ${slot.id} From Copy`}
+                aria-label={`Remove Slot ${slot.id} From Copy`}
+              >
+                <X className="h-[2.1rem] w-[2.1rem]" aria-hidden="true" />
+              </button>
+            ) : null;
+          }
           const isDeleteArmed = isSlotActionArmed('delete', slot.id);
           return (
             <button
@@ -5009,10 +5022,11 @@ export function JamMode({
             ? sourcePreset.utilityAction
             : null;
           const isCopySource = copyMode?.sourceSlotId === slot.id;
-          if (copyMode && !isCopySource) {
+          const isCopyTarget = Boolean(copyMode?.targetSlotIds.has(slot.id));
+          if (copyMode && !isCopySource && !isCopyTarget) {
             return null;
           }
-          if (midiUtility) {
+          if (midiUtility && !copyMode) {
             return (
               <button
                 type="button"
@@ -5029,18 +5043,20 @@ export function JamMode({
             <button
               type="button"
               data-jam-confirm-action="true"
-              onClick={() => handleCopyActionTap(sourcePreset, slot.id)}
+              onClick={() => isCopyTarget && copySourcePreset && copyMode
+                ? handleCopyToSelectedSlots(copySourcePreset, copyMode.targetSlotIds)
+                : handleCopyActionTap(sourcePreset, slot.id)}
               className="flex h-full w-full items-center justify-center rounded-br-xl bg-black/40 transition-all hover:bg-black/60"
               title={
-                isCopySource
-                  ? `Copy Preset ${slot.id} to ${copyMode.targetSlotIds.size} Selected Slot${copyMode.targetSlotIds.size === 1 ? '' : 's'}`
+                copyMode
+                  ? `Copy Preset ${copyMode.sourceSlotId} to ${copyMode.targetSlotIds.size} Selected Slot${copyMode.targetSlotIds.size === 1 ? '' : 's'}`
                   : 'Choose Slots to Receive This Preset'
               }
-              aria-label={isCopySource
-                ? `Copy Preset ${slot.id} to ${copyMode.targetSlotIds.size} Selected Slot${copyMode.targetSlotIds.size === 1 ? '' : 's'}`
+              aria-label={copyMode
+                ? `Copy Preset ${copyMode.sourceSlotId} to ${copyMode.targetSlotIds.size} Selected Slot${copyMode.targetSlotIds.size === 1 ? '' : 's'}`
                 : `Choose slots to receive preset ${slot.id}`}
             >
-              {isCopySource ? (
+              {copyMode ? (
                 <Check className="h-[2.1rem] w-[2.1rem]" />
               ) : (
                 <Copy className="h-[2.1rem] w-[2.1rem]" />
