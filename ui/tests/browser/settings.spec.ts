@@ -107,6 +107,24 @@ test('Home power controls keep their confirmation flow', async ({ page }) => {
   ]);
 });
 
+test('Keyboard Layout saves the selected device preference', async ({ page }) => {
+  let layout = 'automatic';
+  await page.route('**/api/system/keyboard-layout', async route => {
+    if (route.request().method() === 'POST') layout = route.request().postDataJSON().layout;
+    await route.fulfill({ json: { layout }, headers: { 'Access-Control-Allow-Origin': '*' } });
+  });
+  await page.goto('/tests/browser/settings.html?slide=preferences');
+  const selector = page.getByRole('group', { name: 'Keyboard Layout' });
+  await expect(selector).toContainText('Automatic');
+  await selector.getByRole('button', { name: 'Next: Keyboard Layout' }).click();
+  await expect(selector).toContainText('QWERTY');
+  await selector.getByRole('button', { name: 'Next: Keyboard Layout' }).click();
+  await expect(selector).toContainText('AZERTY');
+  expect(layout).toBe('azerty');
+  await page.reload();
+  await expect(selector).toContainText('AZERTY');
+});
+
 test('Preferences preserves display, tuner and MIDI callbacks', async ({ page }) => {
   await page.goto('/tests/browser/settings.html?slide=preferences');
   const active = page.locator('[data-settings-panel]');

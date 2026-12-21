@@ -70,12 +70,17 @@
 .settings-status { margin: -12px 0 0; color: #d7d7d7; font-size: 24px; }
 .settings-preferences-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; min-height: 0; flex: 1; }
 .settings-tuner-panel, .settings-midi-link { border: 1px solid rgb(255 255 255 / 12%); border-radius: 22px; background: rgb(255 255 255 / 4%); }
-.settings-tuner-panel { display: grid; grid-template-rows: 1fr 1fr; min-height: 0; }
+.settings-preference-controls { display: grid; grid-template-rows: 1fr 1fr; gap: 16px; min-width: 0; }
+.settings-tuner-panel { display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
+.settings-keyboard-panel { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 24px; border: 1px solid rgb(255 255 255 / 12%); border-radius: 22px; background: rgb(255 255 255 / 4%); }
+.settings-keyboard-panel .choice-stepper { min-width: 320px; grid-template-columns: 80px minmax(0, 1fr) 80px; }
+.settings-keyboard-panel .choice-stepper > button { min-height: 80px; }
+.settings-keyboard-panel .choice-stepper > span { color: var(--global-settings-ink); }
 .settings-preference-row { display: flex; align-items: center; gap: 18px; padding: 24px; text-align: left; border-radius: 22px 22px 0 0; }
 .settings-preference-value { font-size: var(--settings-value-size); line-height: 1.2; color: #f2f2f2; }
 .settings-tuner-mode .settings-preference-value { margin-left: auto; }
-.settings-tuner-model { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px; border-top: 1px solid rgb(255 255 255 / 12%); }
-.settings-model-stepper { display: grid; grid-template-columns: 100px minmax(120px, 1fr) 100px; align-items: stretch; min-height: 96px; border: 1px solid rgb(255 255 255 / 14%); border-radius: 16px; overflow: hidden; }
+.settings-tuner-model { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; padding: 12px 16px; border-left: 1px solid rgb(255 255 255 / 12%); }
+.settings-model-stepper { display: grid; grid-template-columns: 80px minmax(80px, 1fr) 80px; align-items: stretch; min-height: 82px; border: 1px solid rgb(255 255 255 / 14%); border-radius: 16px; overflow: hidden; }
 .settings-model-stepper > span { display: flex; align-items: center; justify-content: center; padding: 0 16px; text-align: center; }
 .settings-model-stepper button { display: grid; place-items: center; background: rgb(255 255 255 / 5%); }
 .settings-model-stepper button svg { width: 40px; height: 40px; }

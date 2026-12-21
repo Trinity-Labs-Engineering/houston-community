@@ -94,15 +94,17 @@ class RuntimeControlsTests(unittest.TestCase):
             brightness_path.write_text("255\n", encoding="utf-8")
             max_brightness_path.write_text("255\n", encoding="utf-8")
 
-            with mock.patch(
+            with mock.patch.dict("os.environ", {"HOUSTON_DATA_DIR": str(root)}), mock.patch(
                 "backend.runtime_controls._backlight_nodes",
                 return_value=(brightness_path, max_brightness_path),
             ):
                 result = runtime_controls.set_brightness(0)
                 written_value = int(brightness_path.read_text(encoding="utf-8").strip())
+                saved = json.loads((root / "state/device/screen-brightness.json").read_text())
 
         self.assertEqual(result["brightness"], runtime_controls.MIN_BRIGHTNESS_PERCENT)
         self.assertEqual(written_value, 26)
+        self.assertEqual(saved, {"brightness": 10})
 
     def test_set_led_brightness_persists_device_wide_limit(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

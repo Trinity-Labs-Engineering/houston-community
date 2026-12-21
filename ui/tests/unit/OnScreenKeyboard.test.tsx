@@ -24,6 +24,24 @@ describe('OnScreenKeyboard layout mode', () => {
     document.documentElement.style.setProperty('--osk-safe-area', '0px');
   });
 
+  it.each([
+    ['qwerty', 'QWERTYUIOP'], ['azerty', 'AZERTYUIOP'],
+    ['dvorak', 'PYFGCRLAOE'], ['alphabetical', 'ABCDEFGHIJ'],
+  ])('applies %s to letters while retaining the number layer', async (layout, firstRow) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ layout }) }));
+    const { getByLabelText, getByRole, container, unmount } = render(<><input aria-label="Field" /><OnScreenKeyboard /></>);
+    fireEvent.focus(getByLabelText('Field'));
+    await waitFor(() => {
+      const buttons = Array.from(container.querySelectorAll('.osk-row:first-child .osk-key'));
+      expect(buttons.slice(1, -1).map(button => button.textContent).join('')).toBe(firstRow);
+    });
+    fireEvent.click(getByRole('button', { name: '123' }));
+    const numericButtons = Array.from(container.querySelectorAll('.osk-row:first-child .osk-key'));
+    expect(numericButtons.slice(1, -1).map(button => button.textContent).join('')).toBe('1234567890');
+    unmount();
+    vi.unstubAllGlobals();
+  });
+
   it('overlays the page without reserving a safe area for an overlay input', async () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function getBoundingClientRect() {
       return this.classList.contains('osk-root') ? keyboardRect : new DOMRect();

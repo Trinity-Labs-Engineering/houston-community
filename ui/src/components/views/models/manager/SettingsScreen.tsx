@@ -1,3 +1,5 @@
+import { keyboardLayouts, loadKeyboardLayout, saveKeyboardLayout, type KeyboardLayout } from '@artemis-os/on-screen-keyboard';
+import { ChoiceStepper } from '../../../../ChoiceStepper';
 import * as Select from '@radix-ui/react-select';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -122,6 +124,18 @@ export function SettingsScreen({
   onTunerPreferencesChange,
   onOpenMidiSettings,
 }: SettingsScreenProps) {
+  const [keyboardLayout, setKeyboardLayout] = useState<KeyboardLayout>('automatic');
+  const [keyboardLayoutBusy, setKeyboardLayoutBusy] = useState(false);
+  const [keyboardLayoutError, setKeyboardLayoutError] = useState('');
+  useEffect(() => { void loadKeyboardLayout().then(setKeyboardLayout); }, []);
+  const changeKeyboardLayout = async (value: string) => {
+    const next = value as KeyboardLayout;
+    setKeyboardLayoutBusy(true);
+    setKeyboardLayoutError('');
+    try { await saveKeyboardLayout(next); setKeyboardLayout(next); }
+    catch { setKeyboardLayoutError('Unable to save Keyboard Layout.'); }
+    finally { setKeyboardLayoutBusy(false); }
+  };
   const [brightnessPercent, setBrightnessPercent] = useState(100);
   const [brightnessStatus, setBrightnessStatus] = useState('');
   const [isBrightnessBusy, setIsBrightnessBusy] = useState(false);
@@ -482,6 +496,7 @@ export function SettingsScreen({
         </section>
         {brightnessStatus ? <p className="settings-status" role="status">{brightnessStatus}</p> : null}
         <div className="settings-preferences-grid">
+          <div className="settings-preference-controls">
           <section className="settings-tuner-panel global-settings-surface" aria-label="Global tuner preferences">
             <button
               type="button"
@@ -505,6 +520,12 @@ export function SettingsScreen({
               </div>
             </div>
           </section>
+          <section className="settings-keyboard-panel global-settings-surface" aria-label="Global keyboard preferences">
+            <span className="settings-preference-label">Keyboard Layout<small className="global-settings-label">Global</small></span>
+            <ChoiceStepper label="Keyboard Layout" options={keyboardLayouts} value={keyboardLayout} disabled={keyboardLayoutBusy} onChange={value => { void changeKeyboardLayout(value); }} />
+            {keyboardLayoutError && <p role="status" className="settings-status">{keyboardLayoutError}</p>}
+          </section>
+          </div>
           <button type="button" data-no-swipe="true" onClick={onOpenMidiSettings} className="settings-midi-link" aria-label="Open MIDI map and help">
             <Cable aria-hidden="true" className="settings-midi-icon" />
             <span className="settings-midi-copy"><strong>MIDI Map &amp; Help</strong><span>Input settings, message mapping and guides</span></span>

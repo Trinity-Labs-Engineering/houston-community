@@ -1347,6 +1347,18 @@ def set_brightness(brightness_percent: int) -> dict[str, Any]:
         brightness_path.write_text(f"{raw_value}\n", encoding="utf-8")
     except Exception as exc:
         raise RuntimeError(f"Brightness update failed: {exc}") from exc
+    data_dir = Path(os.environ.get("HOUSTON_DATA_DIR") or Path(__file__).resolve().parents[1] / "data").expanduser()
+    state_path = data_dir / "state" / "device" / "screen-brightness.json"
+    try:
+        state_path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = state_path.with_name(f".{state_path.name}.{os.getpid()}.tmp")
+        try:
+            temporary.write_text(json.dumps({"brightness": bounded}) + "\n", encoding="utf-8")
+            os.replace(temporary, state_path)
+        finally:
+            temporary.unlink(missing_ok=True)
+    except OSError as exc:
+        raise RuntimeError(f"Brightness applied but could not be saved: {exc}") from exc
     return {
         "brightness": bounded,
         "rawBrightness": round(raw_value / max_value, 4),
