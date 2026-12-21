@@ -352,8 +352,8 @@ const CATEGORY_OPTIONS = [
   'octave',
 ];
 
-// Fit the handle, toolbar and square blocks without leaving unused space below.
-const PEDAL_LIBRARY_DRAWER_HEIGHT = 'min(328px, calc(100dvh - 120px))';
+// Fit the toolbar and square blocks without leaving unused space below.
+const PEDAL_LIBRARY_DRAWER_HEIGHT = 'min(276px, calc(100dvh - 120px))';
 const PEDAL_LIBRARY_DRAWER_HANDLE_HEIGHT_PX = 52;
 // Board slots follow the square pedal artwork. Main-board slots can
 // contract with their grid column, while wider layouts retain the 168px cap.
@@ -1608,9 +1608,7 @@ export function PedalboardEditor({ boardNumber = 1, onLandingVisibilityChange, m
     onHoldSelect: closeLibraryDrawer,
   });
   const isDrawerOpen = drawerHeight === 1;
-  const contentBottom = isDrawerOpen
-    ? PEDAL_LIBRARY_DRAWER_HEIGHT
-    : `max(4px, calc(${PEDAL_LIBRARY_DRAWER_HANDLE_HEIGHT_PX}px + 0.75rem - var(--osk-safe-area, 0px)))`;
+  const contentBottom = `max(4px, calc(${PEDAL_LIBRARY_DRAWER_HANDLE_HEIGHT_PX}px + 0.75rem - var(--osk-safe-area, 0px)))`;
 
   if (!boardConfigured) {
     const finishSetup = async (destination: 'system' | 'pedalboard') => {
@@ -1646,7 +1644,7 @@ export function PedalboardEditor({ boardNumber = 1, onLandingVisibilityChange, m
             style={{ bottom: contentBottom }}
           >
             <div className="flex h-full min-h-0 flex-col gap-2">
-            <div className={`grid min-h-0 grid-cols-[minmax(0,7fr)_minmax(0,3fr)] items-stretch gap-3 ${isDrawerOpen ? 'flex-1' : 'h-[300px] shrink'}`}>
+            <div className="grid h-[300px] min-h-0 shrink grid-cols-[minmax(0,7fr)_minmax(0,3fr)] items-stretch gap-3">
               <div className="min-h-0 min-w-0">
                 <div
                   className="flex h-full min-h-0 flex-col justify-center overflow-hidden rounded-2xl border border-white/10 px-3 py-2 backdrop-blur-xl"
@@ -1873,7 +1871,7 @@ export function PedalboardEditor({ boardNumber = 1, onLandingVisibilityChange, m
             }}
           >
             <div
-              className="flex h-[52px] cursor-grab justify-center active:cursor-grabbing"
+              className={`absolute left-1/2 z-10 flex h-[52px] w-24 -translate-x-1/2 cursor-grab justify-center active:cursor-grabbing ${isDrawerOpen ? 'top-[14px]' : 'top-0'}`}
               onPointerDown={(event) => drawerDragControls.start(event)}
             >
               <button
@@ -1895,7 +1893,7 @@ export function PedalboardEditor({ boardNumber = 1, onLandingVisibilityChange, m
             {isDrawerOpen || pointerDragVisual?.source.kind === 'library' ? (
             <div
               className="flex flex-col overflow-hidden px-5 pb-3 pt-2"
-              style={{ height: `calc(${PEDAL_LIBRARY_DRAWER_HEIGHT} - ${PEDAL_LIBRARY_DRAWER_HANDLE_HEIGHT_PX}px)` }}
+              style={{ height: PEDAL_LIBRARY_DRAWER_HEIGHT }}
             >
               <div className="flex h-[64px] shrink-0 items-center gap-3 border-b border-white/10 px-1">
                 <div className="flex items-center gap-2.5 shrink-0">
@@ -1908,7 +1906,7 @@ export function PedalboardEditor({ boardNumber = 1, onLandingVisibilityChange, m
 
                 <div
                   aria-label="Pedal library categories"
-                  className="grid min-w-0 flex-1 grid-cols-[1.5rem_minmax(0,1fr)_1.5rem] items-center gap-1"
+                  className="grid min-w-0 flex-1 grid-cols-[1.5rem_minmax(0,1fr)_1.5rem] items-center gap-1 [max-width:calc(50%-170px)]"
                 >
                   <ChevronLeft
                     data-pedal-library-category-chevron="left"
@@ -1950,7 +1948,7 @@ export function PedalboardEditor({ boardNumber = 1, onLandingVisibilityChange, m
                   />
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2.5">
+                <div className="ml-auto flex shrink-0 items-center gap-2.5">
                   <Button
                     onClick={() => setAddPedalDialogOpen(true)}
                     className="!h-12 rounded-xl border px-5 text-[1rem] font-semibold shadow-lg"
