@@ -107,7 +107,7 @@ describe('physical power button Home popup', () => {
     pressPower();
     fireEvent.click(screen.getByRole('button', { name: action === 'close' ? 'Launchpad' : action === 'shutdown' ? 'Shut Down' : label }));
     expect(runSystemAction).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Go Back' }));
+    fireEvent.click(screen.getByRole('button', { name: action === 'close' ? 'Go Back' : 'Cancel' }));
     expect(runSystemAction).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: action === 'close' ? 'Launchpad' : action === 'shutdown' ? 'Shut Down' : label }));
     fireEvent.click(screen.getByRole('button', { name: label }));
@@ -117,7 +117,7 @@ describe('physical power button Home popup', () => {
     fireEvent.keyDown(window, { key: '1' });
     expect(screen.getByRole('dialog')).toBeTruthy();
     expect(screen.getByRole('status')).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Close Home' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: label })).toBeNull();
   });
 
   it('a footswitch cancels a pending shutdown instead of confirming it', () => {

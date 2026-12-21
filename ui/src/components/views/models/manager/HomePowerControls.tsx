@@ -14,6 +14,7 @@ import {
 } from '../../../../lib/appProgress';
 import { useUpdateIndicator } from '../../../../lib/deviceUpdates';
 import { NavbarDropdown } from '../NavbarDropdown';
+import '../PowerConfirmation.css';
 import { NAVBAR_ACTION_COLORS, navbarActionStyle } from '../navigation/quickActionPresentation';
 
 type PowerAction = 'shutdown' | 'restart' | 'close';
@@ -337,39 +338,24 @@ export function HomePowerControls({ navbarActionsTarget }: { navbarActionsTarget
       )}
       <AlertDialog.Root open={pendingPowerAction !== null} onOpenChange={open => { if (!open) setPendingPowerAction(null); }}>
         <AlertDialog.Portal>
-          <AlertDialog.Overlay className="fixed inset-0 z-[380] bg-black/76" />
-          <AlertDialog.Content
-            className="fixed left-1/2 top-1/2 z-[381] grid w-[calc(100%_-_2rem)] max-w-[34rem] -translate-x-1/2 -translate-y-1/2 gap-6 rounded-[1.7rem] border border-white/16 bg-[#202020] p-7 shadow-[0_28px_80px_rgba(0,0,0,0.62)]"
-          >
-            <div className="flex items-start gap-4">
-              <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-[#f15025]/45 bg-[#f15025]/14 text-[#ff8a5c]">
-                {pendingPowerAction === 'shutdown' ? <Power className="h-7 w-7" aria-hidden="true" /> : <RotateCcw className="h-7 w-7" aria-hidden="true" />}
-              </div>
+          <AlertDialog.Overlay className="power-confirmation-overlay power-confirmation-standalone-overlay" />
+          <AlertDialog.Content className="power-confirmation power-confirmation-standalone">
+            <div className="power-confirmation-heading">
+              {pendingPowerAction === 'shutdown' ? <Power aria-hidden="true" /> : <RotateCcw aria-hidden="true" />}
               <div>
-                <AlertDialog.Title className="text-[1.8rem] font-bold text-white">
-                  {pendingPowerAction === 'shutdown' ? 'Shut Down Artemis?' : 'Restart Artemis?'}
-                </AlertDialog.Title>
-                <AlertDialog.Description className="mt-2 text-[1rem] font-semibold leading-relaxed text-white/64">
-                  {pendingPowerAction === 'shutdown'
-                    ? 'Artemis will safely shut down. Any unsaved work will be lost.'
-                    : 'Artemis will restart. Any unsaved work will be lost.'}
-                </AlertDialog.Description>
+                <AlertDialog.Title>{pendingPowerAction === 'shutdown' ? 'Shut Down Artemis?' : 'Restart Artemis?'}</AlertDialog.Title>
+                <AlertDialog.Description>{pendingPowerAction === 'shutdown'
+                  ? 'Artemis will safely shut down. Any unsaved work will be lost.'
+                  : 'Artemis will restart. Any unsaved work will be lost.'}</AlertDialog.Description>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <AlertDialog.Cancel
-                className="min-h-[88px] rounded-xl border border-white/14 bg-white/6 px-5 text-[1.25rem] font-bold text-white/78 transition-colors hover:bg-white/10"
-              >
-                Cancel
-              </AlertDialog.Cancel>
+            <div className="power-confirmation-actions">
+              <AlertDialog.Cancel className="power-confirmation-cancel">Cancel</AlertDialog.Cancel>
               <AlertDialog.Action
-                onClick={() => {
-                  if (pendingPowerAction) void handleSystemAction(pendingPowerAction);
-                }}
-                className="flex min-h-[88px] items-center justify-center gap-2 rounded-xl border border-[#f15025]/55 bg-[#f15025]/22 px-5 text-[1.25rem] font-bold text-white transition-colors hover:bg-[#f15025]/30"
+                onClick={() => { if (pendingPowerAction) void handleSystemAction(pendingPowerAction); }}
+                className={pendingPowerAction === 'shutdown' ? 'power-confirmation-danger' : 'power-confirmation-primary'}
               >
-                {pendingPowerAction === 'shutdown' ? <Power className="h-5 w-5" aria-hidden="true" /> : <RotateCcw className="h-5 w-5" aria-hidden="true" />}
-                <span>{pendingPowerAction === 'shutdown' ? 'Shut Down' : 'Restart'}</span>
+                {pendingPowerAction === 'shutdown' ? 'Shut Down' : 'Restart'}
               </AlertDialog.Action>
             </div>
           </AlertDialog.Content>

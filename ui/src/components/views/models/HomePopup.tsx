@@ -11,6 +11,7 @@ import { SETTINGS_HOME_PRESENTATION } from './manager/settingsHomePresentation';
 import { NAVBAR_ACTION_COLORS, UTILITY_QUICK_ACTION_COLORS } from './navigation/quickActionPresentation';
 import { HomeBrightnessControl } from './HomeBrightnessControl';
 import './HomePopup.css';
+import './PowerConfirmation.css';
 
 export type HomeDestination = 'pedalboard' | 'song' | 'setlist' | 'preset' | 'tuner' | 'settings' | 'capture';
 export const HOME_POPUP_DISMISS_EVENT = 'houston:home-dismiss';
@@ -57,6 +58,7 @@ export function HomePopup({ onNavigate, onOpenSetlist, onOpenChange, unreadCaptu
   const setlistSwipeStart = useRef<{ pointerId: number; x: number; y: number } | null>(null);
   const suppressSetlistClick = useRef(false);
   const power = pending === 'shutdown' || pending === 'restart' || pending === 'close' ? pending : null;
+  const confirmDevicePower = power === 'shutdown' || power === 'restart';
 
   useEffect(() => { onOpenChange?.(open); }, [open, onOpenChange]);
 
@@ -201,11 +203,25 @@ export function HomePopup({ onNavigate, onOpenSetlist, onOpenChange, unreadCaptu
 
   return <Dialog.Root open={open} onOpenChange={changeOpen}>
     <Dialog.Portal>
-      <Dialog.Overlay className="home-popup-overlay" />
-      <Dialog.Content className="home-popup" data-home-popup data-home-view={pending ? 'confirmation' : 'shortcuts'} style={accentStyle(pending ?? 'preset')}
+      <Dialog.Overlay className={confirmDevicePower ? "home-popup-overlay power-confirmation-overlay" : "home-popup-overlay"} />
+      <Dialog.Content className={confirmDevicePower ? "home-popup power-confirmation" : "home-popup"} data-home-popup data-home-view={pending ? 'confirmation' : 'shortcuts'} style={accentStyle(pending ?? 'preset')}
         onCloseAutoFocus={event => { event.preventDefault(); previousFocus.current?.focus(); }}
         onEscapeKeyDown={event => { if (busyRef.current) event.preventDefault(); }}
         onInteractOutside={event => { if (busyRef.current || pending) event.preventDefault(); }}>
+        {confirmDevicePower ? <>
+          <div className="power-confirmation-heading">
+            {power === 'shutdown' ? <Power aria-hidden="true" /> : <RotateCcw aria-hidden="true" />}
+            <div>
+              <Dialog.Title>{busy ? (power === 'shutdown' ? 'Shutting Down…' : 'Restarting…') : (power === 'shutdown' ? 'Shut Down Artemis?' : 'Restart Artemis?')}</Dialog.Title>
+              <Dialog.Description>{busy ? 'One moment. Artemis is taking care of it.' : power === 'shutdown' ? 'Artemis will safely shut down. Any unsaved work will be lost.' : 'Artemis will restart. Any unsaved work will be lost.'}</Dialog.Description>
+            </div>
+          </div>
+          {error && <p className="home-popup-error" role="alert">{error}</p>}
+          {busy ? <p role="status" className="home-popup-progress">{power === 'shutdown' ? 'Shutting down Artemis safely…' : 'Restarting Artemis…'}</p> : <div className="power-confirmation-actions">
+            <button type="button" className="power-confirmation-cancel" onClick={() => { setPending(null); setError(''); }}>Cancel</button>
+            <button type="button" className={power === 'shutdown' ? 'power-confirmation-danger' : 'power-confirmation-primary'} onClick={() => void confirm()}>{power === 'shutdown' ? 'Shut Down' : 'Restart'}</button>
+          </div>}
+        </> : <>
         <header className="home-popup-header">
           <span className="home-popup-mark"><House aria-hidden="true" /></span>
           <div>
@@ -242,6 +258,7 @@ export function HomePopup({ onNavigate, onOpenSetlist, onOpenChange, unreadCaptu
             <button type="button" style={accentStyle('shutdown')} onClick={() => setPending('shutdown')}><span className="home-popup-footer-icon"><Power aria-hidden="true" /></span><span>Shut Down</span></button>
           </footer>
           <p className="home-popup-hint">Tap any footswitch to return · Hold power for 3 seconds to shut down</p>
+        </>}
         </>}
       </Dialog.Content>
     </Dialog.Portal>
