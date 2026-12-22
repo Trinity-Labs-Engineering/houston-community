@@ -350,7 +350,7 @@ function fuzzDrawerOrder(pedals: Pedal[]): Pedal[] {
 function modulationDrawerOrder(pedals: Pedal[]): Pedal[] {
   const groupRank = (name: string): number => {
     const normalised = name.toLowerCase();
-    if (normalised.includes('univibe')) return 0;
+    if (normalised.includes('univibe') || normalised === 'rotary') return 0;
     if (normalised.includes('ring mod')) return 1;
     if (normalised.includes('trem')) return 2;
     if (normalised.includes('chorus')) return 3;

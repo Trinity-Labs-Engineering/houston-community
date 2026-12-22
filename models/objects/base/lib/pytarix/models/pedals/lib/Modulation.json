@@ -626,5 +626,64 @@
                 "default_val": 0
             }
         ]
+    },
+    {
+        "name": "Rotary",
+        "id": "mod-rotary",
+        "pots": [
+            {
+                "key": "drum",
+                "display_name": "Drum (RPM)",
+                "gtx_name": "rotary.drum",
+                "pot_type": "Pot",
+                "min_val": 5,
+                "max_val": 500,
+                "default_val": 30,
+                "step": 1,
+                "scale": "log"
+            },
+            {
+                "key": "horn",
+                "display_name": "Horn (RPM)",
+                "gtx_name": "rotary.horn",
+                "pot_type": "Pot",
+                "min_val": 5,
+                "max_val": 500,
+                "default_val": 35,
+                "step": 1,
+                "scale": "log"
+            },
+            {
+                "key": "drive",
+                "display_name": "Drive",
+                "gtx_name": "rotary.drive",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 1,
+                "default_val": 0.1,
+                "step": 0.01
+            },
+            {
+                "key": "crossover",
+                "display_name": "Crossover (Hz)",
+                "gtx_name": "rotary.crossover",
+                "pot_type": "Pot",
+                "min_val": 200,
+                "max_val": 8000,
+                "default_val": 800,
+                "step": 1,
+                "scale": "log"
+            },
+            {
+                "key": "wet_dry",
+                "display_name": "Mix",
+                "gtx_name": "rotary.wet_dry",
+                "pot_type": "Pot",
+                "min_val": 0,
+                "max_val": 100,
+                "default_val": 100,
+                "step": 1
+            }
+        ]
     }
 ]
