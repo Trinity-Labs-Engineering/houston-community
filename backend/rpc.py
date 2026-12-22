@@ -3475,8 +3475,7 @@ def _method_runtime_virtual_stack_audition(context: BackendContext, params: dict
     stack_id, config = _runtime_config_for_stack(context, params.get("stackId", "primary"))
     if action == "start":
         context.prepared_song_scenes.mark_runtime_dirty(resident_pool_dirty=True)
-        if params.get("bypassAmpStacks") is True:
-            stack = bypass_song_amp_stacks(stack)
+        stack = bypass_song_amp_stacks(stack, params.get("bypassAmpStacks", False))
     playing = config.audition_stack(session, action, stack)
     return {"stackId": stack_id, "playing": playing}
 
@@ -3486,8 +3485,7 @@ def _method_runtime_virtual_stack_sync(context: BackendContext, params: dict[str
     if not isinstance(stack, list):
         raise RpcError("virtualStack must be an array.")
     stack_id, config = _runtime_config_for_stack(context, params.get("stackId", params.get("stack_id", "primary")))
-    if params.get("bypassAmpStacks") is True:
-        stack = bypass_song_amp_stacks(stack)
+    stack = bypass_song_amp_stacks(stack, params.get("bypassAmpStacks", False))
     virtual_stack = config.sync(stack)
     resident_audio_session(context).stage_stack(stack_id, virtual_stack)
     _preset_expression_runtime(context).refresh_virtual()
@@ -3637,7 +3635,7 @@ def _activate_prepared_song_scene(
     master_routing = params.get("masterRouting", params.get("master_routing"))
     if master_routing is not None and not isinstance(master_routing, dict):
         raise RpcError("masterRouting must be an object.")
-    bypass_amps = bool(master_routing and master_routing.get("bypassAmpStacks") is True)
+    bypass_amps = (master_routing or {}).get("bypassAmpStacks", False)
     if master_routing is not None and master_routing.get("enabled") is False:
         master_routing = None
 
@@ -3925,9 +3923,8 @@ def _method_runtime_preset_scene_activate(
     )
     if not isinstance(primary, list) or not isinstance(secondary, list):
         raise RpcError("primary and secondary virtual stacks must be arrays.")
-    if params.get("bypassAmpStacks") is True:
-        primary = bypass_song_amp_stacks(primary)
-        secondary = bypass_song_amp_stacks(secondary)
+    primary = bypass_song_amp_stacks(primary, params.get("bypassAmpStacks", False))
+    secondary = bypass_song_amp_stacks(secondary, params.get("bypassAmpStacks", False))
 
     raw_expression_assignments = params.get(
         "expressionAssignments",

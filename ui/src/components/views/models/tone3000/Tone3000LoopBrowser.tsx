@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { connectHoustonApi, type AmpAssetFile } from '../../../../lib/houstonApi';
 import { serialiseVirtualStack } from '../../../../lib/presetEditorState';
+import type { JamStageBypass } from '../../../../lib/jamMasterRouting';
 import type { Pedal } from '../virtual-stack/types';
 import { Tone3000Browser } from './Tone3000Browser';
 
 interface Props {
-  songAmpBypass?: boolean;
+  songAmpBypass?: JamStageBypass;
   loop: 'loop1' | 'loop2';
   destination: 'amp' | 'pedal';
   kind: 'nam' | 'ir';

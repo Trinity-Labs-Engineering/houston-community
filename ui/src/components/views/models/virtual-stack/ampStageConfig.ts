@@ -1,3 +1,4 @@
+import { stageBypassed, type JamStageBypass } from '../../../../lib/jamMasterRouting';
 import { selectedCabCollection } from './cabCollections';
 import { FLAT_CAB_TONE, GTX_CAB_CONTROLS, migrateCabControls } from './gtxCabModels';
 import type { AmpAssetFile as ApiAmpAssetFile, HoustonApiResponse } from '../../../../lib/houstonApi';
@@ -205,6 +206,16 @@ export function virtualAmpStagePresent(stage: AmpStageId, config: AmpStageConfig
   return Boolean(config.ir.modelId || config.ir.cabFile?.trim());
 }
 
+
+export function previewJamAmp(amp: Pedal, mode: JamStageBypass): Pedal {
+  if (!mode || amp.type !== 'amp') return amp;
+  if (mode === true) return { ...amp, enabled: false };
+  const config = normaliseStageConfig(amp.metadata);
+  for (const stage of ['head', 'nam', 'ir'] as const) {
+    if (stageBypassed(mode, stage)) config[stage].enabled = false;
+  }
+  return { ...amp, metadata: { ...amp.metadata, [AMP_STAGE_CONFIG_KEY]: config } };
+}
 
 export function stageClearUpdates(stage: AmpStageId): Record<string, unknown> {
   if (stage === 'head') return { enabled: false, tubeIndex: 18, modelId: '' };

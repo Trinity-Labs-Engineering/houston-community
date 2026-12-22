@@ -4461,7 +4461,7 @@ export function AppShell() {
             undefined,
             { mixer: loadedMixerState.expressionAssignments },
             presetFirmwareSettingsFromPayload(loadedPreset.preset),
-            ...(masterRouting.bypassAmpStacks ? [true] as const : []),
+            ...(masterRouting.bypassAmpStacks ? [masterRouting.bypassAmpStacks] as const : []),
           );
           if (!activationResponse.ok) {
             console.warn('Setlist preset activation failed', activationResponse.error ?? 'Unknown error');

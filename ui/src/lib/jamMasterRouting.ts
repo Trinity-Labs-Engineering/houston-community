@@ -1,11 +1,24 @@
 import type { FirmwareRouteState } from './houstonApi';
 import { encodeRouteIov, isRecord, routingFromOutputSources, type BusId, type InputChannel, type OutputSource, type OutputSourceRouting } from './presetEditorState';
 
+// Boolean values retain the original all-stages setting in saved preferences and RPCs.
+export type JamStageBypass = boolean | 'amp' | 'cab';
+
+export function stageBypassed(mode: JamStageBypass, stage: 'head' | 'nam' | 'ir') {
+  return mode === true || mode === (stage === 'ir' ? 'cab' : 'amp');
+}
+
+export function bypassNotice(mode: JamStageBypass) {
+  if (mode === 'amp') return 'Amp stage bypassed for this song';
+  if (mode === 'cab') return 'Cab stage bypassed for this song';
+  return 'Amp stacks bypassed for this song';
+}
+
 export interface JamMasterRoutingModes {
   enabled: boolean;
   inputRouting: Record<BusId, InputChannel>;
   outputSources: OutputSourceRouting;
-  bypassAmpStacks: boolean;
+  bypassAmpStacks: JamStageBypass;
 }
 
 const JAM_MASTER_ROUTING_KEY = 'houston.jam-master-routing.v1';
@@ -34,7 +47,8 @@ export function normaliseJamMasterRouting(value: unknown): JamMasterRoutingModes
     },
     outputSources: isOutput(left) && isOutput(right) && (left === 'MIX' || left !== right)
       ? { 1: left, 2: right } : legacyOutputs,
-    bypassAmpStacks: source.bypassAmpStacks === true,
+    bypassAmpStacks: source.bypassAmpStacks === 'amp' || source.bypassAmpStacks === 'cab'
+      ? source.bypassAmpStacks : source.bypassAmpStacks === true,
   };
 }
 

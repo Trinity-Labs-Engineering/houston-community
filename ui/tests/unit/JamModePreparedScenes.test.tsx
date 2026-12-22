@@ -383,11 +383,12 @@ describe('JamMode prepared scenes', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Song Tempo' })).toBeNull());
     act(() => tempoControl.onEdit());
     fireEvent.click(screen.getByRole('switch', { name: 'Global Master Routing' }));
-    fireEvent.click(screen.getByRole('switch', { name: 'Bypass Amp Stacks' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Bypass Amp' }));
+    expect(screen.getByRole('switch', { name: 'Bypass Cab' }).getAttribute('aria-checked')).toBe('false');
     fireEvent.click(screen.getByRole('button', { name: 'Apply', exact: true }));
     await waitFor(() => expect(api.activatePreparedSongScene).toHaveBeenLastCalledWith(
       expect.any(String), expect.any(String), 2, 'preset',
-      { enabled: false, inputRouting: { A: 1, B: 1 }, outputSources: { 1: 'MIX', 2: 'MIX' }, bypassAmpStacks: true },
+      { enabled: false, inputRouting: { A: 1, B: 1 }, outputSources: { 1: 'MIX', 2: 'MIX' }, bypassAmpStacks: 'amp' },
     ));
   });
 

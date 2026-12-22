@@ -52,12 +52,13 @@ for (const setlist of [false, true]) {
     await dialog.getByRole('switch', { name: 'Practice Click' }).tap();
     await dialog.getByRole('switch', { name: 'Global Master Routing' }).tap();
     await dialog.getByRole('button', { name: 'Input B: 2' }).tap();
-    await dialog.getByRole('switch', { name: 'Bypass Amp Stacks' }).tap();
+    await dialog.getByRole('switch', { name: 'Bypass Amp' }).tap();
+    await dialog.getByRole('switch', { name: 'Bypass Cab' }).tap();
     await dialog.getByRole('button', { name: 'Apply', exact: true }).tap();
     await expect(dialog).toBeHidden();
     expect(await page.evaluate(() => (window as any).__tempoWrites)).toBe(1);
     await bpm.tap();
-    for (const name of ['Practice Click', 'Global Master Routing', 'Bypass Amp Stacks']) {
+    for (const name of ['Practice Click', 'Global Master Routing', 'Bypass Amp', 'Bypass Cab']) {
       await expect(dialog.getByRole('switch', { name })).toHaveAttribute('aria-checked', 'true');
     }
     await expect(dialog.getByRole('button', { name: 'Input B: 1' })).toBeVisible();

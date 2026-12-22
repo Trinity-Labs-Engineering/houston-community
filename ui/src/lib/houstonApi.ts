@@ -1,4 +1,4 @@
-import type { JamMasterRoutingModes } from './jamMasterRouting';
+import type { JamStageBypass, JamMasterRoutingModes } from './jamMasterRouting';
 import type { Tone3000Client } from './tone3000';
 import type { CaptureClient } from './capture';
 import type { PreparedPresetReference } from './preparedSceneRuntime';
@@ -532,7 +532,7 @@ export interface HoustonApi {
     mixerLevels?: { stripId: string; level: number }[],
     expressionAssignments?: { mixer?: Record<string, 1 | 2> },
     presetSettings?: PresetFirmwareSettings,
-    bypassAmpStacks?: boolean,
+    bypassAmpStacks?: JamStageBypass,
   ) => Promise<HoustonApiResponse>;
   setRuntimeExpressionAssignments: (
     virtualStacks?: { primary: unknown[]; secondary: unknown[] },
@@ -651,9 +651,9 @@ export interface HoustonApi {
     asset?: AmpAssetFile;
   }>;
   setToneCollection: (kind: 'nam' | 'ir', relativePaths: string[], collectionName: string | null) => Promise<HoustonApiResponse>;
-  auditionVirtualStack: (stackId: string, session: string, action: 'start' | 'stop' | 'keepalive', virtualStack?: unknown[], bypassAmpStacks?: boolean) => Promise<HoustonApiResponse & { playing?: boolean }>;
-  syncVirtualStack: (virtualStack: unknown[], bypassAmpStacks?: boolean) => Promise<HoustonApiResponse>;
-  syncVirtualStackFor: (virtualStack: unknown[], stackId: string, bypassAmpStacks?: boolean) => Promise<HoustonApiResponse>;
+  auditionVirtualStack: (stackId: string, session: string, action: 'start' | 'stop' | 'keepalive', virtualStack?: unknown[], bypassAmpStacks?: JamStageBypass) => Promise<HoustonApiResponse & { playing?: boolean }>;
+  syncVirtualStack: (virtualStack: unknown[], bypassAmpStacks?: JamStageBypass) => Promise<HoustonApiResponse>;
+  syncVirtualStackFor: (virtualStack: unknown[], stackId: string, bypassAmpStacks?: JamStageBypass) => Promise<HoustonApiResponse>;
   previewVirtualPedalParameter: (
     virtualLoop: 1 | 2,
     pedalId: string,

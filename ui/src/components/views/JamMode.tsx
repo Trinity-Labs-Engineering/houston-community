@@ -3079,7 +3079,7 @@ export function JamMode({
           hasLoadedMixerState ? virtualMixerLevelsFromState(loadedMixerState) : undefined,
           { mixer: loadedMixerState.expressionAssignments },
           presetFirmwareSettingsFromPayload(loadedPreset.preset),
-          ...(playbackRouting.bypassAmpStacks ? [true] as const : []),
+          ...(playbackRouting.bypassAmpStacks ? [playbackRouting.bypassAmpStacks] as const : []),
         );
         if (!activationResponse.ok) {
           console.warn('Jam preset activation failed', activationResponse.error ?? 'Unknown error');

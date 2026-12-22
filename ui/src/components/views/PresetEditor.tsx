@@ -4,7 +4,7 @@ import type { PreparedPresetReference } from '../../lib/preparedSceneRuntime';
 import { recorderEnabledFromPreset, recorderPresetWarnings, RECORDER_ROUTING_GUIDANCE, LOOPER_VIRTUAL_POSITIONS, LOOPER_INPUT_ROUTING, LOOPER_OUTPUT_ROUTING } from '../../lib/recorderPresetReadiness';
 import type { NamMode, BankDraftRequest, BankEditorInfo, BankMetadata, BankSlotBypass } from '../../lib/houstonApi';
 import { Library } from 'lucide-react';
-import { DEFAULT_JAM_MASTER_ROUTING, loadJamMasterRouting, withJamMasterRouting } from '../../lib/jamMasterRouting';
+import { bypassNotice, stageBypassed, DEFAULT_JAM_MASTER_ROUTING, loadJamMasterRouting, withJamMasterRouting } from '../../lib/jamMasterRouting';
 import { trackEditorAudioWrites } from '../../lib/editorAudioWrites';
 import { virtualStackSyncSignature } from '../../lib/virtualStackSyncSignature';
 import { emptyMidiMessage, normaliseMidiMessages, compactMidiMessages, midiMessagesFromPreset } from '../../lib/midiMessages';
@@ -57,7 +57,7 @@ import {
   type AmpStageId,
 } from './models/virtual-stack/ampStageConfig';
 import { FLAT_CAB_TONE } from './models/virtual-stack/gtxCabModels';
-import { withAmpStageUpdate, withAmpParameterValue, mergeRuntimeAmpStage, runtimeAmpFromResponse } from './models/virtual-stack/ampStageConfig';
+import { previewJamAmp, withAmpStageUpdate, withAmpParameterValue, mergeRuntimeAmpStage, runtimeAmpFromResponse } from './models/virtual-stack/ampStageConfig';
 import { connectHoustonApi, getHoustonApiDiagnostics, type FirmwareRouteState, type HoustonApi, type HoustonApiResponse, type MidiMapEntry, type MidiReceiveMode } from '../../lib/houstonApi';
 import type { AppTheme } from '../../lib/appTheme';
 import { VIRTUAL_PEDALS } from '../../lib/presetPedalCatalog';
@@ -857,12 +857,12 @@ export function PresetEditor({
           const effectiveRoute = withJamMasterRouting(route, routing);
           if (!routing.bypassAmpStacks) return api.activatePresetScene(effectiveRoute, stacks, ...args);
           const [group, pool, levels, assignments, settings] = args;
-          return api.activatePresetScene(effectiveRoute, stacks, group, pool, levels, assignments, settings, true);
+          return api.activatePresetScene(effectiveRoute, stacks, group, pool, levels, assignments, settings, routing.bypassAmpStacks);
         },
         syncVirtualStack: stack => previewRouting.current.bypassAmpStacks
-          ? api.syncVirtualStack(stack, true) : api.syncVirtualStack(stack),
+          ? api.syncVirtualStack(stack, previewRouting.current.bypassAmpStacks) : api.syncVirtualStack(stack),
         syncVirtualStackFor: (stack, lane) => previewRouting.current.bypassAmpStacks
-          ? api.syncVirtualStackFor(stack, lane, true) : api.syncVirtualStackFor(stack, lane),
+          ? api.syncVirtualStackFor(stack, lane, previewRouting.current.bypassAmpStacks) : api.syncVirtualStackFor(stack, lane),
       };
       audioWritesRef.current = trackEditorAudioWrites(previewApi);
     }
@@ -4416,7 +4416,7 @@ export function PresetEditor({
   }, [handleToggleBypassBusA, handleToggleBypassBusB, slotsA, slotsB]);
 
   const toggleVirtualAmpStage = useCallback((loop: VirtualLoopId, stage: AmpStageId) => {
-    if (bypassAmps) return;
+    if (stageBypassed(bypassAmps, stage)) return;
     const stackId: 'primary' | 'secondary' = loop === 2 ? 'secondary' : 'primary';
     const updateStack = (stack: Pedal[]) => {
       const parts = splitVirtualStack(stack);
@@ -5082,8 +5082,8 @@ export function PresetEditor({
     const primary = splitVirtualStack(virtualStack);
     const secondary = splitVirtualStack(virtualLoop2Stack);
     return {
-      1: namCompatibility(ampAssetCatalog, primary.pedalStack, primary.ampInStack, bypassAmps),
-      2: namCompatibility(ampAssetCatalog, secondary.pedalStack, secondary.ampInStack, bypassAmps),
+      1: namCompatibility(ampAssetCatalog, primary.pedalStack, primary.ampInStack, stageBypassed(bypassAmps, 'nam')),
+      2: namCompatibility(ampAssetCatalog, secondary.pedalStack, secondary.ampInStack, stageBypassed(bypassAmps, 'nam')),
     };
   }, [ampAssetCatalog, virtualStack, virtualLoop2Stack, bypassAmps]);
   const namWarning = [...new Set([
@@ -5488,7 +5488,7 @@ export function PresetEditor({
         }}
       >
         
-        {bypassAmps && <div role="status" className="pointer-events-none absolute bottom-2 left-1/2 z-30 -translate-x-1/2 rounded bg-neutral-900 px-3 py-1 text-white">Amp stacks bypassed for this song</div>}
+        {bypassAmps && <div role="status" className="pointer-events-none absolute bottom-2 left-1/2 z-30 -translate-x-1/2 rounded bg-neutral-900 px-3 py-1 text-white">{bypassNotice(bypassAmps)}</div>}
         <PresetNavigationFrame>
         <EditorNavigationBar
           showInputBufferControl
@@ -5671,8 +5671,8 @@ export function PresetEditor({
             onOpenMixer: openPresetMixer,
             virtualLoop1Enabled,
             virtualLoop2Enabled,
-            virtualLoop1Stack: bypassAmps ? virtualStack.map(p => p.type === 'amp' ? { ...p, enabled: false } : p) : virtualStack,
-            virtualLoop2Stack: bypassAmps ? virtualLoop2Stack.map(p => p.type === 'amp' ? { ...p, enabled: false } : p) : virtualLoop2Stack,
+            virtualLoop1Stack: bypassAmps ? virtualStack.map(p => previewJamAmp(p, bypassAmps)) : virtualStack,
+            virtualLoop2Stack: bypassAmps ? virtualLoop2Stack.map(p => previewJamAmp(p, bypassAmps)) : virtualLoop2Stack,
             onOpenVirtualLoop1: (target) => openVirtualEditor(1, target),
             onOpenVirtualLoop2: (target) => openVirtualEditor(2, target),
             footswitchSelectedId: footswitchNav.selectedId,

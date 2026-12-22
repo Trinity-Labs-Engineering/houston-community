@@ -550,7 +550,7 @@ class VirtualPedal(HoustonObject):
             str(key): deepcopy(value)
             for key, value in self.extra.items()
             if key not in {"shape", "is_virtual", "parameter_defs", "effect_type",
-                           "_runtime_prepared_amp_modules", "_runtime_song_amp_enabled"}
+                           "_runtime_prepared_amp_modules", "_runtime_song_amp_enabled", "_runtime_song_stage_enabled"}
             and value is not None
             and value != ""
             and value != []
@@ -570,6 +570,8 @@ class VirtualPedal(HoustonObject):
         if self.parameters:
             payload["parameters"] = dict(self.parameters)
         metadata = _compact_metadata_for_storage(self.metadata, self.id)
+        for stage, enabled in self.extra.get("_runtime_song_stage_enabled", {}).items():
+            metadata["amp_stage_config"][stage]["enabled"] = enabled
         if metadata:
             payload["metadata"] = metadata
         return payload

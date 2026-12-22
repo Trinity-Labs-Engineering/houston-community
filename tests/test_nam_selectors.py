@@ -280,6 +280,35 @@ class NamSelectorTests(unittest.TestCase):
         self.board.sync(stack)
         self.assertEqual(self.sock.values["mnam.on_off"], 1)
 
+    def test_song_stage_bypass_switches_nam_and_cab_independently(self):
+        model = self.library(1)[0]
+        cab = self.directory / "cab.wav"
+        cab.touch()
+        stack = [{"id": "amp-virtual-amp", "type": "amp", "metadata": {"amp_stage_config": {
+            "nam": {"fileA": str(model)}, "ir": {"cabFile": str(cab)},
+        }}}]
+        self.board.sync(stack)
+        original = self.board.pedals[0].to_storage_dict()
+        logical = self.board.to_logical_list()
+        for mode, nam_on, cab_on in [("amp", 0, 1), ("cab", 1, 0), (True, 0, 0), (False, 1, 1)]:
+            with self.subTest(mode=mode):
+                self.board.sync(bypass_song_amp_stacks(stack, mode) if mode else stack)
+                self.assertEqual(self.sock.values["mnam.on_off"], nam_on)
+                self.assertEqual(self.sock.values["jconv_mono.on_off"], cab_on)
+                self.assertEqual(self.board.to_logical_list(), logical)
+                self.assertEqual(self.board.pedals[0].to_storage_dict(), original)
+
+        self.board.sync(bypass_song_amp_stacks(stack, "amp"))
+        amp = self.board.pedals[0]
+        for enabled in (False, True):
+            acknowledged = self.board.set_amp_stage(amp.instance_id, "nam", {"enabled": enabled})
+            self.assertEqual(acknowledged["nam"]["enabled"], enabled)
+            self.assertEqual(self.sock.values["mnam.on_off"], 0)
+            saved = self.board.to_logical_list()
+            self.assertEqual(saved[0]["metadata"]["amp_stage_config"]["nam"]["enabled"], enabled)
+        self.board.sync(saved)
+        self.assertEqual(self.sock.values["mnam.on_off"], 1)
+
     def test_preset_recall_keeps_original_model_path_in_saved_stack(self):
         model = self.library(141)[-1]
         preset = [{

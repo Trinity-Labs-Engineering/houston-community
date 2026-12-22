@@ -62,10 +62,19 @@ export function SongTempoDialog({ bpm, clickEnabled = false, error, masterRoutin
                     {source === 'MIX' ? 'MIX' : source === 'BUSA' ? 'A' : 'B'}</button></label>;
               })}
             </fieldset>
-            <button type="button" role="switch" aria-checked={bypassAmpStacks} aria-label="Bypass Amp Stacks" disabled={busy}
-              className="song-tempo-switch" onClick={() => setRouting(r => ({ ...r, bypassAmpStacks: !r.bypassAmpStacks }))}>
-              <span>Bypass Amp Stacks</span><span>{bypassAmpStacks ? 'On' : 'Off'}</span>
-            </button>
+            <div className="grid grid-cols-2 gap-3">
+              {(['amp', 'cab'] as const).map(stage => {
+                const active = bypassAmpStacks === true || bypassAmpStacks === stage;
+                const other = stage === 'amp' ? 'cab' : 'amp';
+                const otherActive = bypassAmpStacks === true || bypassAmpStacks === other;
+                const label = stage === 'amp' ? 'Bypass Amp' : 'Bypass Cab';
+                return <button key={stage} type="button" role="switch" aria-label={label} aria-checked={active}
+                  disabled={busy} className="song-tempo-switch" onClick={() => {
+                    const next = active ? (otherActive && other) : (otherActive || stage);
+                    setRouting(r => ({ ...r, bypassAmpStacks: next }));
+                  }}><span>{label}</span><span>{active ? 'On' : 'Off'}</span></button>;
+              })}
+            </div>
           </section>
           {error ? <p role="alert" className="song-tempo-error">{error}</p> : null}
         </div>

@@ -697,6 +697,13 @@ class PreparedSongSceneRpcTests(unittest.TestCase):
         self.assertEqual(self.context.firmware_routes.canonicalise(route).route_iov, 0xAB)
         self.assertFalse(a[0]["enabled"])
         self.assertFalse(b[0]["enabled"])
+        for mode, stages in [("amp", {"head", "nam"}), ("cab", {"ir"})]:
+            route, a, b = recall(masterRouting={**routing, "bypassAmpStacks": mode})
+            self.assertEqual(route, saved_route)
+            for stack in (a, b):
+                self.assertEqual(set(stack[0]["_runtime_song_stage_enabled"]), stages)
+                for stage in stages:
+                    self.assertFalse(stack[0]["metadata"]["amp_stage_config"][stage]["enabled"])
         self.assertEqual(recall(), (saved_route, primary, secondary))
         self.assertNotIn("_runtime_song_amp_enabled", primary[0])
         self.assertNotIn("_runtime_song_amp_enabled", secondary[0])

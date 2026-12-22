@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+from backend.audio_session import bypass_song_amp_stacks
 from models.objects.base.lib.pytarix.models import amp_models, cab_models
 from models.objects.base.lib.pytarix.models._board_engine import Pedalboard
 from tests.test_amp_models import ModelSocket
@@ -199,6 +200,22 @@ class CabinetTests(unittest.TestCase):
         board._sock = sock
         board._runtime_enabled = True
         return board, amp, sock
+
+    def test_song_bypass_with_curated_head_and_builtin_cab(self):
+        board, amp, sock = self.board()
+        board.set_amp_stage(amp.instance_id, "head", {"modelId": "marshall-jcm800", "enabled": True})
+        board.set_amp_stage(amp.instance_id, "ir", {"modelId": "princeton", "enabled": True})
+        sock.parameter_ids.update({"jconv_mono.gain", "jconv_mono.wet_dry", "mnam.cdelay",
+                                   "mnam.input", "mnam.inputb", "mnam.output"})
+        preset = board.to_logical_list()
+        for mode, head_on, cab_on in [("amp", 0, 1), ("cab", 1, 0), (False, 1, 1)]:
+            with self.subTest(mode=mode):
+                board.sync(bypass_song_amp_stacks(preset, mode))
+                self.assertEqual(sock.values()["JCM800Pre.on_off"], head_on)
+                self.assertEqual(sock.values()["cab.on_off"], cab_on)
+                stages = board.get_amp_stage_state()
+                self.assertTrue(stages["head"]["enabled"])
+                self.assertTrue(stages["ir"]["enabled"])
 
     def test_every_cabinet_selects_its_named_dsp_model_without_an_ir_file(self):
         board, amp, sock = self.board()

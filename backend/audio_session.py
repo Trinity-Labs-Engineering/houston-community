@@ -351,12 +351,29 @@ def _set_runtime_enabled(source: Mapping[str, Any], enabled: bool) -> dict[str, 
     return payload
 
 
-def bypass_song_amp_stacks(stack: list[Any]) -> list[Any]:
+def bypass_song_amp_stacks(stack: list[Any], mode: bool | str = True) -> list[Any]:
     """Project the song override onto the native amp bypass while retaining preset state."""
+    if mode is not True and mode not in ("amp", "cab"):
+        return stack
     projected = []
     for pedal in stack:
         if _runtime_pedal_identity(pedal)[0] == "amp":
             metadata = pedal.get("metadata") if isinstance(pedal.get("metadata"), Mapping) else {}
+            if mode in ("amp", "cab"):
+                pedal = deepcopy(dict(pedal))
+                raw_config = metadata.get("amp_stage_config")
+                config = dict(raw_config) if isinstance(raw_config, Mapping) else {}
+                originals = {}
+                for stage in (("head", "nam") if mode == "amp" else ("ir",)):
+                    raw_settings = config.get(stage)
+                    settings = dict(raw_settings) if isinstance(raw_settings, Mapping) else {}
+                    default = stage != "ir" or bool(settings.get("cabFile") or settings.get("micFile") or settings.get("modelId"))
+                    originals[stage] = pedal.get("_runtime_song_stage_enabled", {}).get(stage, settings.get("enabled", default))
+                    config[stage] = {**settings, "enabled": False}
+                pedal["metadata"] = {**metadata, "amp_stage_config": config}
+                pedal["_runtime_song_stage_enabled"] = originals
+                projected.append(pedal)
+                continue
             original = pedal.get("_runtime_song_amp_enabled", pedal.get("enabled", metadata.get("enabled", True)))
             pedal = _set_runtime_enabled(pedal, False)
             pedal["_runtime_song_amp_enabled"] = original

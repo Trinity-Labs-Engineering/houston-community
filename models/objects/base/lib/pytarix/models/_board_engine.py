@@ -748,6 +748,8 @@ class Pedalboard:
             payload.pop(RUNTIME_PREPARED_AMP_MODULES_KEY, None)
             if "_runtime_song_amp_enabled" in payload:
                 payload["enabled"] = payload.pop("_runtime_song_amp_enabled")
+            for stage, enabled in payload.pop("_runtime_song_stage_enabled", {}).items():
+                payload["metadata"][AMP_STAGE_CONFIG_KEY][stage]["enabled"] = enabled
             output.append(payload)
         return output
 
@@ -2007,6 +2009,9 @@ class Pedalboard:
 
         previous_config = self._amp_stage_config(target)
         config = deepcopy(previous_config)
+        saved_enabled = target.extra.get("_runtime_song_stage_enabled", {})
+        for stage, enabled in saved_enabled.items():
+            config[stage]["enabled"] = enabled
         stage_config = dict(config.get(stage_name, {}))
         if stage_name == "head" and "modelId" in values and values["modelId"] != stage_config.get("modelId"):
             stage_config.pop("controls", None)
@@ -2035,12 +2040,18 @@ class Pedalboard:
             config["head"] = {"enabled": False, "tubeIndex": NOAMP_TUBE_INDEX}
         config[stage_name] = normalise_amp_stage_config({**config, stage_name: stage_config}).get(stage_name, stage_config)
         next_config = normalise_amp_stage_config(config, self._extract_nam_path(target))
+        next_saved = {stage: next_config[stage]["enabled"] for stage in saved_enabled}
+        for stage in next_saved:
+            next_config[stage]["enabled"] = False
         if (self._runtime_enabled and nam_profile.MODE == "legacy" and previous_config["nam"] != next_config["nam"]
                 and any(self._standalone_nam_prefix(p) == "nam" for p in self.pedals)):
             desired = deepcopy(self.pedals)
-            desired[self.pedals.index(target)].metadata[AMP_STAGE_CONFIG_KEY] = next_config
+            desired_target = desired[self.pedals.index(target)]
+            desired_target.metadata[AMP_STAGE_CONFIG_KEY] = next_config
+            if next_saved:
+                desired_target.extra["_runtime_song_stage_enabled"] = next_saved
             self.sync(desired)
-            return deepcopy(next_config)
+            return self.get_amp_stage_state(target.instance_id) if next_saved else deepcopy(next_config)
         previous_pedal = deepcopy(target)
         previous_metadata = deepcopy(target.metadata.get(AMP_STAGE_CONFIG_KEY))
         target.metadata[AMP_STAGE_CONFIG_KEY] = next_config
@@ -2064,7 +2075,9 @@ class Pedalboard:
             self._remember_uncertain_runtime(self.pedals)
             raise
         self._finish_runtime_control_generation(control_generation)
-        return deepcopy(target.metadata[AMP_STAGE_CONFIG_KEY])
+        if next_saved:
+            target.extra["_runtime_song_stage_enabled"] = next_saved
+        return self.get_amp_stage_state(target.instance_id) if next_saved else deepcopy(target.metadata[AMP_STAGE_CONFIG_KEY])
 
     def get_amp_stage_state(self, instance_id: str = "") -> Optional[Dict[str, Dict[str, Any]]]:
         '''Return cached split amp-stage metadata without runtime reads or mutation.'''
@@ -2074,7 +2087,10 @@ class Pedalboard:
             if bool(pedal.extra.get(RUNTIME_RESIDENT_ONLY_KEY, False)):
                 continue
             if pedal.instance_id == instance_id or pedal.id == instance_id or not instance_id:
-                return deepcopy(self._amp_stage_config(pedal))
+                config = deepcopy(self._amp_stage_config(pedal))
+                for stage, enabled in pedal.extra.get("_runtime_song_stage_enabled", {}).items():
+                    config[stage]["enabled"] = enabled
+                return config
         return None
 
     def cached_nam_models_metadata(self) -> List[Dict[str, Any]]:
@@ -2244,6 +2260,8 @@ class Pedalboard:
             config["ir"] = ir
 
         target.metadata[AMP_STAGE_CONFIG_KEY] = normalise_amp_stage_config(config, self._extract_nam_path(target))
+        if target.extra.get("_runtime_song_stage_enabled"):
+            return self.get_amp_stage_state(target.instance_id)
         return deepcopy(target.metadata[AMP_STAGE_CONFIG_KEY])
 
     def set_amp_head_parameters(
@@ -5000,7 +5018,8 @@ class Pedalboard:
     def _set_pedal_position(self, pedal: VirtualPedal, index: int) -> None:
         '''Updates pedal order position in Guitarix'''
         if pedal.type == "amp":
-            if amp_models.model_for_id(self._amp_stage_config(pedal)["head"].get("modelId")):
+            head = self._amp_stage_config(pedal)["head"]
+            if head.get("enabled") and amp_models.model_for_id(head.get("modelId")):
                 if not pedal.enabled:
                     return
                 self._apply_curated_amp_head(pedal, index + 1)

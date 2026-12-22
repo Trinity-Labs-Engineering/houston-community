@@ -115,7 +115,8 @@ import { AmpStageFocusControls } from './models/virtual-stack/AmpStageFocusContr
 import { useAmpStackController } from './models/virtual-stack/useAmpStackController';
 import { ampLibraryItemKey, ampLibraryItemUpdates, type AmpStackLibraryItem } from './models/virtual-stack/ampStackLibrary';
 import { nearbyDropTarget } from '../../lib/nearbyDropTarget';
-import { DEFAULT_STAGE_CONFIG, stageClearUpdates, withAmpParameterValue, withAmpStageUpdate } from './models/virtual-stack/ampStageConfig';
+import { bypassNotice, stageBypassed, type JamStageBypass } from '../../lib/jamMasterRouting';
+import { previewJamAmp, DEFAULT_STAGE_CONFIG, stageClearUpdates, withAmpParameterValue, withAmpStageUpdate } from './models/virtual-stack/ampStageConfig';
 import { connectHoustonApi, type NamMode, type AmpAssetFile, type HoustonApiResponse } from '../../lib/houstonApi';
 import { isVirtualPedalDrawerVisible, virtualPedalCategoryId, virtualPedalCategoryLabel } from '../../lib/virtualPedalCategories';
 import { getPedalKnobTheme } from './models/virtual-stack/knobTheme';
@@ -212,7 +213,7 @@ export interface VirtualLoopEditorProps {
     previous?: string; next?: string; disabled: boolean; move: (direction: -1 | 1) => void;
     footswitchPaused?: boolean; moveBank?: (direction: -1 | 1) => void;
   };
-  songAmpBypass?: boolean;
+  songAmpBypass?: JamStageBypass;
   loopPositions?: PresetVirtualPositions;
   splitControls?: InputBlendControls;
   virtualLoop1Stack: Pedal[];
@@ -3122,11 +3123,11 @@ export function VirtualLoopEditor({
         ? { ...file, name: `${file.name} (no Lite variant)`, loadable: false } : file)
     : previewPedalNamFiles ?? [], [catalog, previewPedalNamFiles]);
   const primaryCompatibility = useMemo(
-    () => namCompatibility(catalog, loop1Parts.pedalStack, loop1Parts.ampInStack, songAmpBypass),
+    () => namCompatibility(catalog, loop1Parts.pedalStack, loop1Parts.ampInStack, stageBypassed(songAmpBypass, 'nam')),
     [catalog, loop1Parts, songAmpBypass],
   );
   const secondaryCompatibility = useMemo(
-    () => namCompatibility(catalog, loop2Parts.pedalStack, loop2Parts.ampInStack, songAmpBypass),
+    () => namCompatibility(catalog, loop2Parts.pedalStack, loop2Parts.ampInStack, stageBypassed(songAmpBypass, 'nam')),
     [catalog, loop2Parts, songAmpBypass],
   );
   const namBypassFor = useCallback((loop: LoopId, pedal?: Pedal | null) => pedal
@@ -3630,7 +3631,7 @@ export function VirtualLoopEditor({
   });
   const toggleLoopAmpStageEnabled = useCallback(async (loopId: LoopId, stage: AmpStageId) => {
     const amp = (loopId === 'loop1' ? loop1Parts : loop2Parts).ampInStack;
-    if (songAmpBypass || !canEditLoop(loopId) || !amp) return;
+    if (stageBypassed(songAmpBypass, stage) || !canEditLoop(loopId) || !amp) return;
     const config = normaliseStageConfig(amp.metadata);
     if (!virtualAmpStagePresent(stage, config)) return;
     const enableAmp = Boolean(isBankEditor && amp.enabled === false && amp.instanceId);
@@ -4542,7 +4543,7 @@ export function VirtualLoopEditor({
     const routeColor = VIRTUAL_LOOP_COLORS[isLoop1 ? 1 : 2];
     const outputSource = outputSources[output];
     const amp = parts.ampInStack ?? buildDefaultAmpInstance(loopId);
-    const ampPreview = songAmpBypass ? { ...amp, enabled: false } : amp;
+    const ampPreview = previewJamAmp(amp, songAmpBypass);
     const rowLabel = isLoop1 ? 'VL-1' : 'VL-2';
     const soloDimmed = soloedLoop !== null && soloedLoop !== loopId;
 
@@ -4698,7 +4699,7 @@ export function VirtualLoopEditor({
   };
 
   const selectedAmp = (selectedLoop === 'loop1' ? loop1Parts : loop2Parts).ampInStack ?? buildDefaultAmpInstance(selectedLoop);
-  const selectedAmpPreview = songAmpBypass ? { ...selectedAmp, enabled: false } : selectedAmp;
+  const selectedAmpPreview = previewJamAmp(selectedAmp, songAmpBypass);
   const isDrawerOpen = focusedAmpLoop === null && !isPedalDetailOpen && drawerHeight === 1;
   const isLibraryPointerDragActive = pointerDragVisual?.kind === 'library' || pointerDragVisual?.kind === 'amp-library';
   const isDrawerVisible = isDrawerOpen && !isLibraryPointerDragActive;
@@ -4772,7 +4773,7 @@ export function VirtualLoopEditor({
       return composeVirtualStack(virtualPedalsFromSlots(pedals), parts.ampInStack, parts.ampUtilityPedal, parts.inputGate);
     };
     return <Tone3000LoopBrowser songAmpBypass={songAmpBypass} initialMyCaptures={toneTarget.kind === 'pedal' && toneTarget.myCaptures} loop={loopId} kind={toneTarget.kind === 'amp' ? toneTarget.stage : isInlineIr(toneTarget.pedal) ? 'ir' : 'nam'}
-      destination={toneTarget.kind} canAudition={runtimeEnabled && loopOn && (toneTarget.kind === 'amp' ? !songAmpBypass : !effectsLoopBypass.bypassed[loopId])}
+      destination={toneTarget.kind} canAudition={runtimeEnabled && loopOn && (toneTarget.kind === 'amp' ? !stageBypassed(songAmpBypass, toneTarget.stage) : !effectsLoopBypass.bypassed[loopId])}
       makeStack={makeStack} onClose={() => { setToneTarget(null); libraryPlacementInProgressRef.current = false; }}
       onCommit={async stack => {
         if (runtimeEnabled) {
@@ -4809,7 +4810,7 @@ export function VirtualLoopEditor({
   const profileStatus = (songAmpBypass || (!isBankEditor && profileWarnings.length > 0)) && (
     <div data-virtual-mode-hint className={`pointer-events-none text-center leading-tight text-[#ececec] ${singleLoopBoard
       ? 'shrink-0 px-4 pb-2 text-[clamp(22px,1.85vw,32px)]' : 'absolute inset-x-4 bottom-16 z-10 text-lg'}`} role="status">
-      {songAmpBypass && <div>Amp stacks bypassed for this song</div>}
+      {songAmpBypass && <div>{bypassNotice(songAmpBypass)}</div>}
       {!isBankEditor && profileWarnings.map(message => <div key={message}>{message}</div>)}
     </div>
   );
@@ -4825,12 +4826,12 @@ export function VirtualLoopEditor({
     return <><FocusMode channel={loopId === 'loop1' ? 'left' : 'right'} metersEnabled={runtimeEnabled} chainNavigation={chainNavigation}
       title={summary || (stage === 'nam' ? 'NAM Amp' : stage === 'head' ? 'Amp' : 'Cab')}
       summary={`Virtual Loop ${loopId === 'loop1' ? '1' : '2'} · ${stage === 'ir' ? 'cab' : 'amp'} controls`}
-      enabled={!songAmpBypass && config[stage].enabled} busy={ampController.busy(loopId, stage)}
+      enabled={!stageBypassed(songAmpBypass, stage) && config[stage].enabled} busy={ampController.busy(loopId, stage)}
       soloAction={soloNavigationItem}
       mixerAction={mixerNavigationItem}
-      onToggleEnabled={songAmpBypass ? undefined : () => toggleLoopAmpStageEnabled(loopId, stage)} onBack={handleEditorBack}>
+      onToggleEnabled={stageBypassed(songAmpBypass, stage) ? undefined : () => toggleLoopAmpStageEnabled(loopId, stage)} onBack={handleEditorBack}>
       {stage === 'nam' && namMode === 'single' && <p className="sr-only">{profileSummary}</p>}
-      {songAmpBypass && <p role="status" className="text-center">Amp stacks bypassed for this song</p>}
+      {songAmpBypass && <p role="status" className="text-center">{bypassNotice(songAmpBypass)}</p>}
       <AmpStageFocusControls singleNam={namMode === 'single'} loopId={loopId} namSlot={namLibraryOpen ? drawerTarget.namSlot : namSlot}
         registerNamDropTarget={node => registerPointerDropSlot(loopId, -1, node, namLibraryOpen && !ampController.busy(loopId, stage), 'nam')}
         namDropTargetActive={pointerDragVisual?.targetKey === `${loopId}:amp:nam`} onNamSlotChange={namSlot => setFocusedAmp(current => current ? { ...current, namSlot } : current)} namFiles={ampController.namFiles} irFiles={ampController.irFiles} amp={amp} stage={stage} runtimeEnabled={runtimeEnabled && !namLibraryOpen} busy={ampController.busy(loopId, stage)}
