@@ -5,6 +5,7 @@ import type { Pedal } from '../../src/components/views/models/virtual-stack/type
 const api = vi.hoisted(() => ({
   subscribeFootswitchEvents: vi.fn(() => () => {}),
   subscribeExpressionEvents: vi.fn(() => () => {}),
+  subscribeControlStatus: vi.fn(() => () => {}),
   sendPresetMidi: vi.fn(async () => ({ ok: true })),
   activatePresetScene: vi.fn(async () => ({ ok: true })),
   applyFirmwareRoute: vi.fn(async () => ({ ok: true })),

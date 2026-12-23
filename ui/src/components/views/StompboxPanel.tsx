@@ -141,7 +141,7 @@ function MiniBoard({ mode, busy, send, holdMs }: PanelProps) {
         </div>
         <RoutingCircle highContrast value={prototypeOutputLabel(source)} footswitchId={'stomp-output-' + output}
           controlLabel="" detailLabel="" outlineColor={prototypeOutputColor(source)}
-          ariaLabel={`${side} output source ${source}. Select next source`}
+          ariaLabel={`${side} Output Source ${source}. Select Next Source`}
           onClick={busy ? undefined : () => send({ settings: { outputs: nextOutputSourceRouting(outputs, output) } })} />
         <span className="ml-2 w-12 text-center text-base text-white/70">{side}</span>
       </div>;

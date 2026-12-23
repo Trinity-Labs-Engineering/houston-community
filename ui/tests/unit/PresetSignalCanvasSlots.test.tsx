@@ -273,7 +273,7 @@ describe('PresetSignalCanvas loop slots', () => {
     expect(container.querySelector('[data-footswitch-nav-id="preset-output-swap"]')).toBeNull();
 
     const leftDestination = screen.getByRole('button', {
-      name: 'Left Output Source MIX. Select next source',
+      name: 'Left Output Source MIX. Select Next Source',
     });
     expect(leftDestination.textContent).toBe('MIX');
     fireEvent.click(leftDestination);
@@ -289,7 +289,7 @@ describe('PresetSignalCanvas loop slots', () => {
       />,
     );
     expect(screen.getByRole('button', {
-      name: 'Right Output Source MIX. Select next source',
+      name: 'Right Output Source MIX. Select Next Source',
     }).textContent).toBe('MIX');
     expect(container.querySelector('[data-footswitch-nav-id="preset-fixed-stereo"]')).toBeTruthy();
   });
@@ -475,8 +475,8 @@ describe('PresetSignalCanvas loop slots', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Left Output Source L. Select next source' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Right Output Source R. Select next source' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Left Output Source L. Select Next Source' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Right Output Source R. Select Next Source' }));
 
     expect(onCycleOutput.mock.calls).toEqual([[1], [2]]);
   });

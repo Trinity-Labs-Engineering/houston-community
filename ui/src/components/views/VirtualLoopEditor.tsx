@@ -4682,7 +4682,7 @@ export function VirtualLoopEditor({
         <div className="flex items-center justify-center" style={{ gridColumn: 5 + (slotCount * 2) }}>
           <RoutingCircle
             value={virtualOutputSourceLabel(outputSource)}
-            ariaLabel={`${output === 1 ? 'Left' : 'Right'} output source ${outputSource}. Select next source`}
+            ariaLabel={`${output === 1 ? 'Left' : 'Right'} Output Source ${outputSource}. Select Next Source`}
             controlLabel="OUT"
             detailLabel={output === 1 ? 'LEFT' : 'RIGHT'}
             outlineColor={virtualOutputSourceColor(outputSource)}

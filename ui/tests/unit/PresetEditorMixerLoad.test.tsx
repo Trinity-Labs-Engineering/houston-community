@@ -7,6 +7,7 @@ const virtualEditor = vi.hoisted(() => ({ props: null as any }));
 const api = vi.hoisted(() => ({
   subscribeFootswitchEvents: vi.fn(() => () => {}),
   subscribeExpressionEvents: vi.fn(() => () => {}),
+  subscribeControlStatus: vi.fn(() => () => {}),
   sendPresetMidi: vi.fn(),
   setMixerStripSolo: vi.fn(async () => ({ ok: true })),
   setMixerStripMute: vi.fn(async () => ({ ok: true })),
@@ -139,9 +140,11 @@ describe('preset editor initial runtime activation', () => {
       inputRouting: { A: 2, B: 1 }, outputRouting: { A: 'MIX', B: 'MIX' },
     }), 'firmware'));
     const routeCalls = api.applyFirmwareRoute.mock.calls.length;
-    expect(screen.queryByRole('button', { name: 'Swap Left and Right Output Sources' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Swap Left and Right Output Sources' }));
+    expect(screen.getByText('Outputs Are Fixed to MIX')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Got It' }));
     expect(screen.queryByRole('button', { name: 'Use L6 and L7 as one stereo loop' })).toBeNull();
-    for (const name of ['Left Output Source MIX. Select next source', 'Right Output Source MIX. Select next source']) {
+    for (const name of ['Left Output Source MIX. Select Next Source', 'Right Output Source MIX. Select Next Source']) {
       fireEvent.click(screen.getByRole('button', { name }));
       expect(screen.getByText('Outputs Are Fixed to MIX')).toBeTruthy();
       fireEvent.click(screen.getByRole('button', { name: 'Got It' }));
@@ -223,10 +226,10 @@ describe('preset editor initial runtime activation', () => {
     }), 'firmware'));
     expect(screen.queryByRole('button', { name: /Move Chorus/ })).toBeNull();
     expect(screen.getByRole('button', { name: /Move Drive/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Left Output Source MIX. Select next source' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Left Output Source MIX. Select Next Source' })).toBeTruthy();
     expect(editor.container.querySelector('[data-footswitch-nav-id="preset-fixed-stereo"]')).toBeNull();
-    expect(editor.container.querySelector('[data-footswitch-nav-id="preset-fixed-l6"]')).toBeTruthy();
-    expect(editor.container.querySelector('[data-footswitch-nav-id="preset-fixed-l7"]')).toBeTruthy();
+    expect(editor.container.querySelector('[data-footswitch-nav-id="preset-fixed-l6"]')).toBeNull();
+    expect(editor.container.querySelector('[data-footswitch-nav-id="preset-fixed-l7"]')).toBeNull();
     await waitFor(() => expect(api.saveSessionSnapshot).toHaveBeenCalled(), { timeout: 5000 });
     await waitFor(() => expect(api.saveSessionSnapshot.mock.calls.at(-1)?.[0]?.preset?.metadata?.ui_state?.path_b_mode).toBe('choose'), { timeout: 5000 });
     const saved = api.saveSessionSnapshot.mock.calls.at(-1)![0];
@@ -370,7 +373,7 @@ describe('preset editor initial runtime activation', () => {
       ],
     }), 'firmware'));
     expect(screen.getByRole('button', { name: 'Add Parallel Bus B' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Left Output Source MIX. Select next source' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Left Output Source MIX. Select Next Source' })).toBeTruthy();
   });
 
 });

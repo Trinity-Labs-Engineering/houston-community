@@ -16,11 +16,11 @@ for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 60
     await expect(page.locator('[data-footswitch-nav-id="preset-fixed-l6"]')).toBeVisible();
     await expect(page.locator('[data-footswitch-nav-id="preset-fixed-l7"]')).toBeVisible();
     await expect(page.locator('[data-footswitch-nav-id="preset-output-swap"]')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Left Output Source MIX. Select next source' })).toBeAttached();
-    await expect(page.getByRole('button', { name: 'Right Output Source MIX. Select next source' })).toBeAttached();
+    await expect(page.getByRole('button', { name: 'Left Output Source MIX. Select Next Source' })).toBeAttached();
+    await expect(page.getByRole('button', { name: 'Right Output Source MIX. Select Next Source' })).toBeAttached();
     await add.scrollIntoViewIfNeeded();
     await page.screenshot({ path: `/tmp/preset-single-${viewport.width}.png` });
-    await page.getByRole('button', { name: 'Left Output Source MIX. Select next source' }).click();
+    await page.getByRole('button', { name: 'Left Output Source MIX. Select Next Source' }).click();
     await expect(page.getByRole('alertdialog')).toBeVisible();
     await page.screenshot({ path: `/tmp/preset-explanation-${viewport.width}.png` });
     await page.getByRole('button', { name: 'Got It' }).click();

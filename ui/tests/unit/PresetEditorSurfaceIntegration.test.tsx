@@ -13,6 +13,7 @@ const surface = vi.hoisted(() => ({ props: null as ComponentProps<typeof Virtual
 const api = vi.hoisted(() => ({
   subscribeFootswitchEvents: vi.fn(() => () => {}),
   subscribeExpressionEvents: vi.fn(() => () => {}),
+  subscribeControlStatus: vi.fn(() => () => {}),
   sendPresetMidi: vi.fn(async () => ({ ok: true })),
   activatePresetScene: vi.fn(async () => ({ ok: true })),
   getVirtualPedalLibrary: vi.fn(async () => ({ ok: true, virtualPedals: [] })),
@@ -467,7 +468,7 @@ describe('live prototype backend integration', () => {
     await openEditor();
     fireEvent.click(screen.getByRole('button', { name: 'Path A input 1. Select next input' }));
     await waitFor(() => expect(api.applyFirmwareRoute.mock.calls.at(-1)![0].inputRouting.A).toBe(2));
-    fireEvent.click(screen.getByRole('button', { name: 'Left Output Source BUSA. Select next source' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Left Output Source BUSA. Select Next Source' }));
     await waitFor(() => {
       const route = api.applyFirmwareRoute.mock.calls.at(-1)![0];
       expect(outputSourcesForRouting(route.outputRouting, route.outputBasePair)).toEqual({ 1: 'MIX', 2: 'BUSB' });

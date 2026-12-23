@@ -1401,7 +1401,7 @@ export function PresetSignalCanvas({
           <div className="z-20 flex items-center justify-center" style={{ gridColumn: 17, gridRow: 1 }}>
             <RoutingCircle
               value={outputSourceLabel(outputSources[1])}
-              ariaLabel={`Left Output Source ${outputSourceLabel(outputSources[1])}. Select next source`}
+              ariaLabel={`Left Output Source ${outputSourceLabel(outputSources[1])}. Select Next Source`}
               controlLabel="OUT"
               detailLabel="LEFT"
               outlineColor={outputSources[1] === 'MIX' ? MIX_SIGNAL_COLOR : outputSources[1] === 'BUSA' ? PATH_A_SIGNAL_COLOR : PATH_B_SIGNAL_COLOR}
@@ -1430,7 +1430,7 @@ export function PresetSignalCanvas({
               <div className="z-20 flex items-center justify-center" style={{ gridColumn: 17, gridRow: 3 }}>
                 <RoutingCircle
                   value={outputSourceLabel(outputSources[2])}
-                  ariaLabel={`Right Output Source ${outputSourceLabel(outputSources[2])}. Select next source`}
+                  ariaLabel={`Right Output Source ${outputSourceLabel(outputSources[2])}. Select Next Source`}
                   controlLabel="OUT"
                   detailLabel="RIGHT"
                   outlineColor={outputSources[2] === 'MIX' ? MIX_SIGNAL_COLOR : outputSources[2] === 'BUSA' ? PATH_A_SIGNAL_COLOR : PATH_B_SIGNAL_COLOR}

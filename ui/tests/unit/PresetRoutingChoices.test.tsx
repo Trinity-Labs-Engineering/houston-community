@@ -2,12 +2,9 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PresetTemplatePicker } from '../../src/components/views/models/preset-editor/PresetTemplatePicker';
-import {
-  PATH_A_SIGNAL_COLOR,
-  PATH_B_SIGNAL_COLOR,
-} from '../../src/components/views/models/preset-editor/PresetSignalCanvas';
 import { VirtualOnlyEditor } from '../../src/components/views/VirtualOnlyEditor';
 import { DEFAULT_APP_THEME } from '../../src/lib/appTheme';
+import { VIRTUAL_LOOP_COLORS } from '../../src/lib/themeColorChoices';
 import {
   firmwareRouteStateFromEditorState,
   firmwareRouteStateFromPresetPayload,
@@ -172,12 +169,17 @@ describe('preset routing choices', () => {
     ));
     expect(loop1Connectors.length).toBeGreaterThan(0);
     expect(loop2Connectors.length).toBeGreaterThan(0);
-    expect(loop1Connectors.every(
-      (connector) => connector.getAttribute('data-signal-connector-color') === PATH_A_SIGNAL_COLOR,
-    )).toBe(true);
-    expect(loop2Connectors.every(
-      (connector) => connector.getAttribute('data-signal-connector-color') === PATH_B_SIGNAL_COLOR,
-    )).toBe(true);
+    for (const [loop, connectors, color] of [
+      ['loop1', loop1Connectors, VIRTUAL_LOOP_COLORS[1]],
+      ['loop2', loop2Connectors, VIRTUAL_LOOP_COLORS[2]],
+    ] as const) {
+      const row = container.querySelector<HTMLElement>(`[data-virtual-only-signal-row="${loop}"]`)!;
+      expect(row.style.getPropertyValue('--bypass-signal-color')).toBe(color);
+      expect(connectors.every((connector) => {
+        const connectorColor = connector.getAttribute('data-signal-connector-color');
+        return connectorColor === color || connectorColor === 'var(--bypass-signal-color)';
+      })).toBe(true);
+    }
     const mixerInputPaths = Array.from(container.querySelectorAll<SVGPathElement>(
       '[data-virtual-only-dual-editor] [data-signal-wire-kind="orthogonal"]',
     ));
@@ -207,8 +209,8 @@ describe('preset routing choices', () => {
     await waitFor(() => expect(onSolo).toHaveBeenCalledWith('loop1', true));
     const activeSolo = screen.getByRole('button', { name: 'Stop Soloing VL-1' });
     expect(activeSolo.getAttribute('aria-pressed')).toBe('true');
-    expect(activeSolo.style.backgroundColor).toBe('rgb(251, 191, 36)');
-    expect(activeSolo.style.color).toBe('rgb(32, 32, 32)');
+    expect(activeSolo.style.backgroundColor).toBe('rgb(241, 80, 37)');
+    expect(activeSolo.style.color).toBe('var(--app-surface)');
     expect(activeSolo.querySelector('[data-nav-active-indicator]')).toBeNull();
     const loop2Row = container.querySelector('[data-virtual-only-signal-row="loop2"]')!;
     expect(loop2Row.querySelector('[data-solo-dimmed="true"] [data-virtual-pedal-artwork]')?.getAttribute('style')).toContain('opacity: 0.5');
@@ -234,7 +236,7 @@ describe('preset routing choices', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'VL-1 input 1. Select next input' }));
     fireEvent.click(screen.getByRole('button', { name: 'Open Mixer' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Right Output Source BUSB. Select next source' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Right Output Source BUSB. Select Next Source' }));
     expect(onCycleInput).toHaveBeenCalledWith('A');
     expect(onOpenMixer).toHaveBeenCalledOnce();
     expect(onCycleOutput).toHaveBeenCalledWith(2);

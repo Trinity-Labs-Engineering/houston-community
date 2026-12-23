@@ -317,7 +317,7 @@ export function PrototypeSignalCanvas({ guidance, splits, containerRef, slotsA, 
         style={{ left: outputX - PROTOTYPE_CHAIN_WIDTH / 2, top: 0, height }}>
         <div className="prototype-routing-control" data-prototype-output={channel} style={{ left: (PROTOTYPE_CHAIN_WIDTH - 108) / 2, top: channel === 'L' ? 0 : height - 108 }}>
           <RoutingCircle highContrast value={prototypeOutputLabel(outputSourceForChannel(channel))}
-            ariaLabel={`${channel === 'L' ? 'Left' : 'Right'} output source ${controlledOutputs ? outputSourceForChannel(channel) : prototypeOutputLabel(outputSourceForChannel(channel))}. Select next source`}
+            ariaLabel={`${channel === 'L' ? 'Left' : 'Right'} Output Source ${controlledOutputs ? outputSourceForChannel(channel) : prototypeOutputLabel(outputSourceForChannel(channel))}. Select Next Source`}
             controlLabel="OUT" detailLabel={channel === 'L' ? 'LEFT' : 'RIGHT'} labelSide="left"
             outlineColor={prototypeOutputColor(outputSourceForChannel(channel))}
             pressed={outputSourceForChannel(channel) === 'MIX'}

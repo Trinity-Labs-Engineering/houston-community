@@ -320,8 +320,8 @@ test.describe('Stompbox', () => {
     const route = await live();
     expect(route.busBSlots).toEqual([2]);
     expect(route.mixerTargets).toContainEqual(expect.objectContaining({ bus: 'b', mute: false }));
-    await page.getByRole('button', { name: /Left output source MIX/ }).tap();
-    await expect(page.getByRole('button', { name: /Left output source BUSA/ })).toBeEnabled();
+    await page.getByRole('button', { name: /Left Output Source MIX/ }).tap();
+    await expect(page.getByRole('button', { name: /Left Output Source BUSA/ })).toBeEnabled();
     const v1 = page.getByRole('button', { name: /Virtual Loop 1, Bus A Pre/ });
     await v1.dragTo(page.locator('[data-insert="B-mid"]'));
     const moved = page.getByRole('button', { name: /Virtual Loop 1, Bus B Mid/ });

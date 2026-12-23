@@ -107,7 +107,7 @@ describe('physical power button Home popup', () => {
     pressPower();
     fireEvent.click(screen.getByRole('button', { name: action === 'close' ? 'Launchpad' : action === 'shutdown' ? 'Shut Down' : label }));
     expect(runSystemAction).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: action === 'close' ? 'Go Back' : 'Cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Go Back' }));
     expect(runSystemAction).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: action === 'close' ? 'Launchpad' : action === 'shutdown' ? 'Shut Down' : label }));
     fireEvent.click(screen.getByRole('button', { name: label }));
