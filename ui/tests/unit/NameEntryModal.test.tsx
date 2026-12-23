@@ -22,7 +22,7 @@ describe('NameEntryModal', () => {
     );
 
     const dialog = getByRole('dialog', { name: 'Create Setlist' });
-    expect(dialog.style.backgroundColor).toBe('rgb(241, 80, 37)');
+    expect(dialog.style.backgroundColor).toBe('var(--app-surface)');
 
     fireEvent.click(getByRole('button', { name: 'Select create setlist colour 2' }));
     fireEvent.click(getByRole('button', { name: 'Create' }));
