@@ -24,7 +24,7 @@ function Harness() {
   return <main style={{ height: '100vh', background: 'var(--app-surface)', color: 'var(--app-text-primary)' }}>
     <button onClick={() => window.dispatchEvent(new Event('houston:home-button'))}>Physical power press</button>
     <p role="status">{destination}</p>
-    <HomePopup onNavigate={setDestination} />
+    <HomePopup onNavigate={setDestination} confirmNavigation={new URLSearchParams(location.search).has('confirm')} />
   </main>;
 }
 createRoot(document.getElementById('root')!).render(<Harness />);

@@ -7,13 +7,13 @@
   color: #f8f8f8; box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, .55); text-align: center;
 }
 .power-confirmation-standalone { position: fixed; left: 50%; top: 50%; z-index: 381; transform: translate(-50%, -50%); }
-.power-confirmation-heading { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(1.2rem, 2.8vw, 2rem); }
-.power-confirmation-heading > svg { width: clamp(2.7rem, 6vh, 4.25rem); height: clamp(2.7rem, 6vh, 4.25rem); color: #f15025; }
+.power-confirmation-heading { --confirmation-icon-size: clamp(2.7rem, 9vh, 4rem); position: relative; min-height: var(--confirmation-icon-size); padding-inline: calc(var(--confirmation-icon-size) + 1rem); }
+.power-confirmation-heading > svg { position: absolute; top: 0; left: 0; width: var(--confirmation-icon-size); height: var(--confirmation-icon-size); color: var(--confirmation-accent, #f15025); }
 .power-confirmation-heading h2 { margin: 0; font-size: clamp(1.65rem, min(5.2vw, 8.5vh), 3.3rem); line-height: 1.04; text-wrap: balance; }
 .power-confirmation-heading p { margin: .35rem 0 0; color: rgba(248, 248, 248, .68); font-size: clamp(1.05rem, min(2.4vw, 3.8vh), 1.7rem); font-weight: 700; line-height: 1.4; }
 .power-confirmation-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .power-confirmation-actions button { min-height: 5.6rem; padding: .75rem 1rem; border: 1px solid transparent; border-radius: .95rem; color: #fff; font: inherit; font-size: clamp(1.5rem, 6vh, 2.4rem); font-weight: 850; line-height: 1.15; cursor: pointer; touch-action: manipulation; }
 .power-confirmation-actions .power-confirmation-cancel { border: 3px solid #fff; background: #121212; }
-.power-confirmation-actions .power-confirmation-primary { background: #f15025; border-color: #f15025; }
+.power-confirmation-actions .power-confirmation-primary { background-color: var(--confirmation-accent, #f15025); background-image: none; border-color: var(--confirmation-accent, #f15025); color: #080808; }
 .power-confirmation-actions .power-confirmation-danger { background: #e63946; border-color: #e63946; }
 .power-confirmation-actions button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }

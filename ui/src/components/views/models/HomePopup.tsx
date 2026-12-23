@@ -26,7 +26,7 @@ const homeAccents = {
   close: MANAGER_HOME_PRESENTATION.preset,
 };
 function accentStyle(action: keyof typeof homeAccents): CSSProperties {
-  return { '--home-accent': homeAccents[action].primaryAccent } as CSSProperties;
+  return { '--home-accent': homeAccents[action].primaryAccent, '--confirmation-accent': homeAccents[action].primaryAccent } as CSSProperties;
 }
 const destinations = [
   { id: 'pedalboard', title: 'My Pedalboard', detail: 'Your pedals & connections', icon: SlidersHorizontal },
@@ -58,7 +58,6 @@ export function HomePopup({ onNavigate, onOpenSetlist, onOpenChange, unreadCaptu
   const setlistSwipeStart = useRef<{ pointerId: number; x: number; y: number } | null>(null);
   const suppressSetlistClick = useRef(false);
   const power = pending === 'shutdown' || pending === 'restart' || pending === 'close' ? pending : null;
-  const confirmDevicePower = power === 'shutdown' || power === 'restart';
 
   useEffect(() => { onOpenChange?.(open); }, [open, onOpenChange]);
 
@@ -203,42 +202,31 @@ export function HomePopup({ onNavigate, onOpenSetlist, onOpenChange, unreadCaptu
 
   return <Dialog.Root open={open} onOpenChange={changeOpen}>
     <Dialog.Portal>
-      <Dialog.Overlay className={confirmDevicePower ? "home-popup-overlay power-confirmation-overlay" : "home-popup-overlay"} />
-      <Dialog.Content className={confirmDevicePower ? "home-popup power-confirmation" : "home-popup"} data-home-popup data-home-view={pending ? 'confirmation' : 'shortcuts'} style={accentStyle(pending ?? 'preset')}
+      <Dialog.Overlay className={pending ? "home-popup-overlay power-confirmation-overlay" : "home-popup-overlay"} />
+      <Dialog.Content className={pending ? "home-popup power-confirmation" : "home-popup"} data-home-popup data-home-view={pending ? 'confirmation' : 'shortcuts'} style={accentStyle(pending ?? 'preset')}
         onCloseAutoFocus={event => { event.preventDefault(); previousFocus.current?.focus(); }}
         onEscapeKeyDown={event => { if (busyRef.current) event.preventDefault(); }}
         onInteractOutside={event => { if (busyRef.current || pending) event.preventDefault(); }}>
-        {confirmDevicePower ? <>
+        {pending ? <>
           <div className="power-confirmation-heading">
-            {power === 'shutdown' ? <Power aria-hidden="true" /> : <RotateCcw aria-hidden="true" />}
+            {power === 'shutdown' ? <Power aria-hidden="true" /> : power === 'restart' ? <RotateCcw aria-hidden="true" /> : power === 'close' ? <LayoutGrid aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}
             <div>
-              <Dialog.Title>{busy ? (power === 'shutdown' ? 'Shutting Down…' : 'Restarting…') : (power === 'shutdown' ? 'Shut Down Artemis?' : 'Restart Artemis?')}</Dialog.Title>
-              <Dialog.Description>{busy ? 'One moment. Artemis is taking care of it.' : power === 'shutdown' ? 'Artemis will safely shut down. Any unsaved work will be lost.' : 'Artemis will restart. Any unsaved work will be lost.'}</Dialog.Description>
+              <Dialog.Title>{busy ? (power === 'shutdown' ? 'Shutting Down…' : power === 'restart' ? 'Restarting…' : 'Opening Launchpad…') : power === 'shutdown' ? 'Shut Down Artemis?' : power === 'restart' ? 'Restart Artemis?' : power === 'close' ? 'Return to Launchpad?' : 'Leave This Screen?'}</Dialog.Title>
+              <Dialog.Description>{busy ? 'One moment. Artemis is taking care of it.' : power === 'shutdown' ? 'Artemis will safely shut down. Any unsaved work will be lost.' : power === 'restart' ? 'Artemis will restart. Any unsaved work will be lost.' : power === 'close' ? 'Houston will close. Save any changes before you leave.' : 'Save any changes before leaving, or continue without saving.'}</Dialog.Description>
             </div>
           </div>
           {error && <p className="home-popup-error" role="alert">{error}</p>}
-          {busy ? <p role="status" className="home-popup-progress">{power === 'shutdown' ? 'Shutting down Artemis safely…' : 'Restarting Artemis…'}</p> : <div className="power-confirmation-actions">
-            <button type="button" className="power-confirmation-cancel" onClick={() => { setPending(null); setError(''); }}>Cancel</button>
-            <button type="button" className={power === 'shutdown' ? 'power-confirmation-danger' : 'power-confirmation-primary'} onClick={() => void confirm()}>{power === 'shutdown' ? 'Shut Down' : 'Restart'}</button>
+          {busy ? <p role="status" className="home-popup-progress">{power === 'shutdown' ? 'Shutting down Artemis safely…' : power === 'restart' ? 'Restarting Artemis…' : 'Returning to Launchpad…'}</p> : <div className="power-confirmation-actions">
+            <button type="button" className="power-confirmation-cancel" onClick={() => { setPending(null); setError(''); }}>Go Back</button>
+            <button type="button" className="power-confirmation-primary" onClick={() => void confirm()}>{power ? translate(powerLabels[power]) : 'Continue Without Saving'}</button>
           </div>}
         </> : <>
         <header className="home-popup-header">
           <span className="home-popup-mark"><House aria-hidden="true" /></span>
-          <div>
-            <Dialog.Title>{pending ? busy ? (power === 'shutdown' ? 'Shutting Down…' : power === 'restart' ? 'Restarting…' : 'Opening Launchpad…') : power ? `${translate(powerLabels[power])}?` : 'Leave This Screen?' : 'Home'}</Dialog.Title>
-            <Dialog.Description>{pending ? busy ? 'One moment. Artemis is taking care of it.' : power === 'close' ? 'Houston will close. Save any changes before you leave.' : power ? 'Any unsaved work will be lost. Ready to continue?' : 'Save any changes before leaving, or continue without saving.' : 'Where would you like to go?'}</Dialog.Description>
-          </div>
-          {!pending && <HomeBrightnessControl />}
-          <Dialog.Close className="home-popup-close" aria-label="Close Home" disabled={busy}><X aria-hidden="true" /></Dialog.Close>
+          <div><Dialog.Title>Home</Dialog.Title><Dialog.Description>Where would you like to go?</Dialog.Description></div>
+          <HomeBrightnessControl />
+          <Dialog.Close className="home-popup-close" aria-label="Close Home"><X aria-hidden="true" /></Dialog.Close>
         </header>
-        {pending ? <div className="home-popup-confirm">
-          <div className="home-popup-confirm-symbol" aria-hidden="true">{power === 'shutdown' ? <Power /> : power === 'restart' ? <RotateCcw /> : <ArrowRight />}</div>
-          {error && <p className="home-popup-error" role="alert">{error}</p>}
-          {busy ? <p role="status" className="home-popup-progress">{power === 'shutdown' ? 'Shutting down Artemis safely…' : power === 'restart' ? 'Restarting Artemis…' : 'Returning to Launchpad…'}</p> : <div className="home-popup-confirm-actions">
-            <button type="button" onClick={() => { setPending(null); setError(''); }}>Go Back</button>
-            <button type="button" className="home-popup-primary" onClick={() => void confirm()}>{power ? translate(powerLabels[power]) : 'Continue Without Saving'}</button>
-          </div>}
-        </div> : <>
           <nav className="home-popup-grid" aria-label="Home shortcuts">
             {destinations.map(({ id, title, detail, icon: Icon }) => <button key={id} type="button" className={`home-popup-tile${id === 'setlist' ? ' home-popup-setlist-shortcut' : ''}`} data-destination={id} style={accentStyle(id)}
               aria-label={id === 'setlist' && selectedSetlist ? `Open setlist ${selectedSetlist.name}` : id === 'capture' && unreadCaptures ? `Capture, ${unreadCaptures} ready` : title}
@@ -258,7 +246,6 @@ export function HomePopup({ onNavigate, onOpenSetlist, onOpenChange, unreadCaptu
             <button type="button" style={accentStyle('shutdown')} onClick={() => setPending('shutdown')}><span className="home-popup-footer-icon"><Power aria-hidden="true" /></span><span>Shut Down</span></button>
           </footer>
           <p className="home-popup-hint">Tap any footswitch to return · Hold power for 3 seconds to shut down</p>
-        </>}
         </>}
       </Dialog.Content>
     </Dialog.Portal>

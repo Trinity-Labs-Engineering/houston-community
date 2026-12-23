@@ -1,5 +1,5 @@
 import * as AlertDialog from '@radix-ui/react-alert-dialog';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { CircleX, Power, RotateCcw } from 'lucide-react';
 import {
@@ -339,7 +339,7 @@ export function HomePowerControls({ navbarActionsTarget }: { navbarActionsTarget
       <AlertDialog.Root open={pendingPowerAction !== null} onOpenChange={open => { if (!open) setPendingPowerAction(null); }}>
         <AlertDialog.Portal>
           <AlertDialog.Overlay className="power-confirmation-overlay power-confirmation-standalone-overlay" />
-          <AlertDialog.Content className="power-confirmation power-confirmation-standalone">
+          <AlertDialog.Content className="power-confirmation power-confirmation-standalone" style={{ '--confirmation-accent': pendingPowerAction === 'shutdown' ? NAVBAR_ACTION_COLORS[0] : NAVBAR_ACTION_COLORS[2] } as CSSProperties}>
             <div className="power-confirmation-heading">
               {pendingPowerAction === 'shutdown' ? <Power aria-hidden="true" /> : <RotateCcw aria-hidden="true" />}
               <div>
@@ -353,7 +353,7 @@ export function HomePowerControls({ navbarActionsTarget }: { navbarActionsTarget
               <AlertDialog.Cancel className="power-confirmation-cancel">Cancel</AlertDialog.Cancel>
               <AlertDialog.Action
                 onClick={() => { if (pendingPowerAction) void handleSystemAction(pendingPowerAction); }}
-                className={pendingPowerAction === 'shutdown' ? 'power-confirmation-danger' : 'power-confirmation-primary'}
+                className="power-confirmation-primary"
               >
                 {pendingPowerAction === 'shutdown' ? 'Shut Down' : 'Restart'}
               </AlertDialog.Action>

@@ -15,7 +15,7 @@
   width: min(1280px, calc(100vw - 32px)); max-height: calc(100dvh - 24px);
   overflow-y: auto; padding: clamp(16px, 2vw, 32px); border-radius: clamp(32px, 3vw, 48px);
   border: 1px solid color-mix(in srgb, var(--home-text-primary) 16%, transparent);
-  background: linear-gradient(145deg, color-mix(in srgb, var(--home-surface-raised) 88%, transparent), color-mix(in srgb, var(--home-surface) 92%, transparent));
+  background: var(--home-surface);
   color: var(--home-text-primary); box-shadow: 0 32px 100px #0008, inset 0 1px 0 #ffffff18;
   font-family: inherit; animation: home-popup-fade 160ms ease-out;
 }

@@ -73,3 +73,44 @@ test('screen brightness can be adjusted without leaving Home', async ({ page }) 
   await expect(page.getByRole('dialog')).toBeVisible();
   expect(await page.evaluate(() => (window as any).__powerActions ?? [])).toEqual([]);
 });
+
+
+test('confirmations match their shortcut colours and retain their actions', async ({ page }) => {
+  await page.setViewportSize({ width: 1560, height: 720 });
+  await page.goto('/tests/browser/home-popup.html?confirm=1');
+  await page.getByRole('button', { name: 'Physical power press' }).click();
+  const dialog = page.getByRole('dialog');
+  for (const [shortcut, title, action] of [
+    ['Launchpad', 'Return to Launchpad?', 'Return to Launchpad'],
+    ['Restart', 'Restart Artemis?', 'Restart'],
+    ['Shut Down', 'Shut Down Artemis?', 'Shut Down'],
+    ['Open a Song', 'Leave This Screen?', 'Continue Without Saving'],
+  ]) {
+    const tile = dialog.getByRole('button', { name: shortcut, exact: true });
+    const colour = await tile.evaluate(element => getComputedStyle(element).backgroundColor);
+    await tile.tap();
+    await expect(dialog.getByRole('heading', { name: title, exact: true })).toBeVisible();
+    const confirm = dialog.getByRole('button', { name: action, exact: true });
+    await expect(confirm).toHaveCSS('background-color', colour);
+    await expect(dialog.locator('.power-confirmation-heading > svg')).toHaveCSS('color', colour);
+    const box = (await dialog.boundingBox())!;
+    const icon = (await dialog.locator('.power-confirmation-heading > svg').boundingBox())!;
+    expect(Math.abs((icon.x - box.x) - (icon.y - box.y))).toBeLessThan(1);
+    expect(icon.width).toBeGreaterThan(43.2);
+    const heading = (await dialog.getByRole('heading', { name: title, exact: true }).boundingBox())!;
+    const buttons = (await dialog.locator('.power-confirmation-actions').boundingBox())!;
+    expect(Math.abs((heading.x + heading.width / 2) - (buttons.x + buttons.width / 2))).toBeLessThan(1);
+    expect(icon.x + icon.width).toBeLessThanOrEqual(heading.x);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(720);
+    await dialog.getByRole('button', { name: 'Go Back' }).tap();
+  }
+  await dialog.getByRole('button', { name: 'Open a Song', exact: true }).tap();
+  await dialog.getByRole('button', { name: 'Continue Without Saving' }).tap();
+  await expect(page.getByRole('status')).toHaveText('song');
+  await page.getByRole('button', { name: 'Physical power press' }).click();
+  await dialog.getByRole('button', { name: 'Launchpad', exact: true }).tap();
+  await dialog.getByRole('button', { name: 'Return to Launchpad', exact: true }).tap();
+  await expect(dialog.getByRole('status')).toHaveText('Returning to Launchpad…');
+  expect(await page.evaluate(() => (window as any).__powerActions)).toEqual(['close']);
+});
