@@ -12,6 +12,19 @@ import { tempoTapHistory } from '../../src/lib/tempoSubdivisions';
 afterEach(() => vi.unstubAllGlobals());
 
 describe('modulation controls', () => {
+  it('round-trips Rotary speeds in RPM independently of the song clock', () => {
+    const rotary = VIRTUAL_PEDALS.find(p => p.id === 'mod-rotary')!;
+    expect(rotary.parameters).toEqual({ drum: 30, horn: 35, drive: .1, crossover: 800, wet_dry: 100 });
+    for (const motor of ['drum', 'horn']) {
+      expect(modulationControlIsLogarithmic(`rotary.${motor}`)).toBe(true);
+      expect(rotary.parameterDefs!.find(def => def.key === motor)?.pot_type).toBe('Pot');
+    }
+    const saved = serialiseVirtualStack([{
+      ...rotary, instanceId: 'rotary-1', parameters: { ...rotary.parameters, drum: 320, horn: 375 },
+    }]);
+    expect(hydrateVirtualStack(saved)[0].parameters).toEqual({ ...rotary.parameters, drum: 320, horn: 375 });
+  });
+
   it('gives slow sweeps useful knob travel while retaining native endpoint values', () => {
     expect(controlValue(.5, .1, 10, true)).toBeCloseTo(1);
     expect(controlValue(.5, 3, 360, true)).toBeCloseTo(32.86335);

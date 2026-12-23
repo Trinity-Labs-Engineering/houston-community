@@ -89,9 +89,10 @@ describe('virtual pedal drawer organisation', () => {
     ]);
   });
 
-  it('groups Modulation as Univibe, Ring Mod, Tremolo, Chorus, Phaser, then Flanger', () => {
+  it('groups Modulation as Univibe, Rotary, Ring Mod, Tremolo, Chorus, Phaser, then Flanger', () => {
     expect(visibleNames('mod')).toEqual([
       'Mono Univibe',
+      'Rotary',
       'Ring Modulator',
       'Tremolo',
       'Harmonic Tremolo',

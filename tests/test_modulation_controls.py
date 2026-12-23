@@ -42,7 +42,7 @@ class ModulationSceneTests(unittest.TestCase):
     def test_model_and_owner_changes_use_existing_scene_protocol(self):
         catalog = Pedalboard().get_virtual_pedal_library()
         scenes = []
-        for name in ("Mono Chorus", "Mono Flanger", "Mono Flanger Plus", "Mono Phaser", "Tremolo", "Harmonic Tremolo", "Phase 90", "Mono Univibe", "Ring Modulator"):
+        for name in ("Mono Chorus", "Mono Flanger", "Mono Flanger Plus", "Mono Phaser", "Tremolo", "Harmonic Tremolo", "Phase 90", "Mono Univibe", "Rotary", "Ring Modulator"):
             source = next(p for p in catalog if p["name"] == name)
             for owner in ("a", "b"):
                 pedal = deepcopy(source)

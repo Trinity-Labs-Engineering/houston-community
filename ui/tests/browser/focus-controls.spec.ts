@@ -492,3 +492,25 @@ test('touch swipes traverse the actual signal chain and protect parameter editor
   await expect(page.locator('[data-amp-focus]')).toBeVisible();
   await touch.detach();
 });
+
+test('Rotary has five working controls and independent drum and horn speeds', async ({ page }) => {
+  await page.goto('/tests/browser/harness.html?virtual-loop-drawer&empty-loop&artwork-pedal=mod-rotary');
+  await page.getByRole('button', { name: 'V1-1', exact: true }).tap();
+  const drawer = page.locator('[data-virtual-loop-library-drawer]');
+  await drawer.getByRole('button', { name: 'Modulation', exact: true }).tap();
+  await drawer.getByRole('button', { name: 'Add or drag Rotary', exact: true }).tap();
+  await page.getByRole('button', { name: 'Zoom controls' }).tap();
+  const artwork = page.locator('[data-pedal-focus-artwork]');
+  await expect(artwork.getByRole('slider')).toHaveCount(5);
+  await expect(artwork.getByRole('slider', { name: 'Drum (RPM)' })).toHaveAttribute('aria-valuetext', '30 RPM');
+  await expect(artwork.getByRole('slider', { name: 'Horn (RPM)' })).toHaveAttribute('aria-valuetext', '35 RPM');
+  for (const [key, label] of Object.entries({
+    drum: 'Drum (RPM)', horn: 'Horn (RPM)', drive: 'Drive', crossover: 'Crossover (Hz)', wet_dry: 'Mix',
+  })) {
+    const slider = artwork.getByRole('slider', { name: label, exact: true });
+    const original = await slider.getAttribute('aria-valuenow');
+    await touchDrag(page, slider, 0, key === 'wet_dry' ? 40 : -40);
+    await expect(slider).not.toHaveAttribute('aria-valuenow', original!);
+    await expect.poll(() => page.evaluate(() => (window as any).__focusHarness.commits.at(-1)?.parameter)).toBe(key);
+  }
+});
