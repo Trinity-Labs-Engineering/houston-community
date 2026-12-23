@@ -1,8 +1,13 @@
+import { ManagerDecisionDialog, useManagerDecision } from './models/manager/ManagerDecisionDialog';
+import { displayManagerName, songsUsingPreset } from './models/manager/managerReferences';
+import { ManagerInfoSwitcher } from './models/manager/ManagerInfoSwitcher';
+import { ManagerInfoGrid } from './models/manager/ManagerInfoGrid';
+import { ManagerWarningBand } from './models/manager/ManagerWarning';
 /**
  * Overview: This file defines part of the components/views/PresetManager.tsx module used by the app UI/runtime.
  */
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { AlertTriangle, Trash2, Folder } from 'lucide-react';
+import { CircuitBoard, Folder, SlidersHorizontal, Trash2 } from 'lucide-react';
 import {
   SongManager,
   type SongManagerLibrarySong,
@@ -42,6 +47,10 @@ interface Preset {
   name: string;
   bank: string;
   pedals: number;
+  realPedals: number | null;
+  virtualEffects: number | null;
+  virtualLoops: Array<{ id: number; position: string | null }> | null;
+  tags: string[];
   color: string;
   tag?: string;
   createdAt?: string;
@@ -105,6 +114,8 @@ interface ApiPreset {
   relativePath?: string;
   name: string;
   pedals?: number;
+  tags?: unknown;
+  managerSummary?: { realPedals?: unknown; virtualEffects?: unknown; virtualLoops?: unknown };
   createdAt?: string;
   creation_time?: string;
   color?: string;
@@ -210,6 +221,20 @@ function toPreset(source: ApiPreset, index: number): Preset {
         }];
       })
     : [];
+  const summary = source.managerSummary;
+  const realPedals = typeof summary?.realPedals === 'number' ? summary.realPedals : null;
+  const virtualEffects = typeof summary?.virtualEffects === 'number' ? summary.virtualEffects : null;
+  const virtualLoops = Array.isArray(summary?.virtualLoops)
+    ? summary.virtualLoops.flatMap((item: unknown) => {
+        if (!item || typeof item !== 'object') return [];
+        const loop = item as Record<string, unknown>;
+        if (loop.enabled !== true || (loop.id !== 1 && loop.id !== 2)) return [];
+        return [{ id: loop.id, position: typeof loop.position === 'string' ? loop.position : null }];
+      })
+    : null;
+  const tags = Array.isArray(source.tags)
+    ? source.tags.filter((value): value is string => typeof value === 'string' && Boolean(value.trim()))
+    : tag?.trim() ? [tag] : [];
   const bank = String.fromCharCode(65 + (index % 26));
 
   return {
@@ -218,7 +243,11 @@ function toPreset(source: ApiPreset, index: number): Preset {
     relativePath: presetRelativePath(source, index),
     name: source.name || `Preset ${index + 1}`,
     bank,
-    pedals: Number.isFinite(source.pedals) ? Number(source.pedals) : 0,
+    pedals: realPedals ?? 0,
+    realPedals,
+    virtualEffects,
+    virtualLoops,
+    tags,
     color: normaliseHexColor(
       colorFromMetadata,
       paletteColor('preset', hashColorIndex(source.path || source.id || source.name || String(index))),
@@ -238,7 +267,7 @@ function presetResourceWarning(issues: PresetResourceIssue[]): string {
   const inactive = issues.filter((issue) => issue.status === 'inactive');
   const parts: string[] = [];
   if (missing.length > 0) {
-    parts.push(`Missing ${missing.map((issue) => `${issue.kind === 'nam' ? 'NAM' : 'pedalboard'}: ${issue.name}`).join(', ')}`);
+    parts.push(`Missing ${missing.map((issue) => `${issue.kind === 'nam' ? 'NAM' : 'Pedalboard'}: ${issue.name}`).join(', ')}`);
   }
   if (inactive.length > 0) {
     parts.push(`Not active: ${inactive.map((issue) => issue.name).join(', ')}`);
@@ -271,6 +300,7 @@ export function PresetManager({
   modeRequest = null,
 }: PresetManagerProps) {
   const [presets, setPresets] = useState<Preset[]>([]);
+  const decision = useManagerDecision();
 
   const [sortBy, setSortBy] = useState<PresetManagerSortBy>('createdAt');
   const [sortDirection, setSortDirection] = useState<PresetManagerSortDirection>(
@@ -486,15 +516,29 @@ export function PresetManager({
     });
   };
 
+  const runWithPresetWarning = (preset: Preset, action: () => void) => {
+    if (!preset.resourceIssues.length) { action(); return; }
+    const boardIssues = preset.resourceIssues.filter((issue) => issue.kind === 'pedalboard');
+    const fileIssues = preset.resourceIssues.filter((issue) => issue.kind !== 'pedalboard');
+    const description = boardIssues.length
+      ? 'This Preset Was Set Up With A Different Saved Pedalboard Wiring'
+      : 'This Preset Needs A File That This Device No Longer Has';
+    const details = [
+      ...(boardIssues.length && fileIssues.length ? ['This Preset Needs A File That This Device No Longer Has'] : []),
+      ...preset.resourceIssues.map((issue) => `${issue.kind === 'pedalboard' ? 'Pedalboard' : issue.kind === 'nam' ? 'NAM' : 'File'}: ${issue.kind === 'pedalboard' ? issue.name : displayManagerName(issue.name)}${issue.status === 'inactive' ? ' (Not Active)' : ' (Missing)'}`),
+    ];
+    decision.warn(preset.name, description, details, action);
+  };
+
   const handleEditPreset = (preset: Preset) => {
     if (looperActive && !preset.looperEnabled) return;
-    onCreatePreset(preset.path);
+    runWithPresetWarning(preset, () => onCreatePreset(preset.path));
   };
 
   const handleActivatePreset = (preset: Preset) => {
     if (looperActive && !preset.looperEnabled) return;
     if (!deletingPresetPathsRef.current.has(preset.path)) {
-      onPresetActivate?.(preset);
+      runWithPresetWarning(preset, () => onPresetActivate?.(preset));
     }
   };
 
@@ -533,6 +577,16 @@ export function PresetManager({
       });
     });
   };
+  const requestDeletePreset = (preset: Preset) => {
+    if (deletingPresetPathsRef.current.has(preset.path)) return;
+    decision.remove(preset.name, 'Songs', () => handleDeletePreset(preset), async () => {
+      const api = await getApiClient();
+      if (!api) throw new Error('Backend unavailable');
+      const response = await api.loadSongLibrary();
+      if (!response.ok || !Array.isArray(response.songs)) throw new Error('Unable to load songs');
+      return songsUsingPreset(response.songs, preset.path);
+    });
+  };
   const presetFootswitchTiles = useMemo<ManagerFootswitchTile[]>(() => (
     presetEntries.map((entry) => (
       entry.kind === 'directory'
@@ -553,7 +607,8 @@ export function PresetManager({
   const presetFootswitchNav = useManagerFootswitchNavigation({
     active: managerMode === 'preset' &&
       !showModeSelector &&
-      !showCreateModal,
+      !showCreateModal &&
+      !decision.decision,
     scope: `preset-manager-${currentPresetPath}-${searchQuery}-${sortBy}-${sortDirection}`,
     tiles: presetFootswitchTiles,
     labels: ['Edit', 'Duplicate', 'Left', 'Open', 'Right'],
@@ -609,6 +664,7 @@ export function PresetManager({
 
   return (
     <div className={`h-full flex flex-col ${isSongEditorFullscreen || showModeSelector ? 'p-0 gap-0' : 'p-3 gap-4'}`}>
+      <ManagerDecisionDialog state={decision} />
       {/* Mode Selection - Full Screen Below Header */}
       {showBanks && <BankManager onClose={() => setShowBanks(false)} onEdit={path => onCreatePreset(path)}
         onSelect={snapshot => { setShowBanks(false); onPresetActivate?.(snapshot); }} />}
@@ -703,54 +759,53 @@ export function PresetManager({
                             onClick={() => handleActivatePreset(entry)}
                             data-footswitch-primary-action="true"
                             disabled={deletingPresetPaths.has(entry.path) || (looperActive && !entry.looperEnabled)}
-                            aria-label={`Load ${entry.name}`}
-                            className="flex-[2_1_0] p-6 text-left flex flex-col items-start justify-center gap-3 transition-colors hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
+                            aria-label={`Load ${entry.name}${entry.resourceIssues.length ? `. ${presetResourceWarning(entry.resourceIssues)}` : ''}`}
+                            title={entry.resourceIssues.length ? presetResourceWarning(entry.resourceIssues) : undefined}
+                            className="flex-[2_1_0] min-h-0 text-left flex flex-col items-stretch transition-colors hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
                           >
-                            <h3 className="line-clamp-2 text-[1.75rem] font-semibold leading-tight text-white/90">{entry.name}</h3>
-                            {entry.resourceIssues.length > 0 ? (
-                              <div
-                                className="flex max-w-full items-center gap-2 rounded-lg border border-amber-400/35 bg-amber-500/12 px-2.5 py-1.5 text-sm font-semibold text-amber-200"
-                                title={presetResourceWarning(entry.resourceIssues)}
-                                role="status"
-                              >
-                                <AlertTriangle className="h-4 w-4 shrink-0" />
-                                <span className="truncate">{presetResourceWarning(entry.resourceIssues)}</span>
-                              </div>
-                            ) : null}
+                            <div className="flex min-h-0 flex-1 items-center px-6 py-3"><h3 className="line-clamp-2 text-[2.625rem] font-semibold leading-tight text-white/90">{entry.name}</h3></div>
+
                           </button>
-                          <div className="flex-1 border-t border-b border-white/15 px-4 text-[1.5rem] font-semibold text-white" style={presetSurfaceStyle(entry.color)}>
-                            <div className="flex h-full items-center justify-between gap-3">
-                              <div className="min-w-0 truncate">
-                                {entry.tag?.trim() ? entry.tag : `${entry.pedals} pedals`}
-                              </div>
-                              <div className="h-9 w-9 shrink-0 rounded-lg border border-white/15 text-[1.2rem] font-semibold leading-none flex items-center justify-center">
-                                {entry.bank}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="mt-auto grid flex-1 grid-cols-[minmax(0,1fr)_92px_minmax(0,1fr)] border-t border-white/10">
+                          <ManagerInfoSwitcher
+                            key={presetResourceWarning(entry.resourceIssues)}
+                            name={entry.name}
+                            infoStyle={presetSurfaceStyle(entry.color)}
+                            warning={(() => {
+                              const missing = entry.resourceIssues.filter((issue) => issue.status === 'missing');
+                              const relevant = missing.length ? missing : entry.resourceIssues.filter((issue) => issue.status === 'inactive');
+                              const first = relevant[0];
+                              return first ? <ManagerWarningBand label={missing.length ? `Missing ${first.kind === 'nam' ? 'NAM' : 'Pedalboard'}` : 'Resource Not Active'} name={first.name} more={relevant.length > 1} /> : undefined;
+                            })()}
+                            info={<ManagerInfoGrid cells={[
+                              { label: `Real Pedals: ${entry.realPedals ?? 'Unknown'}`, content: <><CircuitBoard aria-hidden="true" className="h-6 w-6 shrink-0" /><span>Real: {entry.realPedals ?? '—'}</span></> },
+                              { label: `Virtual Effects: ${entry.virtualEffects ?? 'Unknown'}`, content: <><SlidersHorizontal aria-hidden="true" className="h-6 w-6 shrink-0" /><span>FX: {entry.virtualEffects ?? '—'}</span></> },
+                              { label: `Virtual Loops: ${entry.virtualLoops === null ? 'Unknown' : entry.virtualLoops.length === 0 ? 'None' : entry.virtualLoops.map((loop) => `V${loop.id}${loop.position ? ` ${loop.position.replace(/-(pre|mid|post)$/, (_, position: string) => ` ${position[0].toUpperCase()}${position.slice(1)}`)}` : ' On'}`).join(' · ')}`, content: <span className="max-h-full overflow-y-auto">{entry.virtualLoops === null ? 'V1 / V2: —' : entry.virtualLoops.length === 0 ? 'V1 / V2: Off' : entry.virtualLoops.map((loop) => `V${loop.id}${loop.position ? ` ${loop.position.replace(/-(pre|mid|post)$/, (_, position: string) => ` ${position[0].toUpperCase()}${position.slice(1)}`)}` : ' On'}`).join(' · ')}</span> },
+                              { label: `Tags: ${entry.tags.length ? entry.tags.join(', ') : 'None'}`, content: <span className="max-h-full overflow-y-auto break-words">{entry.tags.length ? `Tags: ${entry.tags.join(', ')}` : 'No Tags'}</span> },
+                            ]} />}
+                          />
+                          <div className="mt-auto flex min-h-0 flex-1 border-t border-white/10">
                             <button
                               data-no-swipe="true"
                               onClick={() => handleEditPreset(entry)}
                               disabled={deletingPresetPaths.has(entry.path) || (looperActive && !entry.looperEnabled)}
-                              className="h-full rounded-none rounded-bl-3xl bg-white/5 text-[1.75rem] font-semibold leading-none text-white/80 transition-all hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                              className="h-full min-w-0 flex-1 rounded-none rounded-bl-3xl bg-white/5 text-[1.75rem] font-semibold leading-none text-white/80 transition-all hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               Edit
                             </button>
                             <button
                               data-no-swipe="true"
-                              onClick={() => handleDeletePreset(entry)}
+                              onClick={() => requestDeletePreset(entry)}
                               disabled={deletingPresetPaths.has(entry.path)}
                               aria-label={deletingPresetPaths.has(entry.path) ? `Deleting ${entry.name}` : `Delete ${entry.name}`}
-                              className="flex h-full items-center justify-center rounded-none border-l border-r border-white/10 bg-red-500/10 text-red-300 transition-all hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+                              className="flex h-full aspect-square shrink-0 items-center justify-center rounded-none bg-[#b91c1c] text-white transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-40"
                             >
-                              <Trash2 className="h-4 w-4" />
+                              <Trash2 aria-hidden="true" className="h-9 w-9" />
                             </button>
                             <button
                               data-no-swipe="true"
                               onClick={() => handleDuplicatePreset(entry)}
                               disabled={deletingPresetPaths.has(entry.path)}
-                              className="h-full rounded-none rounded-br-3xl bg-white/5 text-[1.75rem] font-semibold leading-none text-white/80 transition-all hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                              className="h-full min-w-0 flex-1 rounded-none rounded-br-3xl bg-white/5 text-[1.75rem] font-semibold leading-none text-white/80 transition-all hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               Duplicate
                             </button>

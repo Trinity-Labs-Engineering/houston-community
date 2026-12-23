@@ -1,3 +1,6 @@
+import { ManagerDecisionDialog, useManagerDecision } from './models/manager/ManagerDecisionDialog';
+import { displayManagerName, presetPathKey, setlistsUsingSong } from './models/manager/managerReferences';
+import { ManagerWarningBand } from './models/manager/ManagerWarning';
 import { normaliseJamFootswitchMode } from '../../lib/jamFootswitchMode';
 /**
  * Overview: This file defines part of the components/views/SongManager.tsx module used by the app UI/runtime.
@@ -418,7 +421,9 @@ export function SongManager({
   const syncedSavedSongIdsRef = useRef<Set<string>>(new Set());
   const pendingDeletedSongIdsRef = useRef<Set<string>>(new Set());
   const [deletingSongIds, setDeletingSongIds] = useState<Set<string>>(() => new Set());
+  const decision = useManagerDecision();
   const [availablePresets, setAvailablePresets] = useState<SongPreset[]>([]);
+  const [presetsLoaded, setPresetsLoaded] = useState(false);
   const composeLongPressTimerRef = useRef<number | null>(null);
   const composeLongPressContextRef = useRef<{ songId: string; pointerId: number; startX: number; startY: number } | null>(null);
   const composeLongPressConsumedSongIdRef = useRef<string | null>(null);
@@ -507,6 +512,7 @@ export function SongManager({
             };
           });
         setAvailablePresets(nextPresets);
+        setPresetsLoaded(true);
       }
 
       hasHydratedRef.current = true;
@@ -720,19 +726,33 @@ export function SongManager({
     });
   };
 
+  const missingPresetsForSong = useCallback((song: Song) => presetsLoaded ? song.presets.filter((preset) =>
+    !song.deletedSlots.has(preset.id) && preset.path &&
+    !availablePresets.some((available) => presetPathKey(available.path) === presetPathKey(preset.path))
+  ) : [], [availablePresets, presetsLoaded]);
+
+  const runWithSongWarning = (song: Song, action: () => void) => {
+    const missing = missingPresetsForSong(song);
+    if (!missing.length) { action(); return; }
+    decision.warn(song.name, 'This Song Needs A Preset That This Device No Longer Has',
+      missing.map((preset) => `Preset ${preset.id}: ${displayManagerName(preset.name)}`), action);
+  };
+
   const handleOpenSongSettings = useCallback((songId: string, event?: ReactMouseEvent) => {
     event?.stopPropagation();
     const song = songs.find((entry) => entry.id === songId);
     if (!song) {
       return;
     }
-    setSongSettingsDraft({
-      name: song.name,
-      tag: song.tag ?? '',
-      color: normaliseHexColor(song.color, paletteColor('song', songs.indexOf(song))),
+    runWithSongWarning(song, () => {
+      setSongSettingsDraft({
+        name: song.name,
+        tag: song.tag ?? '',
+        color: normaliseHexColor(song.color, paletteColor('song', songs.indexOf(song))),
+      });
+      setEditSongId(song.id);
     });
-    setEditSongId(song.id);
-  }, [songs]);
+  }, [songs, missingPresetsForSong, decision]);
 
   const handleConfirmSongSettings = useCallback(async () => {
     if (!editTargetSong) {
@@ -764,8 +784,8 @@ export function SongManager({
     setSongStatus(`Song updated: ${name}`);
   }, [currentSongPath, editTargetSong, persistSongLibraryNow, songSettingsDraft]);
 
-  const handleDeleteSong = (songId: string, e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleDeleteSong = (songId: string, e?: React.MouseEvent) => {
+    e?.stopPropagation();
     if (deletingSongIds.has(songId) || pendingDeletedSongIdsRef.current.has(songId)) {
       return;
     }
@@ -791,6 +811,18 @@ export function SongManager({
         next.delete(songId);
         return next;
       });
+    });
+  };
+
+  const requestDeleteSong = (song: Song, event: React.MouseEvent) => {
+    event.stopPropagation();
+    if (deletingSongIds.has(song.id) || pendingDeletedSongIdsRef.current.has(song.id)) return;
+    decision.remove(song.name, 'Setlists', () => handleDeleteSong(song.id), async () => {
+      const api = await getApiClient();
+      if (!api) throw new Error('Backend unavailable');
+      const response = await api.loadSetlistLibrary();
+      if (!response.ok || !Array.isArray(response.setlists)) throw new Error('Unable to load setlists');
+      return setlistsUsingSong(response.setlists, song, songsRef.current);
     });
   };
 
@@ -934,8 +966,9 @@ export function SongManager({
       return;
     }
 
-    handleActivateSong(songId);
-  }, [handleActivateSong, isSetlistComposeMode, toggleSetlistComposeSong]);
+    const song = songs.find((entry) => entry.id === songId);
+    if (song) runWithSongWarning(song, () => handleActivateSong(songId));
+  }, [handleActivateSong, isSetlistComposeMode, toggleSetlistComposeSong, songs, missingPresetsForSong, decision]);
   const songFootswitchTiles = useMemo<ManagerFootswitchTile[]>(() => (
     songEntries.map((entry) => (
       entry.kind === 'directory'
@@ -965,7 +998,8 @@ export function SongManager({
       !showCreateSongModal &&
       !showCreateSetlistModal &&
       !editSongId &&
-      !isSongDeletionPending,
+      !isSongDeletionPending &&
+      !decision.decision,
     scope: `song-manager-${currentSongPath}-${searchQuery}-${sortBy}-${sortDirection}-${isSetlistComposeMode ? 'compose' : 'normal'}`,
     tiles: songFootswitchTiles,
     labels: isSetlistComposeMode
@@ -1128,6 +1162,7 @@ export function SongManager({
   // Otherwise show the song list
   return (
     <div className="flex-1 flex flex-col gap-4 overflow-hidden" data-footswitch-manager-scope="manager">
+      <ManagerDecisionDialog state={decision} />
       {songEntries.length === 0 ? (
         <div className="flex-1 rounded-3xl border border-dashed border-white/10 bg-black/20 flex items-center justify-center">
           <div className="text-center">
@@ -1171,6 +1206,7 @@ export function SongManager({
                   </button>
                 </ManagerFootswitchTileFrame>
               ) : (() => {
+                const missingPresets = missingPresetsForSong(entry);
                 const selectedOrder = selectedSetlistOrderBySongId.get(entry.id);
                 const isSelectedForSetlist = typeof selectedOrder === 'number';
                 return (
@@ -1182,6 +1218,9 @@ export function SongManager({
                   >
                     <SongLibraryCard
                       song={entry}
+                      reserveWarningSpace
+                      warningKey={missingPresets.map((preset) => preset.path).join('\n')}
+                      warning={missingPresets.length ? <ManagerWarningBand label="Missing Preset" name={missingPresets[0].name} more={missingPresets.length > 1} /> : undefined}
                       selected={isSelectedForSetlist}
                       onPrimaryAction={() => handleSongPrimaryAction(entry.id)}
                       markPrimaryAction
@@ -1196,29 +1235,29 @@ export function SongManager({
                         </div>
                       ) : null}
                       footer={(
-                        <div className="mt-auto grid flex-1 grid-cols-[minmax(0,1fr)_92px_minmax(0,1fr)] border-t border-white/10">
+                        <div className="mt-auto flex min-h-0 flex-1 border-t border-white/10">
                           <button
                             data-no-swipe="true"
                             onClick={(event) => handleOpenSongSettings(entry.id, event)}
                             disabled={isSetlistComposeMode || isSongDeletionPending}
-                            className="h-full rounded-none rounded-bl-3xl bg-white/5 text-[1.75rem] font-semibold leading-none text-white/80 transition-all hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="h-full min-w-0 flex-1 rounded-none rounded-bl-3xl bg-white/5 text-[1.75rem] font-semibold leading-none text-white/80 transition-all hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             Edit
                           </button>
                           <button
                             data-no-swipe="true"
-                            onClick={(event) => handleDeleteSong(entry.id, event)}
+                            onClick={(event) => requestDeleteSong(entry, event)}
                             disabled={isSetlistComposeMode || isSongDeletionPending}
                             aria-label={deletingSongIds.has(entry.id) ? `Deleting ${entry.name}` : `Delete ${entry.name}`}
-                            className="flex h-full items-center justify-center rounded-none border-l border-r border-white/10 bg-red-500/10 text-red-300 transition-all hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="flex h-full aspect-square shrink-0 items-center justify-center rounded-none bg-[#b91c1c] text-white transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-40"
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 aria-hidden="true" className="h-9 w-9" />
                           </button>
                           <button
                             data-no-swipe="true"
                             onClick={(event) => handleDuplicateSong(entry.id, event)}
                             disabled={isSetlistComposeMode || isSongDeletionPending}
-                            className="h-full rounded-none rounded-br-3xl bg-white/5 text-[1.75rem] font-semibold leading-none text-white/80 transition-all hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="h-full min-w-0 flex-1 rounded-none rounded-br-3xl bg-white/5 text-[1.75rem] font-semibold leading-none text-white/80 transition-all hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             Duplicate
                           </button>

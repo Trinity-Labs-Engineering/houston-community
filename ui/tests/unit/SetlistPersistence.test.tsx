@@ -42,6 +42,24 @@ beforeEach(() => {
 });
 
 describe('Setlist persistence and duplication', () => {
+  it('shows song count and endpoints and plays when the summary is tapped', async () => {
+    const onPlayInJam = vi.fn();
+    render(<SetlistManager songLibrary={[song]} onPlayInJam={onPlayInJam} onSongDetailChange={vi.fn()} />);
+    const count = await screen.findByLabelText('Songs: 2');
+    expect(screen.getByLabelText('Tag: None')).toBeTruthy();
+    expect(screen.getByLabelText('First Song: Song')).toBeTruthy();
+    expect(screen.getByLabelText('Last Song: Song')).toBeTruthy();
+    fireEvent.click(count.closest('button')!);
+    expect(onPlayInJam).toHaveBeenCalledOnce();
+  });
+
+  it('shows empty endpoints for a setlist with no songs', async () => {
+    api.loadSetlistLibrary.mockResolvedValue({ ok: true, setlists: [{ ...setlist(), songCount: 0, currentSetlistSongs: [] }] });
+    render(<SetlistManager songLibrary={[]} onSongDetailChange={vi.fn()} />);
+    expect(await screen.findByLabelText('Songs: 0')).toBeTruthy();
+    expect(screen.getByLabelText('First Song: None')).toBeTruthy();
+    expect(screen.getByLabelText('Last Song: None')).toBeTruthy();
+  });
   it('keeps repeated-song defaults local and flushes an edit when leaving immediately', async () => {
     const onSongDefaultPresetChange = vi.fn();
     const view = render(<SetlistManager songLibrary={[song]} onSongDetailChange={vi.fn()} onSongDefaultPresetChange={onSongDefaultPresetChange} />);
@@ -54,6 +72,25 @@ describe('Setlist persistence and duplication', () => {
     expect(payload[0].currentSetlistSongs[0].path).toBe(song.path);
     expect(onSongDefaultPresetChange).not.toHaveBeenCalled();
     expect(song.defaultPresetSlot).toBe(1);
+  });
+
+  it('allows cancelling setlist deletion and warns before editing missing songs', async () => {
+    const source = setlist();
+    source.currentSetlistSongs = [{ id: 'lost', songId: 'lost', name: 'Lost Song', path: '/songs/lost.json' }];
+    api.loadSetlistLibrary.mockResolvedValue({ ok: true, setlists: [source] });
+    const view = render(<SetlistManager songLibrary={[]} onSongDetailChange={vi.fn()} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete Show' }));
+    expect(screen.getByRole('dialog', { name: 'Confirm Deletion?' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Go Back' }));
+    expect(api.saveSetlistLibrary).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(screen.getByText('This Setlist Needs A Song That This Device No Longer Has')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Go Back' }));
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open Anyway' }));
+    expect(screen.getByText('Lost Song').closest('[data-setlist-song-missing="true"]')).toBeTruthy();
+    view.unmount();
   });
 
   it('duplicates a setlist with its songs and metadata', async () => {
@@ -117,7 +154,14 @@ describe('Setlist persistence and duplication', () => {
     api.loadSetlistLibrary.mockResolvedValue({ ok: true, setlists: [source] });
 
     render(<SetlistManager songLibrary={[]} onSongDetailChange={vi.fn()} onPlayInJam={vi.fn()} />);
-    fireEvent.click((await screen.findAllByRole('button', { name: 'Show' }))[0]);
+    expect(await screen.findByText('Missing Song')).toBeTruthy();
+    fireEvent.click(screen.getByText('Show Details for Show'));
+    expect(screen.getByLabelText('First Song: Missing Ballad')).toBeTruthy();
+    fireEvent.click(screen.getByText('Show Warning for Show'));
+    expect(screen.getByText('Missing Song')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Show' }));
+    expect(screen.getByText('This Setlist Needs A Song That This Device No Longer Has')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Open Anyway' }));
 
     expect((await screen.findByRole('alert')).textContent).toContain(
       'Cannot play setlist: missing 1 song entry: Missing Ballad. Restore the songs or remove the red entries.',
@@ -149,8 +193,10 @@ describe('Setlist persistence and duplication', () => {
     api.saveSetlistLibrary.mockImplementation(() => new Promise((resolve) => { finish.push(resolve); }));
     const view = render(<SetlistManager songLibrary={[song]} onSongDetailChange={vi.fn()} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Delete Show' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(finish).toHaveLength(1));
     fireEvent.click(screen.getByRole('button', { name: 'Delete Second' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(finish).toHaveLength(2));
     expect(api.saveSetlistLibrary.mock.calls[1][0]).toEqual([]);
     await act(async () => { finish[1]({ ok: true }); });

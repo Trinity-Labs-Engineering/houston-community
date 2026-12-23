@@ -1,3 +1,4 @@
+import { ManagerWarning } from '../manager/ManagerWarning';
 import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
@@ -102,7 +103,7 @@ export function SetlistSongRow({
         <div className="min-w-0">
           <div className={`text-2xl font-semibold break-words ${isMissing ? 'text-red-300' : ''}`}>{song.name}</div>
           {isMissing ? (
-            <div className="mt-1 text-sm font-bold uppercase tracking-[0.16em] text-red-400">Missing</div>
+            <div className="mt-2"><ManagerWarning>Missing Song</ManagerWarning></div>
           ) : null}
         </div>
       </button>

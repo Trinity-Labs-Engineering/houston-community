@@ -1707,6 +1707,63 @@ class Preset(HoustonObject):
                 payload["virtual_route"] = {"v1": firmware.virtual_route[0], "v2": firmware.virtual_route[1]}
         return payload
 
+    def manager_summary(self) -> dict[str, Any]:
+        """Read compact dependencies needed to describe a preset in the manager."""
+        def read_dependency(reference: str) -> dict[str, Any]:
+            base = self._canonical_json_path(self.path).parent if self.path else None
+            path = self._canonical_json_path(reference, base=base)
+            with open(path, encoding="utf-8") as stream:
+                payload = json.load(stream)
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid preset dependency")
+            return payload
+
+        summary: dict[str, Any] = {"realPedals": None, "virtualEffects": None, "virtualLoops": None}
+        try:
+            real = read_dependency(self.real_config_path) if self.real_config_path else self.extra
+            assignments = real.get("assignments")
+            entries = assignments if isinstance(assignments, list) else [
+                entry for bus in ("bus_a", "bus_b")
+                for entry in (real.get(bus) if isinstance(real.get(bus), list) else [])
+            ]
+            summary["realPedals"] = sum(
+                1 for entry in entries if isinstance(entry, dict)
+                and not (isinstance(entry.get("metadata"), dict) and entry["metadata"].get("virtualOnlyRouteAnchor") is True)
+            )
+        except (OSError, ValueError, TypeError):
+            pass
+
+        try:
+            stacks = list(self.virtual_stacks.values())
+            if self.virtual_config_paths:
+                stacks = []
+                for path in self.virtual_config_paths:
+                    config = read_dependency(path)
+                    pedals = config.get("pedals", config.get("virtual_stack"))
+                    if not isinstance(pedals, list):
+                        raise ValueError("Invalid virtual stack")
+                    stacks.append(pedals)
+            summary["virtualEffects"] = sum(
+                1 for stack in stacks for effect in stack
+                if isinstance(effect, dict)
+                and effect.get("enabled", (effect.get("metadata") or {}).get("enabled", True)) is not False
+            )
+        except (OSError, ValueError, TypeError, AttributeError):
+            pass
+
+        try:
+            firmware = self._resolved_firmware()
+            state = IOV.decode_route_iov(firmware.route_iov)
+            route = firmware.virtual_route
+            summary["virtualLoops"] = [
+                {"id": index, "enabled": not state[f"v{index}_bypass"],
+                 "position": VIRTUAL_POSITION_NAMES[route[index - 1]] if route else None}
+                for index in (1, 2)
+            ]
+        except (OSError, ValueError, TypeError, KeyError, IndexError):
+            pass
+        return summary
+
     def merge(self, include_missing: bool = True, max_depth: int = 20) -> dict[str, Any]:
         """Flatten this preset and resolve apply-ready route/mixer/stack state."""
         self._sync_dependency_references()

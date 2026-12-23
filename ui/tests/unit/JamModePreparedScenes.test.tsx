@@ -1438,6 +1438,8 @@ describe('JamMode prepared scenes', () => {
     await act(async () => {
       expect(await navigationActivator?.('next-song')).toBe(true);
     });
+    expect(screen.queryByRole('dialog', { name: 'Missing Items' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Confirm Deletion?' })).toBeNull();
     expect(api.activatePreparedSongScene).toHaveBeenCalledOnce();
     expect(api.activatePreparedSongScene).toHaveBeenCalledWith(
       'next-song',

@@ -14,6 +14,61 @@ from models.objects.preset import Preset
 
 
 class PresetTests(unittest.TestCase):
+    def test_manager_summary_reads_saved_dependencies_without_modifying_them(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "data" / "presets" / "summary" / "preset.json"
+            preset = Preset.from_dict({
+                "name": "Summary", "path": str(path),
+                "bus_a": [{"name": "Drive", "loop_id": "L1", "enabled": True}],
+                "bus_b": [{"name": "Chorus", "loop_id": "L2", "enabled": False}],
+                "virtual_stack": [{"name": "Delay", "enabled": True}, {"name": "Fuzz", "enabled": False}],
+                "virtual_stacks": {"secondary": [{"name": "Reverb", "enabled": True}]},
+                "metadata": {"ui_state": {"virtual_loop_positions": {"1": "A-pre", "2": "B-post"},
+                    "virtual_loop_1_enabled": True, "virtual_loop_2_enabled": True}},
+            })
+            preset.save()
+            saved_path = Path(preset.path)
+            before = {p: p.read_bytes() for p in saved_path.parent.glob("*.json")}
+            loaded = Preset.load(saved_path)
+            summary = loaded.manager_summary()
+            self.assertEqual(summary["realPedals"], 2)
+            self.assertEqual(summary["virtualEffects"], 2)
+            self.assertEqual(summary["virtualLoops"], [
+                {"id": 1, "enabled": True, "position": "A-pre"},
+                {"id": 2, "enabled": True, "position": "B-post"},
+            ])
+            self.assertEqual(before, {p: p.read_bytes() for p in saved_path.parent.glob("*.json")})
+            self.assertEqual(Preset.load(saved_path).merge()["route_state"], loaded.merge()["route_state"])
+
+    def test_manager_summary_is_included_in_preset_list(self) -> None:
+        from backend.rpc import BackendContext, _method_object_list
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            path = root / "presets" / "summary" / "preset.json"
+            preset = Preset.from_dict({"name": "Summary", "path": str(path),
+                "bus_a": [{"name": "Drive", "loop_id": "L1", "enabled": True}],
+                "virtual_stack": [{"name": "Delay", "enabled": True}],
+                "metadata": {"ui_state": {"virtual_loop_positions": {"1": "A-mid", "2": None},
+                                           "virtual_loop_1_enabled": True}}})
+            preset.save()
+            before = {p: p.read_bytes() for p in path.parent.glob("*.json")}
+            result = _method_object_list(BackendContext(data_root=root), {"type": "Preset", "summaryOnly": True})
+            self.assertEqual(result["errors"], [])
+            summary = result["objects"][0]["managerSummary"]
+            self.assertEqual(summary["realPedals"], 1)
+            self.assertEqual(summary["virtualEffects"], 1)
+            self.assertEqual(summary["virtualLoops"][0], {"id": 1, "enabled": True, "position": "A-mid"})
+            self.assertEqual(before, {p: p.read_bytes() for p in path.parent.glob("*.json")})
+
+    def test_manager_summary_reports_unknown_when_dependencies_are_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "preset.json"
+            preset = Preset.from_dict({"path": str(path), "real_config_path": str(path.parent / "missing-real.json"),
+                                       "virtual_config_paths": [str(path.parent / "missing-virtual.json")]})
+            summary = preset.manager_summary()
+            self.assertIsNone(summary["realPedals"])
+            self.assertIsNone(summary["virtualEffects"])
+
     def test_virtual_insertion_positions_round_trip_in_firmware_dependency(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             path = Path(temp_dir) / "data" / "presets" / "display-layout" / "preset.json"

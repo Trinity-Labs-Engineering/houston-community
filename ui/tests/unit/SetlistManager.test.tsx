@@ -110,7 +110,7 @@ describe('SetlistManager song rows', () => {
     );
 
     expect(screen.getByText('Gone Song').classList.contains('text-red-300')).toBe(true);
-    expect(screen.getByText('Missing').classList.contains('text-red-400')).toBe(true);
+    expect(screen.getByText('Missing Song')).toBeTruthy();
     expect(screen.getByText('Gone Song').closest('[data-setlist-song-missing="true"]')).not.toBeNull();
   });
 });

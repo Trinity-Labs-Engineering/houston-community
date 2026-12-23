@@ -1883,6 +1883,8 @@ def _method_object_list(context: BackendContext, params: dict[str, Any]) -> dict
                 else:
                     payload = _object_result(registration, obj)["object"]
                 if preset_only and isinstance(payload, dict):
+                    if summary_only:
+                        payload["managerSummary"] = obj.manager_summary()
                     payload["resourceStatus"] = _preset_resource_status(
                         context,
                         path.resolve(),

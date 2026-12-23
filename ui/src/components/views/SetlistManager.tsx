@@ -1,3 +1,8 @@
+import { displayManagerName } from './models/manager/managerReferences';
+import { ManagerDecisionDialog, useManagerDecision } from './models/manager/ManagerDecisionDialog';
+import { ManagerInfoSwitcher } from './models/manager/ManagerInfoSwitcher';
+import { ManagerInfoGrid } from './models/manager/ManagerInfoGrid';
+import { ManagerWarningBand } from './models/manager/ManagerWarning';
 import { normaliseJamFootswitchMode, type JamFootswitchMode } from '../../lib/jamFootswitchMode';
 /**
  * Overview: Dedicated setlist library manager and editor workflow.
@@ -645,6 +650,7 @@ export const SetlistManager = memo(function SetlistManager({
   onPlayInJam,
 }: SetlistManagerProps) {
   const [existingSetlists, setExistingSetlists] = useState<SetlistFile[]>([]);
+  const decision = useManagerDecision();
 
   // Local state drives reactive UI updates when values change.
   const [showSongPicker, setShowSongPicker] = useState(false);
@@ -676,6 +682,7 @@ export const SetlistManager = memo(function SetlistManager({
   const [setlistStatus, setSetlistStatus] = useState('');
   const [hydrationAttempt, setHydrationAttempt] = useState(0);
   const [songsWithPresets, setSongsWithPresets] = useState<SongWithPresets[]>([]);
+  const [songsLoaded, setSongsLoaded] = useState(false);
   const [selectedSongPickerIds, setSelectedSongPickerIds] = useState<string[]>([]);
   const [armedSongDeleteId, setArmedSongDeleteId] = useState<string | null>(null);
   const [setlistSettingsDraft, setSetlistSettingsDraft] = useState<{ name: string; tag: string; color: string }>({
@@ -757,6 +764,7 @@ export const SetlistManager = memo(function SetlistManager({
       .map(normaliseSongLibraryEntry)
       .filter((song): song is SongWithPresets => song !== null);
     setSongsWithPresets(normalisedSongs);
+    setSongsLoaded(true);
   }, [getApiClient, songLibrary]);
 
   // Side effects keep timers, subscriptions, and external data in sync.
@@ -815,6 +823,7 @@ export const SetlistManager = memo(function SetlistManager({
     }
 
     setSongsWithPresets(songLibrary.map(normaliseLiveSongLibraryEntry));
+    setSongsLoaded(true);
   }, [isActive, songLibrary]);
 
   useEffect(() => {
@@ -1342,13 +1351,25 @@ export const SetlistManager = memo(function SetlistManager({
     startSetlistEditor('New Setlist', '', paletteColor('setlist', existingSetlists.length), true);
   }, [createRequestToken, isHydrated, startSetlistEditor]);
 
-  const handleOpenSetlist = (setlist: SetlistFile) => {
+  const runWithSetlistWarning = (setlist: SetlistFile, action: () => void) => {
+    const missing = songsLoaded ? setlist.currentSetlistSongs.filter((song) => !resolveSetlistSong(song, songsWithPresets)) : [];
+    if (!missing.length) { action(); return; }
+    decision.warn(setlist.name, 'This Setlist Needs A Song That This Device No Longer Has',
+      missing.map((song) => `Song: ${displayManagerName(song.name)}`), action);
+  };
+
+  const openSetlistNow = (setlist: SetlistFile) => {
     setCurrentSetlistId(setlist.id);
     setSetlistName(setlist.name);
     setCurrentSetlistTag(setlist.tag || '');
     setCurrentSetlistColor(setlist.color || paletteColor('setlist', 0));
     setCurrentSetlistSongs(setlist.currentSetlistSongs);
     setIsEditingSetlist(true);
+  };
+
+
+  const handleOpenSetlist = (setlist: SetlistFile) => {
+    runWithSetlistWarning(setlist, () => openSetlistNow(setlist));
   };
 
   const handleDuplicateSetlist = (setlist: SetlistFile, event?: React.MouseEvent) => {
@@ -1437,6 +1458,12 @@ export const SetlistManager = memo(function SetlistManager({
         return next;
       });
     });
+  };
+
+  const requestDeleteSetlist = (setlist: SetlistFile, event: React.MouseEvent) => {
+    event.stopPropagation();
+    if (deletingSetlistIds.has(setlist.id) || pendingDeletedSetlistIdsRef.current.has(setlist.id)) return;
+    decision.remove(setlist.name, 'Items', () => handleDeleteSetlist(setlist.id));
   };
 
   const handleBackToList = () => {
@@ -1675,8 +1702,7 @@ export const SetlistManager = memo(function SetlistManager({
     };
   }, [currentSetlistSongs.length, isActive, isEditingSetlist, selectedSongForDetail, setlistName]);
 
-  const handlePlaySetlistFromFirstSong = (setlist: SetlistFile, event?: React.MouseEvent) => {
-    event?.stopPropagation();
+  const playSetlistFromFirstSongNow = (setlist: SetlistFile) => {
     if (setlist.currentSetlistSongs.length === 0) {
       setSetlistStatus('Cannot play setlist: no songs');
       return;
@@ -1695,6 +1721,12 @@ export const SetlistManager = memo(function SetlistManager({
       color: setlist.color,
     });
   };
+
+  const handlePlaySetlistFromFirstSong = (setlist: SetlistFile, event?: React.MouseEvent) => {
+    event?.stopPropagation();
+    runWithSetlistWarning(setlist, () => playSetlistFromFirstSongNow(setlist));
+  };
+
   const setlistFootswitchTiles = useMemo<ManagerFootswitchTile[]>(() => (
     setlistEntries.map((entry) => (
       entry.kind === 'directory'
@@ -1717,7 +1749,8 @@ export const SetlistManager = memo(function SetlistManager({
       !isEditingSetlist &&
       !showCreateSetlistModal &&
       !showSongPicker &&
-      !showSetlistSettings,
+      !showSetlistSettings &&
+      !decision.decision,
     scope: `setlist-manager-${currentSetlistPath}-${managerSearchQuery}-${managerSortBy}-${managerSortDirection}`,
     tiles: setlistFootswitchTiles,
     labels: ['Edit', 'Duplicate', 'Left', 'Duplicate', 'Right'],
@@ -2071,6 +2104,7 @@ export const SetlistManager = memo(function SetlistManager({
         className="h-full p-3 flex flex-col gap-4"
         data-footswitch-manager-scope={isActive ? 'setlist' : undefined}
       >
+        <ManagerDecisionDialog state={decision} />
         {saveError}
         {setlistEntries.length === 0 ? (
           <div className="flex-1 rounded-3xl border border-dashed border-white/10 bg-black/20 flex items-center justify-center">
@@ -2128,52 +2162,51 @@ export const SetlistManager = memo(function SetlistManager({
                         onClick={(event) => handlePlaySetlistFromFirstSong(entry, event)}
                         data-footswitch-primary-action="true"
                         disabled={deletingSetlistIds.has(entry.id)}
-                        className="flex-[2_1_0] p-6 text-left flex items-center disabled:cursor-not-allowed disabled:opacity-40"
+                        className="flex-[2_1_0] min-h-0 text-left flex flex-col items-stretch disabled:cursor-not-allowed disabled:opacity-40"
                       >
-                        <h3 className="line-clamp-2 text-[1.75rem] font-semibold leading-tight text-white/90">{entry.name}</h3>
+                        <div className="flex min-h-0 flex-1 items-center px-6 py-3"><h3 className="line-clamp-2 text-[2.625rem] font-semibold leading-tight text-white/90">{entry.name}</h3></div>
+
                       </button>
-                      <button
-                        type="button"
-                        onClick={(event) => handlePlaySetlistFromFirstSong(entry, event)}
-                        disabled={deletingSetlistIds.has(entry.id)}
-                        className="border-t border-b px-4 text-[1.5rem] font-semibold flex-1 text-white disabled:cursor-not-allowed disabled:opacity-40"
-                        style={{
-                          backgroundColor: entry.color ?? paletteColor('setlist', 0),
-                          borderColor: 'rgba(var(--app-highlight-rgb), 0.2)',
-                        }}
-                      >
-                        <div className="flex h-full items-center justify-between gap-3">
-                          <div className="min-w-0 truncate">
-                            {entry.tag?.trim() ? entry.tag : '\u00A0'}
-                          </div>
-                          <div className="h-9 w-9 shrink-0 rounded-lg border border-white/15 bg-black/20 text-[1.2rem] font-semibold leading-none text-white/85 flex items-center justify-center">
-                            {entry.songCount}
-                          </div>
-                        </div>
-                      </button>
-                      <div className="mt-auto grid flex-1 grid-cols-[minmax(0,1fr)_92px_minmax(0,1fr)] border-t border-white/10">
+                      {(() => {
+                        const missing = songsLoaded ? entry.currentSetlistSongs.filter((song) => !fullSongForSetlistSong(song)) : [];
+                        return <ManagerInfoSwitcher
+                          key={missing.map((song) => song.id).join('\n')}
+                          name={entry.name}
+                          warning={missing.length ? <ManagerWarningBand label="Missing Song" name={missing[0].name} more={missing.length > 1} /> : undefined}
+                          onInfoClick={(event) => handlePlaySetlistFromFirstSong(entry, event)}
+                          disabled={deletingSetlistIds.has(entry.id)}
+                          infoStyle={{ backgroundColor: entry.color ?? paletteColor('setlist', 0) }}
+                          info={<ManagerInfoGrid cells={[
+                          { label: `Songs: ${entry.currentSetlistSongs.length}`, content: <span>{entry.currentSetlistSongs.length} {entry.currentSetlistSongs.length === 1 ? 'Song' : 'Songs'}</span> },
+                          { label: `Tag: ${entry.tag?.trim() || 'None'}`, content: <span className="max-h-full overflow-y-auto break-words">{entry.tag?.trim() ? `Tag: ${entry.tag}` : 'No Tag'}</span> },
+                          { label: `First Song: ${entry.currentSetlistSongs[0]?.name ?? 'None'}`, content: <span className="max-h-full overflow-y-auto break-words">First: {entry.currentSetlistSongs[0]?.name ?? '—'}</span> },
+                          { label: `Last Song: ${entry.currentSetlistSongs.at(-1)?.name ?? 'None'}`, content: <span className="max-h-full overflow-y-auto break-words">Last: {entry.currentSetlistSongs.at(-1)?.name ?? '—'}</span> },
+                        ]} />}
+                        />;
+                      })()}
+                      <div className="mt-auto flex min-h-0 flex-1 border-t border-white/10">
                         <button
                           data-no-swipe="true"
                           onClick={() => handleOpenSetlist(entry)}
                           disabled={deletingSetlistIds.has(entry.id)}
-                          className="h-full rounded-none rounded-bl-3xl bg-white/5 text-[1.75rem] font-semibold leading-none text-white/80 transition-all hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="h-full min-w-0 flex-1 rounded-none rounded-bl-3xl bg-white/5 text-[1.75rem] font-semibold leading-none text-white/80 transition-all hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           Edit
                         </button>
                         <button
                           data-no-swipe="true"
-                          onClick={(event) => handleDeleteSetlist(entry.id, event)}
+                          onClick={(event) => requestDeleteSetlist(entry, event)}
                           disabled={deletingSetlistIds.has(entry.id)}
                           aria-label={deletingSetlistIds.has(entry.id) ? `Deleting ${entry.name}` : `Delete ${entry.name}`}
-                          className="flex h-full items-center justify-center rounded-none border-l border-r border-white/10 bg-red-500/10 text-red-300 transition-all hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="flex h-full aspect-square shrink-0 items-center justify-center rounded-none bg-[#b91c1c] text-white transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-40"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 aria-hidden="true" className="h-9 w-9" />
                         </button>
                         <button
                           data-no-swipe="true"
                           onClick={(event) => handleDuplicateSetlist(entry, event)}
                           disabled={deletingSetlistIds.has(entry.id)}
-                          className="h-full rounded-none rounded-br-3xl bg-white/5 text-[1.75rem] font-semibold leading-none text-white/80 transition-all hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="h-full min-w-0 flex-1 rounded-none rounded-br-3xl bg-white/5 text-[1.75rem] font-semibold leading-none text-white/80 transition-all hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           Duplicate
                         </button>
