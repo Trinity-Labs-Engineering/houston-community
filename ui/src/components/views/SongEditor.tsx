@@ -13,6 +13,7 @@ import {
   type PresetLibrarySortDirection,
 } from './models/library/presetLibrarySort';
 import { collectUniqueTags, relativeDirectoryForPath, slugifyName } from './models/manager/managerBrowser';
+import { TagField } from './models/ui/TagField';
 import { PresetSlotBoard } from './models/presets/PresetSlotBoard';
 import { useKeyboardDialogScroll } from '../../lib/useKeyboardDialogScroll';
 import { presetSurfaceStyle } from '../../lib/colorPalettes';
@@ -739,17 +740,10 @@ export function SongEditor({
                   <label className="text-[1.22rem] font-semibold tracking-wide leading-none" style={{ color: 'var(--app-text-secondary)' }}>
                     Artist
                   </label>
-                  <input
-                    type="text"
+                  <TagField
+                    label="Artist"
                     value={song.artist ?? ''}
-                    onChange={(event) => handleArtistChange(event.target.value)}
-                    className="h-[3.6rem] w-full rounded-[1rem] border px-5 text-[1.3rem] font-semibold placeholder:text-white/30 focus:outline-none"
-                    style={{
-                      borderColor: 'var(--app-border)',
-                      backgroundColor: 'var(--app-surface-inset)',
-                      color: 'var(--app-text-primary)',
-                    }}
-                    maxLength={48}
+                    onChange={handleArtistChange}
                   />
                 </div>
 
@@ -757,17 +751,10 @@ export function SongEditor({
                   <label className="text-[1.22rem] font-semibold tracking-wide leading-none" style={{ color: 'var(--app-text-secondary)' }}>
                     Tag
                   </label>
-                  <input
-                    type="text"
+                  <TagField
+                    label="Tag"
                     value={song.tag ?? ''}
-                    onChange={(event) => handleTagChange(event.target.value)}
-                    className="h-[3.6rem] w-full rounded-[1rem] border px-5 text-[1.3rem] font-semibold placeholder:text-white/30 focus:outline-none"
-                    style={{
-                      borderColor: 'var(--app-border)',
-                      backgroundColor: 'var(--app-surface-inset)',
-                      color: 'var(--app-text-primary)',
-                    }}
-                    maxLength={32}
+                    onChange={handleTagChange}
                   />
                 </div>
               </div>

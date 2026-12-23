@@ -33,6 +33,7 @@ import {
   EDIT_DIALOG_WIDTH,
 } from '../ui/EditDialogTheme';
 import { PaletteSwatchSelector } from '../ui/PaletteSwatchSelector';
+import { TagField } from '../ui/TagField';
 
 export type ManagerSortDirection = 'asc' | 'desc';
 
@@ -992,7 +993,7 @@ export function NameEntryModal({
   showColorPicker = false,
   colorContext = 'preset',
   colorDefaultIndex = 0,
-  tagSuggestions: _tagSuggestions = [],
+  tagSuggestions = [],
   onConfirm,
   onClose,
 }: NameEntryModalProps) {
@@ -1116,18 +1117,12 @@ export function NameEntryModal({
                 <label htmlFor={`${id}-tag`} className="text-[1.22rem] font-semibold tracking-wide leading-none" style={{ color: 'var(--app-text-secondary)' }}>
                   {tagLabel}
                 </label>
-                <input
+                <TagField
                   id={`${id}-tag`}
-                  type="text"
+                  label={tagLabel}
                   value={tag}
-                  onChange={(event) => setTag(event.target.value)}
-                  maxLength={32}
-                  className="h-[3.6rem] w-full rounded-[1rem] border px-5 text-[1.3rem] font-semibold placeholder:text-white/30 focus:outline-none"
-                  style={{
-                    borderColor: 'var(--app-border)',
-                    backgroundColor: 'var(--app-surface-inset)',
-                    color: 'var(--app-text-primary)',
-                  }}
+                  onChange={setTag}
+                  suggestions={tagSuggestions}
                 />
               </div>
             ) : null}

@@ -4,6 +4,7 @@ import { dismissOnScreenKeyboard } from '@artemis-os/on-screen-keyboard';
 import { useKeyboardDialogScroll } from '../../../../lib/useKeyboardDialogScroll';
 import { Label } from './label';
 import { PaletteSwatchSelector } from './PaletteSwatchSelector';
+import { TagField } from './TagField';
 import {
   EDIT_DIALOG_OVERLAY,
   EDIT_DIALOG_RADIUS,
@@ -159,16 +160,11 @@ export function PaletteSettingsDialog({
             >
               Tag
             </Label>
-            <input
+            <TagField
               id={`${itemLabel.toLowerCase()}-settings-tag`}
+              label="Tag"
               value={tag}
-              onChange={(event) => onTagChange(event.target.value)}
-              maxLength={32}
-              className="h-[3.5rem] w-full rounded-[1rem] border px-5 text-[1.2rem] font-semibold text-white placeholder:text-white/30 focus:outline-none"
-              style={{
-                borderColor: 'var(--app-border)',
-                backgroundColor: 'var(--app-surface-inset)',
-              }}
+              onChange={onTagChange}
             />
           </div>
 
