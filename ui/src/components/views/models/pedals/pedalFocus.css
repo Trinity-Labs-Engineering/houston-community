@@ -2,7 +2,7 @@
 .pedal-art-focus-stage {
   --pedal-art-height: min(calc(100cqh - 8px), calc((100cqw - 48px) * 220 / 168));
   position: absolute;
-  inset: 0 var(--focus-output-gutter, 0px) 96px 0;
+  inset: 0 var(--focus-output-gutter, 0px) 96px;
   container-type: size;
 }
 .pedal-art-focus-artwork {
@@ -37,9 +37,9 @@
   .pedal-art-focus-pages { right: 16px; max-width: 80px; flex-direction: column; max-height: calc(100% - 32px); }
 }
 .pedal-focus-viewport { position: absolute; inset: 0; overflow: hidden; }
-.pedal-focus-zoom { position: absolute; z-index: 45; top: 0; left: 0; width: 5.75rem; height: 5rem; padding-left: .75rem; display: grid; place-items: center; border: 1px solid var(--app-border); border-radius: 12px; background: var(--app-surface-raised); }
+.pedal-focus-zoom { position: absolute; z-index: 45; top: 0; left: calc(.75rem - var(--focus-output-gutter, 0px)); width: 5rem; height: 5rem; display: grid; place-items: center; border: 1px solid var(--app-border); border-radius: 12px; background: var(--app-surface-raised); }
 .pedal-focus-zoom:focus-visible { outline: 3px solid var(--app-text-primary); outline-offset: -4px; }
-.pedal-focus-zoom svg { width: 3rem; height: 3rem; }
+.pedal-focus-zoom svg { width: 2rem; height: 2rem; }
 .pedal-focus-zoom[aria-pressed="true"] { background: #f15025; color: white; }
 [data-pedal-focus-has-variants="false"] .pedal-art-focus-stage { bottom: 0; }
 [data-pedal-focus-has-variants="false"] .pedal-art-focus-variants { pointer-events: none; }
