@@ -1,3 +1,26 @@
+.preset-slot-tag-viewport {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.preset-slot-tag-viewport > span {
+  display: inline-block;
+  vertical-align: top;
+}
+
+.preset-slot-tag-scroll {
+  animation: preset-slot-tag-scroll var(--tag-duration) ease-in-out infinite alternate;
+}
+
+@keyframes preset-slot-tag-scroll {
+  0%, 15% { transform: translateX(0); }
+  85%, 100% { transform: translateX(calc(-1 * var(--tag-overflow))); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preset-slot-tag-scroll { animation: none; }
+}
+
 /* The device's short Jam tiles need to fit the same labels as larger displays. */
 @container (max-height: 160px) {
   [data-preset-slot-name] {

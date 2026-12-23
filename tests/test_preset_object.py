@@ -14,6 +14,22 @@ from models.objects.preset import Preset
 
 
 class PresetTests(unittest.TestCase):
+    def test_multiple_tags_survive_save_and_all_display_projections(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "preset.json"
+            preset = Preset.from_dict({"name": "Tagged", "path": str(path), "tag": "Rock, Lead, Ambient"})
+            preset.save()
+            loaded = Preset.load(preset.path)
+            self.assertEqual(loaded.tags, ["Rock", "Lead", "Ambient"])
+            self.assertEqual(loaded.to_summary_dict()["description"], "Rock, Lead, Ambient")
+            library = loaded.to_library_dict(include_route=False)
+            self.assertEqual(library["tag"], "Rock, Lead, Ambient")
+            self.assertEqual(library["metadata"]["tag"], "Rock, Lead, Ambient")
+            merged = loaded.merge()
+            self.assertEqual(merged["tag"], "Rock, Lead, Ambient")
+            self.assertEqual(merged["metadata"]["tag"], "Rock, Lead, Ambient")
+            self.assertEqual(Preset(name="Direct", tag="Rock, Lead").tags, ["Rock", "Lead"])
+
     def test_manager_summary_reads_saved_dependencies_without_modifying_them(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             path = Path(temp_dir) / "data" / "presets" / "summary" / "preset.json"
@@ -221,8 +237,8 @@ class PresetTests(unittest.TestCase):
             self.assertNotIn("midi_send_page", stored_text)
 
             merged = Preset.load(path).merge()
-            self.assertEqual(merged["tag"], "lead")
-            self.assertEqual(merged["description"], "lead")
+            self.assertEqual(merged["tag"], "lead, solo")
+            self.assertEqual(merged["description"], "lead, solo")
             self.assertEqual(
                 merged["metadata"]["ui_state"]["midi_send_page"]["messages"],
                 [

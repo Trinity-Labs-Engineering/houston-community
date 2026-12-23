@@ -1135,8 +1135,8 @@ function mergePresetWithLibraryMetadata(preset: JamPreset, presetLibrary: Map<st
     return preset;
   }
 
-  const nextTag = extractPresetTag(libraryPreset.tag ?? libraryPreset.description ?? preset.tag ?? preset.description);
-  const nextDescription = nextTag ?? preset.description;
+  const nextTag = extractPresetTag(libraryPreset.tag ?? libraryPreset.description);
+  const nextDescription = nextTag ?? 'Library preset';
   if (nextTag === preset.tag && nextDescription === preset.description) {
     return preset;
   }
@@ -4398,7 +4398,7 @@ export function JamMode({
     virtualStackPoolRef.current = null;
     const { slotId, presetPath, presetName, color } = incomingPresetAssignment;
     const presetTag = incomingPresetAssignment.presetTag;
-    const libraryMatch = buildPresetLibraryMap(availablePresets).get(normalisePresetPathKey(presetPath) ?? '');
+    const savedTag = extractPresetTag(presetTag);
     const mixerState = normaliseMixerState(incomingPresetAssignment.mixerState);
     const assignedPresetKey = normalisePresetPathKey(presetPath);
     const savedSound = {
@@ -4410,14 +4410,21 @@ export function JamMode({
     confirmedPreparedSceneRef.current = undefined;
 
     resetArmedSlotAction();
+    // The editor's acknowledged save is newer than Jam's cached library.
+    // Update it immediately and cancel/reload any outstanding library read.
+    setAvailablePresets((current) => current.map((preset) =>
+      assignedPresetKey !== null && normalisePresetPathKey(preset.path) === assignedPresetKey
+        ? { ...preset, tag: savedTag, description: savedTag ?? 'Library preset' }
+        : preset));
+    setPresetLibraryRevision((current) => current + 1);
     setPresets((prev) => prev.map((preset, index) => {
       if (index + 1 === slotId) {
         return {
           ...preset,
           id: slotId,
           name: presetName,
-          description: presetTag?.trim() || libraryMatch?.tag || 'Library preset',
-          tag: presetTag?.trim() || libraryMatch?.tag,
+          description: savedTag ?? 'Library preset',
+          tag: savedTag,
           color,
           path: presetPath,
           utilityAction: undefined,
@@ -4425,7 +4432,7 @@ export function JamMode({
         };
       }
       return assignedPresetKey !== null && normalisePresetPathKey(preset.path) === assignedPresetKey
-        ? { ...preset, ...savedSound }
+        ? { ...preset, ...savedSound, tag: savedTag, description: savedTag ?? 'Library preset' }
         : preset;
     }));
 

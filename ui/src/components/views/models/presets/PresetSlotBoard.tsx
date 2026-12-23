@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -61,6 +62,40 @@ const SLOT_LAYOUT: Record<number, string> = {
   4: 'col-start-3 row-start-3 col-span-2',
   5: 'col-start-5 row-start-3 col-span-2',
 };
+
+function ScrollingSlotTag({ text }: { text: string }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [overflow, setOverflow] = useState(0);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const label = textRef.current;
+    if (!container || !label) return;
+    let active = true;
+    const measure = () => {
+      if (active) setOverflow(Math.max(0, label.offsetWidth - container.clientWidth));
+    };
+    measure();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(container);
+    observer?.observe(label);
+    void document.fonts?.ready.then(measure);
+    return () => { active = false; observer?.disconnect(); };
+  }, [text]);
+
+  return (
+    <div ref={containerRef} className="preset-slot-tag-viewport" style={overflow > 0 ? { textAlign: 'left' } : undefined}>
+      <span ref={textRef} className={overflow > 0 ? 'preset-slot-tag-scroll' : undefined}
+        style={overflow > 0 ? {
+          '--tag-overflow': `${overflow}px`,
+          '--tag-duration': `${Math.max(4, overflow / 24 + 2)}s`,
+        } as CSSProperties : undefined}>
+        {text}
+      </span>
+    </div>
+  );
+}
 
 function lcdEdgeCornerStyle(slotId: number): CSSProperties {
   if (slotId === 3) {
@@ -352,7 +387,7 @@ function PresetSlotTile({
             {functionHint && <span className="text-base leading-tight">{functionHint}</span>}
           </div>
         ) : (
-          <div className={`text-left ${hasSideActions ? 'pr-24' : ''} ${isCopySource || isCopyTarget ? 'pt-9' : ''}`}>
+          <div className={`max-h-[calc(100%-1.5rem)] overflow-hidden text-left ${hasSideActions ? 'pr-24' : ''} ${isCopySource || isCopyTarget ? 'pt-9' : ''}`}>
             <div
               data-preset-slot-name="true"
               data-preset-slot-has-mode={slotModeAction ? "true" : undefined}
@@ -363,7 +398,7 @@ function PresetSlotTile({
           </div>
         )}
 
-        <div className="absolute bottom-0 left-0 right-0 flex items-end justify-between gap-2 pl-10 pb-3"
+        <div className="absolute bottom-0 left-0 right-0 flex h-10 items-center gap-2 pl-10"
           style={{ paddingRight: slotModeAction ? '11rem' : hasSideActions ? '6rem' : '0.75rem' }}>
           <div
             data-preset-slot-number="true"
@@ -382,11 +417,11 @@ function PresetSlotTile({
           ) : (
             <div
               data-preset-slot-tag="true"
-              className={`${slot.stompboxLoopId !== undefined
-                ? 'absolute bottom-3 right-3 text-right text-[1.3125rem]'
-                : 'flex-1 text-center text-[1.3125rem] break-words px-2 pb-2 max-h-[2.8rem] overflow-hidden'}`}
+              className={`min-w-0 max-h-10 overflow-hidden text-ellipsis whitespace-nowrap px-2 text-[1.3125rem] ${slot.stompboxLoopId !== undefined
+                ? 'ml-auto text-right'
+                : 'flex-1 text-center'}`}
             >
-              {functionHint ? null : secondaryLabel}
+              {functionHint ? null : <ScrollingSlotTag text={secondaryLabel} />}
             </div>
           )}
         </div>

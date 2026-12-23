@@ -91,6 +91,30 @@ import { JAM_UTILITY_ACTIONS } from '../../src/lib/jamUtilities';
 import { JamMode } from '../../src/components/views/JamMode';
 import { defaultFootswitchConfig } from '../../src/lib/footswitchConfig';
 
+it('updates and clears saved tags on every Jam slot using the preset', async () => {
+  const path = '/presets/clean/preset.json';
+  let tag = 'Old Tag';
+  api.listPresets.mockImplementation(async () => ({ ok: true, presets: [{ name: 'Clean', path, tag }] }));
+  api.loadJamState.mockResolvedValue({ ok: true, exists: true, jam: {
+    selectedPreset: 1, deletedSlots: [3, 4, 5], slots: [1, 2].map(() => ({ name: 'Clean', path, tag, color: '#826AED' })),
+  } });
+  const onPresetsChange = vi.fn();
+  const { rerender } = render(<JamMode onPresetsChange={onPresetsChange} />);
+  await waitFor(() => expect(api.listPresets).toHaveBeenCalled());
+  await waitFor(() => expect(onPresetsChange).toHaveBeenCalled());
+
+  tag = 'New Tag';
+  const assignment = { token: 1, slotId: 1, presetPath: path, presetName: 'Clean', color: '#826AED', presetTag: tag };
+  rerender(<JamMode onPresetsChange={onPresetsChange} incomingPresetAssignment={assignment} />);
+  await waitFor(() => expect(onPresetsChange.mock.lastCall?.[0].slice(0, 2).map((slot: { tag?: string }) => slot.tag)).toEqual(['New Tag', 'New Tag']));
+
+  tag = '';
+  rerender(<JamMode onPresetsChange={onPresetsChange} incomingPresetAssignment={{ ...assignment, token: 2, presetTag: undefined }} />);
+  await waitFor(() => expect(onPresetsChange.mock.lastCall?.[0].slice(0, 2).map((slot: { tag?: string }) => slot.tag)).toEqual([undefined, undefined]));
+  await waitFor(() => expect(api.listPresets.mock.calls.length).toBeGreaterThanOrEqual(3));
+  expect(onPresetsChange.mock.lastCall?.[0].slice(0, 2).map((slot: { tag?: string }) => slot.tag)).toEqual([undefined, undefined]);
+});
+
 beforeEach(() => {
   api.deactivatePresetScene.mockResolvedValue({ ok: true });
   api.setControlOutputs.mockResolvedValue({ ok: true });

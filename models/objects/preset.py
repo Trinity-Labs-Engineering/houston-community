@@ -559,8 +559,8 @@ class Preset(HoustonObject):
         self.description = str(self.description or "").strip()
         self.tag = str(self.tag or "").strip()
         self.tags = _normalise_tags(self.tags or self.tag)
-        if self.tag and self.tag not in self.tags:
-            self.tags.insert(0, self.tag)
+        missing_tags = [tag for tag in _normalise_tags(self.tag) if tag not in self.tags]
+        self.tags = missing_tags + self.tags
         self.tag = self.tags[0] if self.tags else self.tag
         self.tempo = _clamp_float(self.tempo, 20.0, 400.0, fallback=120.0)
         self.volume = _clamp_float(self.volume, 0.0, 100.0, fallback=75.0)
@@ -1672,14 +1672,14 @@ class Preset(HoustonObject):
         return {
             "name": self.name,
             "path": str(self.path or ""),
-            "description": self.tags[0] if self.tags else "",
+            "description": ", ".join(self.tags),
             "color": self.color,
         }
 
     def to_library_dict(self, *, include_route: bool = True) -> dict[str, Any]:
         """Hydrate schema 2 for preset managers and save responses."""
         payload = self.to_dict()
-        tag = self.tags[0] if self.tags else ""
+        tag = ", ".join(self.tags)
         metadata = deepcopy(payload.get("metadata", {}))
         if tag:
             metadata["tag"] = tag
@@ -1845,7 +1845,7 @@ class Preset(HoustonObject):
             merged["bus_a"] = deepcopy(real_config_payload.get("bus_a", []))
             merged["bus_b"] = deepcopy(real_config_payload.get("bus_b", []))
 
-        hydrated_tag = self.tags[0] if self.tags else ""
+        hydrated_tag = ", ".join(self.tags)
         merged["description"] = hydrated_tag
         merged["tag"] = hydrated_tag
         merged["tags"] = list(self.tags)
