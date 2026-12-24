@@ -19,9 +19,10 @@ describe('CPU temperature watchdog', () => {
     value = 70; await tick();
     expect(screen.getByRole('dialog', { name: 'CPU Temperature Warning' }).textContent).toContain('70°C');
     const email = screen.getByRole('link', { name: 'Email Trinity Labs about the CPU temperature warning' }).getAttribute('href')!;
-    expect(email).toContain('mailto:contact@trinity-labs.co.uk?');
+    expect(email).toContain('mailto:harry@trinity-labs.co.uk?');
     const params = new URLSearchParams(email.split('?')[1]);
     expect(params.get('subject')).toBe('Artemis CPU Temperature Warning');
+    expect(params.get('body')).toContain('Hello Harry,');
     expect(params.get('body')).toContain('My Artemis showed a CPU temperature warning.');
     expect(screen.getByText('70.0°C')).toBeTruthy();
     value = 72; await tick();

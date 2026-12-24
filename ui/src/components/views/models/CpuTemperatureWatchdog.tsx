@@ -4,8 +4,8 @@ import { QRCodeSVG } from 'qrcode.react';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { connectHoustonApi, type HoustonApiResponse } from '../../../lib/houstonApi';
 
-const supportEmail = 'contact@trinity-labs.co.uk';
-const supportMailto = `mailto:${supportEmail}?subject=${encodeURIComponent('Artemis CPU Temperature Warning')}&body=${encodeURIComponent('Hello Trinity Labs,\n\nMy Artemis showed a CPU temperature warning.\n\nTemperature shown: \nWhat I was doing: \n\nThank you.')}`;
+const supportEmail = 'harry@trinity-labs.co.uk';
+const supportMailto = `mailto:${supportEmail}?subject=${encodeURIComponent('Artemis CPU Temperature Warning')}&body=${encodeURIComponent('Hello Harry,\n\nMy Artemis showed a CPU temperature warning.\n\nTemperature shown: \nWhat I was doing: \n\nThank you.')}`;
 
 const TemperatureContext = createContext<number | null>(null);
 export function useCpuTemperature() { return useContext(TemperatureContext); }
