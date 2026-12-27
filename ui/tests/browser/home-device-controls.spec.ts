@@ -119,7 +119,12 @@ test('Home and Settings toggle the Wi-Fi dropdown from the navbar', async ({ pag
   pendingWifi = new Promise(resolve => { resumeWifi = resolve; });
   await homeUpdates.tap();
   await expect(page.getByRole('main').locator('iframe')).toHaveAttribute('src', deviceOrigin + '/?device=updates');
+  const methods = navbar.getByRole('group', { name: 'Update Methods' });
+  for (const label of ['Wi-Fi Updates', 'USB Updates', 'Recovery']) {
+    await expect(methods.getByRole('button', { name: label })).toBeVisible();
+  }
   await page.getByRole('button', { name: 'Back to Settings' }).tap();
+  await expect(methods).toHaveCount(0);
   await expect(navbar.getByRole('button', { name: /signal 85%/ })).toBeVisible();
   resumeWifi!();
   await expect(power).toHaveCount(0);

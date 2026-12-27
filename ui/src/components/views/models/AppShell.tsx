@@ -1233,6 +1233,7 @@ export function AppShell() {
     deletedSlots: new Set(),
   });
   const [isSettingsModeActive, setIsSettingsModeActive] = useState(false);
+  const updatesFrame = useRef<HTMLIFrameElement>(null);
   const [activeSettingsPanel, setActiveSettingsPanel] = useState<SettingsNavPanel>('home');
   const [wifiOpen, setWifiOpen] = useState(false);
   const wifiKeyboardOpen = useRef(false);
@@ -5744,6 +5745,7 @@ export function AppShell() {
           showManagerHomeBackButton={showManagerHomeBackButton}
           managerHomeBackLabel={isSettingsDetailPage ? 'Back to Settings' : 'Back to Home'}
           onManagerHomeBack={handleManagerHomeBack}
+          updatesFrame={currentView === 'settings' && activeSettingsPanel === 'updates' ? updatesFrame : undefined}
           onOpenSettingsDevice={wifiAvailable ? openSettingsPanel : undefined}
           onOpenWifi={wifiAvailable ? () => setWifiOpen(open => open && wifiKeyboardOpen.current ? open : !open) : undefined}
           wifiOpen={wifiOpen}
@@ -5878,6 +5880,7 @@ export function AppShell() {
 
             {currentView === 'settings' && (
               <SettingsScreen
+                updatesFrame={updatesFrame}
                 activePanel={activeSettingsPanel}
                 onSelectPanel={openSettingsPanel}
                 footswitchConfig={footswitchConfig}

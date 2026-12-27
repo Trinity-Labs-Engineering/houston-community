@@ -50,6 +50,7 @@ import { HomeOptionGrid } from './HomeOptionGrid';
 import { SETTINGS_HOME_ITEMS, SETTINGS_HOME_PRESENTATION, type SettingsNavPanel } from './settingsHomePresentation';
 
 interface SettingsScreenProps {
+  updatesFrame?: React.RefObject<HTMLIFrameElement | null>;
   activePanel: SettingsNavPanel;
   onSelectPanel: (panel: SettingsNavPanel) => void;
   footswitchConfig?: FootswitchConfig;
@@ -113,6 +114,7 @@ function switchNumberColor(hex: string): string {
 }
 
 export function SettingsScreen({
+  updatesFrame,
   activePanel,
   onSelectPanel,
   footswitchConfig = defaultFootswitchConfig(),
@@ -547,7 +549,7 @@ export function SettingsScreen({
           onOpen={onSelectPanel}
         />
       ) : activePanel === 'updates' || activePanel === 'usb' ? (
-        <iframe key={activePanel} className="block h-full w-full border-0" title={deviceTitles[activePanel]}
+        <iframe ref={activePanel === 'updates' ? updatesFrame : undefined} key={activePanel} className="block h-full w-full border-0" title={deviceTitles[activePanel]}
           src={deviceService + '/?device=' + activePanel} />
       ) : (
         <div className="settings-panel" data-settings-panel={activePanel}>

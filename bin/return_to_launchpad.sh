@@ -204,6 +204,13 @@ fi
 
 notify_launchpad_handoff_complete "$LAUNCHPAD_HOST" "$LAUNCHPAD_PORT" "$RETURN_PAGE" >/dev/null 2>&1 || true
 
+# A recovery request from the embedded updater can stage a one-boot profile
+# after Houston inherited its environment. Wait for the browser it selected.
+repair_profile="${XDG_RUNTIME_DIR:-/run/user/$UID}/artemis-repair/browser"
+if [[ -d "$repair_profile" ]]; then
+  LAUNCHPAD_CHROMIUM_PROFILE_DIR="$(readlink -f "$repair_profile")"
+fi
+
 if wait_for_browser "$LAUNCHPAD_CHROMIUM_PROFILE_DIR" "$LAUNCHPAD_BROWSER_TIMEOUT_SECONDS" \
   && wait_for_ui_ready "$LAUNCHPAD_HOST" "$LAUNCHPAD_PORT" "$LAUNCHPAD_UI_READY_TIMEOUT_SECONDS"; then
   sleep "$LAUNCHPAD_BROWSER_SETTLE_SECONDS"

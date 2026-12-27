@@ -8,7 +8,7 @@ import { findPluginById } from '../../../../lib/pluginRegistry';
 import { FLAME_THEME_COLOR } from '../../../../lib/themeColorChoices';
 import type { ViewMode } from '../AppShell';
 import { MANAGER_HOME_PRESENTATION } from '../manager/managerHomePresentation';
-import { UpdatesButton, HomeWifiButton, SettingsDeviceControls, type DevicePage } from '../HomeDeviceControls';
+import { UpdateNavigation, UpdatesButton, HomeWifiButton, SettingsDeviceControls, type DevicePage } from '../HomeDeviceControls';
 import { NavbarStatusSurface } from './NavbarStatusSurface';
 import { UTILITY_QUICK_ACTION_COLORS, NAVBAR_ACTION_COLORS, navbarActionColor, navbarActionStyle } from './quickActionPresentation';
 import { MidiConnectorIcon } from '../preset-editor/MidiConnectorIcon';
@@ -56,6 +56,7 @@ interface TopNavigationBarProps {
   managerHomeBackLabel?: string;
   onManagerHomeBack?: () => void;
   managerCenterLabel?: string;
+  updatesFrame?: React.RefObject<HTMLIFrameElement | null>;
   onOpenSettingsDevice?: (page: DevicePage) => void;
   onOpenWifi?: () => void;
   wifiOpen?: boolean;
@@ -225,6 +226,7 @@ export const TopNavigationBar = memo(function TopNavigationBar({
   managerHomeBackLabel = 'Back to manager home',
   onManagerHomeBack,
   managerCenterLabel = '',
+  updatesFrame,
   onOpenSettingsDevice,
   onOpenWifi,
   wifiOpen = false,
@@ -991,7 +993,7 @@ export const TopNavigationBar = memo(function TopNavigationBar({
               {onOpenWifi && <HomeWifiButton onOpen={onOpenWifi} open={wifiOpen} />}
               <div ref={homePowerRef} role="group" aria-label="Power" className="relative flex h-full shrink-0 items-center" />
             </div>
-          ) : onOpenSettingsDevice ? <SettingsDeviceControls onSelect={onOpenSettingsDevice} onOpenWifi={onOpenWifi} wifiOpen={wifiOpen} /> : managerNavbarControls ? (
+          ) : updatesFrame ? <UpdateNavigation frame={updatesFrame} /> : onOpenSettingsDevice ? <SettingsDeviceControls onSelect={onOpenSettingsDevice} onOpenWifi={onOpenWifi} wifiOpen={wifiOpen} /> : managerNavbarControls ? (
             <>
               <div className="flex h-full w-28 min-w-0 items-center justify-center">
                 <button

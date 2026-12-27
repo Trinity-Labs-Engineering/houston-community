@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { UsbTransferConfirmation } from './UsbTransferConfirmation';
-import { CircleAlert, CirclePlus, LoaderCircle, Download, Usb, Wifi, WifiHigh, WifiLow, WifiZero, WifiOff } from 'lucide-react';
+import { CircleAlert, CirclePlus, LoaderCircle, Wrench, Download, Usb, Wifi, WifiHigh, WifiLow, WifiZero, WifiOff } from 'lucide-react';
 
 import { transferToneLibrary } from '../../../lib/toneLibraryApi';
 import { NAVBAR_ACTION_COLORS, navbarActionStyle } from './navigation/quickActionPresentation';
@@ -9,6 +9,38 @@ import { deviceService, useUpdateIndicator } from '../../../lib/deviceUpdates';
 export { deviceService };
 export const deviceTitles = { updates: 'Updates', wifi: 'Wi-Fi', usb: 'USB transfer' };
 export type DevicePage = Exclude<keyof typeof deviceTitles, 'wifi'>;
+
+const updateMethods = [
+  ['wifi', 'Wi-Fi Updates', Wifi],
+  ['usb', 'USB Updates', Usb],
+  ['recovery', 'Recovery', Wrench],
+] as const;
+
+export function UpdateNavigation({ frame }: { frame: React.RefObject<HTMLIFrameElement | null> }) {
+  const [mode, setMode] = useState('wifi');
+  const [locked, setLocked] = useState(true);
+  useEffect(() => {
+    const receive = (event: MessageEvent) => {
+      if (event.origin !== deviceService || event.source !== frame.current?.contentWindow
+        || event.data?.type !== 'artemis-update-state') return;
+      setMode(event.data.tab);
+      setLocked(event.data.locked);
+    };
+    window.addEventListener('message', receive);
+    frame.current?.contentWindow?.postMessage({ type: 'artemis-update-query' }, deviceService);
+    return () => window.removeEventListener('message', receive);
+  }, [frame]);
+
+  return <div role="group" aria-label="Update Methods" className="flex h-full shrink-0 items-center">
+    {updateMethods.map(([tab, label, Icon]) => <button key={tab} type="button"
+      className="navbar-action flex items-center justify-center focus-visible:outline-2 focus-visible:-outline-offset-4 disabled:opacity-50"
+      style={{ background: mode === tab ? '#F15025' : 'transparent', color: mode === tab ? '#121212' : '#ececec' }}
+      aria-pressed={mode === tab} title={label} aria-label={label} disabled={locked}
+      onClick={() => frame.current?.contentWindow?.postMessage({ type: 'artemis-update-select', tab }, deviceService)}>
+      <Icon size={42} aria-hidden="true" />
+    </button>)}
+  </div>;
+}
 
 interface WifiStatus { ok: boolean; connected?: boolean; signal?: number; message: string }
 const wifiStatusCache: { current: WifiStatus | null } = { current: null };
