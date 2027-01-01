@@ -418,6 +418,12 @@ class BackendContext:
             while self._active_dispatches:
                 self._dispatch_condition.wait()
 
+        for key in ("support-export", "audio-health"):
+            with self.runtime_services_lock:
+                service = self.runtime_services.pop(key, None)
+            if service is not None:
+                service.shutdown_service()
+
         # Restore the pre-capture route before closing JACK and UART services.
         with self.runtime_services_lock:
             capture = self.runtime_services.pop("capture", None)
@@ -4096,6 +4102,49 @@ def _method_runtime_modifiers_status(context: BackendContext, params: dict[str, 
     return {"modifiers": _preset_expression_runtime(context).modifiers.status()}
 
 
+def check_support_origin(method, origin, peer):
+    # Arbitrary web pages must not be able to request a support archive
+    # through either local transport.
+    if method not in ("runtime.support.export", "runtime.audioHealth.retry"):
+        return
+    port = os.environ.get("HOUSTON_UI_PORT", "5173")
+    if (peer not in ("127.0.0.1", "::1")
+            or origin not in (f"http://127.0.0.1:{port}", f"http://localhost:{port}")):
+        raise RpcError("Use the Houston touchscreen for this action.")
+
+
+def _audio_health(context, params):
+    from .support_upload import configured
+    with context.runtime_services_lock:
+        health = context.runtime_services.get("audio-health")
+        export = context.runtime_services.get("support-export")
+    return {"uploadAvailable": configured(), "audioNotice": health.status() if health else {},
+            "supportExport": export.status() if export else {"state": "idle"}}
+
+
+def _retry_audio(context, params):
+    with context.runtime_services_lock:
+        health = context.runtime_services.get("audio-health")
+    if health:
+        health.retry()
+    return _audio_health(context, params)
+
+
+def _export_support(context, params):
+    from .support_export import SupportExport
+    from .support_upload import configured
+    send = params.get("send", False)
+    if type(send) is not bool or (send and not configured()):
+        raise RpcError("Support upload is unavailable.")
+    if params.get("confirmed") is not True or type(params.get("includeLibrary")) is not bool:
+        raise RpcError("Confirm the contents of the support file first.")
+    with context.runtime_services_lock:
+        service = context.runtime_services.get("support-export")
+        if service is None:
+            service = context.runtime_services["support-export"] = SupportExport(context)
+    return {"supportExport": service.start(params["includeLibrary"], send)}
+
+
 def _method_runtime_audio_session_status(
     context: BackendContext,
     params: dict[str, Any],
@@ -5822,6 +5871,9 @@ METHODS = {
     "runtime.presetScene.deactivate": _method_runtime_preset_scene_deactivate,
     "runtime.expressionAssignments.set": _method_runtime_expression_assignments_set,
     "runtime.modifiers.status": _method_runtime_modifiers_status,
+    "runtime.audioHealth.status": _audio_health,
+    "runtime.audioHealth.retry": _retry_audio,
+    "runtime.support.export": _export_support,
     "runtime.audioSession.status": _method_runtime_audio_session_status,
     "runtime.virtualPedal.parameter.set": _method_runtime_virtual_pedal_parameter_set,
     "runtime.virtualSplits.set": _method_runtime_virtual_splits_set,

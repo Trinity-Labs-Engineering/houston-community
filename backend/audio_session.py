@@ -660,6 +660,8 @@ class ResidentAudioSession:
             else max(0.01, float(ready_timeout))
         )
         self._output_card = output_card()
+        self._pending_gains: dict[bytes, int] = {}
+        self._gate_release_retries = 0
         self._graph_client_factory = graph_client_factory
         self._timing_reporter = timing_reporter
         self._graph_client: Any | None = None
@@ -734,6 +736,16 @@ class ResidentAudioSession:
                     if not isinstance(result, Mapping) or result.get("held") is not hold:
                         raise RuntimeError("input gate did not acknowledge its endpoint")
                 except Exception as exc:
+                    # Only the release following a verified relay echo and
+                    # split update is idempotent here. Never retry PREPARE.
+                    if not hold:
+                        self._gate_release_retries += 1
+                        try:
+                            result = self._response_result(gate(lane))
+                            if isinstance(result, Mapping) and result.get("held") is False:
+                                continue
+                        except Exception as retry_error:
+                            exc = retry_error
                     failures.append(f"{lane}: {exc}")
             if failures:
                 raise RuntimeError("Guitarix route input guard: " + "; ".join(failures))
@@ -746,6 +758,27 @@ class ResidentAudioSession:
         self._splits.apply(target)
         request(False)
         self._route_input_held.difference_update(lanes)
+
+    def recover_watchdog(self, lane, generation, recover):
+        """Try a live rack repair without queuing behind a scene or capture."""
+        if not self._transition_lock.acquire(blocking=False):
+            return None
+        try:
+            with self._context.firmware_routes.recovery_route() as route:
+                if not route or self._route_input_held or self._pending_gains:
+                    return None
+                loops = self._canonical_virtual_state(route)
+                with self._state_lock:
+                    if (self._closed or not self._can_reuse_active_graph()
+                            or self._pending_scene_failure is not None
+                            or self._requested_generation != generation
+                            or self._applied_generation != generation
+                            or self._analogue_standby or not loops[_STACK_IDS.index(lane)]
+                            or loops != (self._virtual_loop_1_enabled, self._virtual_loop_2_enabled)):
+                        return None
+                return recover()
+        finally:
+            self._transition_lock.release()
 
     def _set_split_blend(self, loop: int, percent: int) -> None:
         socket = self._sockets()[_STACK_IDS[loop - 1]]
@@ -846,6 +879,8 @@ class ResidentAudioSession:
             "lastError": self._last_error,
             "lastTransitionElapsedMs": self._last_transition_elapsed_ms,
             "latestTimings": dict(self._latest_timings),
+            "gateReleaseRetries": self._gate_release_retries,
+            "codecRestorePending": bool(self._pending_gains),
             "lastSceneFailure": deepcopy(self._last_scene_failure),
             "pendingSceneRecovery": self._pending_scene_failure is not None,
             "closed": self._closed,
@@ -2073,6 +2108,7 @@ class ResidentAudioSession:
                     not virtual_active
                     and not boot_guard_held
                     and not guarded_attempted
+                    and not self._pending_gains
                     and self._can_reuse_active_graph()
                     and callable(retain_route)
                 ):
@@ -2148,9 +2184,12 @@ class ResidentAudioSession:
                         route_lease.enter_context(_defer_cyclic_collection())
                     wait_for_attenuation = None
                     if self._output_card and self._can_reuse_active_graph() and (
-                        virtual_active or self._virtual_loop_1_enabled or self._virtual_loop_2_enabled
+                        self._pending_gains or virtual_active or self._virtual_loop_1_enabled
+                        or self._virtual_loop_2_enabled
                     ):
-                        wait_for_attenuation = route_lease.enter_context(attenuate_outputs(self._output_card))
+                        wait_for_attenuation = route_lease.enter_context(
+                            attenuate_outputs(self._output_card, self._pending_gains)
+                        )
                     guarded_attempted = True
                     def prepare_guard() -> tuple[dict[str, Any], float]:
                         prepare_started = self._monotonic()

@@ -183,6 +183,40 @@ class FirmwareRouteCoordinator:
         finally:
             self._lock.release()
 
+    def diagnostic_route(self):
+        """Sample the coordinator without waiting for a relay write or sweep."""
+        if not self._lock.acquire(blocking=False):
+            return {"status": "busy"}
+        try:
+            state = self._load()
+            applied = state.get("applied") or {}
+            return {"status": state["status"], "suppressed": state["recoverySuppressed"],
+                    "phase": (state.get("prepared") or {}).get("phase"),
+                    "temporary": self._temporary_state is not None,
+                    **{key: applied.get(key) for key in ("routeIov", "routeSlots", "routeMisc", "virtualRoute")}}
+        finally:
+            self._lock.release()
+
+    @contextmanager
+    def recovery_route(self):
+        """Borrow only a settled, audible route on the current UART connection."""
+        if not self._lock.acquire(blocking=False):
+            yield None
+            return
+        try:
+            state = self._load()
+            route = state.get("applied")
+            if (self._temporary_state is not None or not route or state.get("prepared")
+                    or state.get("recoverySuppressed") or route.get("routeMisc", 1) & 1
+                    or self._applied_connection is None
+                    or self._applied_connection is not firmware_connection()
+                    or not self._known_route_is_applied(state, _route_from_payload(route))):
+                yield None
+            else:
+                yield route
+        finally:
+            self._lock.release()
+
     @contextmanager
     def locked_applied_route(self):
         """Keep the analogue topology fixed during a live digital split edit."""

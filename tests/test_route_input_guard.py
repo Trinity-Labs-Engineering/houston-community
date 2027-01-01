@@ -126,3 +126,16 @@ class RouteInputGuardTests(unittest.TestCase):
                     self.assertEqual(session._route_input_held, {"primary"})
             finally:
                 session._executor.shutdown(wait=True)
+
+    def test_release_is_retried_once_after_confirmed_switch_only(self):
+        with tempfile.TemporaryDirectory() as directory:
+            ctx = SimpleNamespace(firmware_routes=FirmwareRouteCoordinator(directory))
+            request = mock.Mock(side_effect=[{"held": True}, TimeoutError(), {"held": False}])
+            socket = SimpleNamespace(request=request)
+            session = ResidentAudioSession(ctx, socket_factory=lambda *a, **k: socket)
+            self.addCleanup(session._executor.shutdown)
+            with mock.patch.object(session, "_can_reuse_active_graph", return_value=True):
+                with session.guard_route_inputs(POST, MID):
+                    self.assertEqual(request.call_count, 1)
+            self.assertEqual([c.args[1] for c in request.call_args_list], [[1], [0], [0]])
+            self.assertFalse(session._route_input_held)

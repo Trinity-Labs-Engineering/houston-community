@@ -13,6 +13,7 @@ interface JamHelpProps {
   config: FootswitchConfig;
   activeSlotId: number | null;
   onClose: () => void;
+  onSupport: () => void;
   onLedSlotsChange: (slots: number[]) => void;
 }
 
@@ -49,7 +50,7 @@ const EXAMPLE_PRESETS = [
   { name: 'Pad', tag: 'Outro' },
 ];
 
-export function JamHelp({ config, activeSlotId, onClose, onLedSlotsChange }: JamHelpProps) {
+export function JamHelp({ config, activeSlotId, onClose, onSupport, onLedSlotsChange }: JamHelpProps) {
   const palettes = useColorPaletteConfig();
   const [mode, setMode] = useState<HelpMode>('selector');
   const [card, setCard] = useState(0);
@@ -195,7 +196,11 @@ export function JamHelp({ config, activeSlotId, onClose, onLedSlotsChange }: Jam
         </button>)}
       </div> : isIssue ? <div className="jam-issue-page">
         <QRCodeSVG size={288} marginSize={4} title={issueTitle} value={`https://github.com/Trinity-Labs-Engineering/artemis-os-community/issues/new?template=${mode === 'bug' ? 'bug_report.yml' : 'feature_request.yml'}`} />
-        <div><h2>Scan With Your Phone</h2><p>{mode === 'bug' ? 'Describe what happened and what you expected.' : 'Describe what you’d like Artemis to do and how you’d use it.'} Sign in to GitHub on your phone to submit the form.</p></div>
+        <div><h2>Scan With Your Phone</h2><p>{mode === 'bug' ? 'Describe what happened and what you expected.' : 'Describe what you’d like Artemis to do and how you’d use it.'} Sign in to GitHub on your phone to submit the form.</p>
+          {mode === 'bug' && <div className="jam-help-actions">
+            <button type="button" className="jam-help-primary" onClick={onSupport}>Save Support File</button>
+          </div>}
+        </div>
       </div> : mode === 'cards' ? <div key={card} className="jam-help-enter jam-help-content">
         <h2>{objectText(topics[card].title)}</h2><JamHelpDiagram card={card} actions={invertActions} /><p>{objectText(topics[card].text)}</p>
         <div className="jam-help-actions">

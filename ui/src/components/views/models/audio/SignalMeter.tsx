@@ -302,6 +302,7 @@ export const SignalMeter = memo(function SignalMeter({
   const rmsRef = useRef<HTMLDivElement | null>(null);
   const peakBandRefs = useRef<Array<HTMLDivElement | null>>([]);
   const peakMarkerRef = useRef<HTMLDivElement | null>(null);
+  const historyRef = useRef<HTMLDivElement | null>(null);
   const clippedRef = useRef<HTMLDivElement | null>(null);
   const valueRef = useRef<HTMLSpanElement | null>(null);
 
@@ -323,7 +324,11 @@ export const SignalMeter = memo(function SignalMeter({
       });
       setCompositorScale(peakMarkerRef.current, peakPercent / 100, isVertical);
 
-      const clipped = reading.available && reading.clipped;
+      // The native clip flag is sticky. Only a live full-scale peak should
+      // colour the whole meter, especially when the current value is −∞.
+      const clipped = reading.available && reading.peak >= METER_MAX_AMPLITUDE;
+      const history = reading.available && reading.clipped && !clipped;
+      if (historyRef.current) historyRef.current.hidden = !history;
       if (clippedRef.current && clipped !== lastClipped) {
         clippedRef.current.style.opacity = clipped ? '1' : '0';
         clippedRef.current.classList.toggle('animate-pulse', clipped);
@@ -332,7 +337,7 @@ export const SignalMeter = memo(function SignalMeter({
       const formattedDb = formatDb(reading.peak, reading.available);
       const peakDb = amplitudeToDb(reading.peak);
       meterRef.current?.setAttribute('aria-valuenow', String(peakDb));
-      meterRef.current?.setAttribute('aria-valuetext', reading.available ? `${formattedDb} dB` : 'Unavailable');
+      meterRef.current?.setAttribute('aria-valuetext', reading.available ? `${formattedDb} dB${history ? ', previously clipped' : ''}` : 'Unavailable');
       if (valueRef.current) {
         if (valueRef.current.textContent !== formattedDb) {
           valueRef.current.textContent = formattedDb;
@@ -439,6 +444,13 @@ export const SignalMeter = memo(function SignalMeter({
             ].join(' ')}
           />
         </div>
+        <div
+          ref={historyRef}
+          hidden
+          title="Previously Clipped"
+          data-meter-layer="clip-history"
+          className={isVertical ? 'absolute inset-x-0 top-0 h-1 bg-red-400' : 'absolute inset-y-0 right-0 w-1 bg-red-400'}
+        />
         <div
           ref={clippedRef}
           data-meter-layer="clip"

@@ -8,6 +8,20 @@ test('Jam help teaches invert without activating live actions', async ({ page },
     const calls: string[] = [];
     (window as any).__utilityTestCalls = calls;
     const api = new Proxy({
+      getAudioHealth: async () => ({ ok: true, uploadAvailable: (window as any).__uploads, audioNotice: (window as any).__audioNotice }),
+      retryAudio: async () => {
+        calls.push('retryAudio');
+        (window as any).__audioNotice = { id: 2, lane: 'primary', kind: 'recovered', retry: false };
+        return { ok: true };
+      },
+      saveSupportFile: async (library: boolean, send: boolean) => {
+        if (send) {
+          calls.push(library ? 'sendLibrary' : 'sendDiagnostics');
+          return { ok: true, supportExport: { state: 'sent', name: '12345678123456781234567812345678' } };
+        }
+        calls.push(library ? 'library' : 'diagnostics');
+        return { ok: true, supportExport: { state: 'saved', name: 'Artemis-Support-20270101-123456-1234abcd.zip' } };
+      },
       loadMyPedalboardState: async () => ({ ok: true, exists: true, pedalboardState: {
         setupComplete: true, library: [], slots: [null, null, null, null, null],
       } }),
@@ -43,6 +57,12 @@ test('Jam help teaches invert without activating live actions', async ({ page },
   await expect(page.getByRole('button', { name: 'Jam Help', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Jam Help', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Jam Help' })).toBeVisible();
+  await page.evaluate(() => {
+    (window as any).__audioNotice = { id: 1, lane: 'primary', kind: 'limited', retry: true };
+  });
+  await page.getByRole('button', { name: 'Retry Audio' }).tap();
+  await page.getByRole('button', { name: /Effects restored.*Dismiss/ }).tap();
+  await expect(page.locator('.audio-notice')).toHaveCount(0);
   const selectHelp = page.getByRole('button', { name: 'Help', exact: true });
   const back = page.getByRole('button', { name: 'Back to Help and Feedback' });
   const selectorBounds = await page.locator('.jam-help-card').boundingBox();
@@ -50,6 +70,27 @@ test('Jam help teaches invert without activating live actions', async ({ page },
     await page.getByRole('button', { name: label }).tap();
     await expect(page.locator('.jam-issue-page svg title')).toHaveText(label);
     expect(await page.locator('.jam-help-card').boundingBox()).toEqual(selectorBounds);
+    if (label === 'Submit Bug Report') {
+      await page.getByRole('button', { name: 'Save Support File' }).tap();
+      const dialog = page.getByRole('dialog', { name: 'Save Support File' });
+      await dialog.getByRole('button', { name: 'Save Diagnostics Only' }).tap();
+      await expect(dialog.getByText(/Saved to Support/)).toBeVisible();
+      await dialog.getByRole('button', { name: /Include Houston Library/ }).tap();
+      await expect.poll(() => dialog.evaluate(node => node.scrollHeight <= node.clientHeight)).toBe(true);
+      await page.screenshot({ path: testInfo.outputPath('support.png') });
+      await dialog.getByRole('button', { name: 'Save With Library' }).tap();
+      await expect(dialog.getByRole('button', { name: 'Save Diagnostics Only' })).toBeVisible();
+      expect(await page.evaluate(() => (window as any).__utilityTestCalls.filter(
+        (call: string) => ['library', 'diagnostics'].includes(call)))).toEqual(['diagnostics', 'library']);
+      await expect(dialog.getByRole('button', { name: 'Send to Support' })).toHaveCount(0);
+      await page.evaluate(() => { (window as any).__uploads = true; });
+      await dialog.getByRole('button', { name: 'Send to Support' }).tap();
+      await dialog.getByRole('button', { name: /Include Houston Library/ }).tap();
+      await expect.poll(() => dialog.evaluate(node => node.scrollHeight <= node.clientHeight)).toBe(true);
+      await dialog.getByRole('button', { name: 'Send With Library' }).tap();
+      await expect(dialog.getByText(/Sent · Report ID/)).toBeVisible();
+      await dialog.getByRole('button', { name: 'Close' }).tap();
+    }
     await back.tap();
   }
   await selectHelp.tap();

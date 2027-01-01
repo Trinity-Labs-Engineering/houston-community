@@ -44,7 +44,11 @@ def _check(code, operation):
 
 
 @contextmanager
-def attenuate_outputs(card):
+def attenuate_outputs(card, pending=None):
+    # The resident session owns this map under its transition lock. Never
+    # adopt a failed temporary attenuation as the next switch's baseline.
+    if pending is None:
+        pending = {}
     lib = _alsa()
     handle = C.c_void_p()
     _check(lib.snd_ctl_open(C.byref(handle), f"hw:{card}".encode(), 0), "control open")
@@ -55,13 +59,33 @@ def attenuate_outputs(card):
             lib.snd_ctl_elem_value_set_integer(control, 0, value)
             _check(lib.snd_ctl_elem_write(handle, control), "output volume write")
 
+        def read(control):
+            _check(lib.snd_ctl_elem_read(handle, control), "output volume read")
+            return lib.snd_ctl_elem_value_get_integer(control, 0)
+
+        def restore(name, control, original):
+            for attempt in range(3):
+                try:
+                    write(control, original)
+                    if read(control) != original:
+                        raise OSError("CS4282P output volume readback mismatch")
+                except OSError:
+                    if attempt == 2:
+                        pending[name] = original
+                        raise
+                    sleep(.002)
+                else:
+                    pending.pop(name, None)
+                    return
+
         for name in (b"OUT1 Volume", b"OUT2 Volume"):
             control = C.create_string_buffer(lib.snd_ctl_elem_value_sizeof())
             lib.snd_ctl_elem_value_set_interface(control, 2)  # SND_CTL_ELEM_IFACE_MIXER
             lib.snd_ctl_elem_value_set_name(control, name)
-            _check(lib.snd_ctl_elem_read(handle, control), "output volume read")
-            original = lib.snd_ctl_elem_value_get_integer(control, 0)
-            cleanup.callback(write, control, original)
+            original = read(control)
+            if name in pending and original == max(0, pending[name] - 84):
+                original = pending[name]
+            cleanup.callback(restore, name, control, original)
             # A raw step is 0.5 dB. Leave the converters and DSP running.
             write(control, max(0, original - 84))
         # At 4 ms per 6 dB this gives the converter an 18 ms head start.

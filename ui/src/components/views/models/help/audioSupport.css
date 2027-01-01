@@ -1,0 +1,47 @@
+.audio-notice, .audio-support {
+  color: var(--app-text-primary);
+  background: var(--app-surface-panel);
+  border: 2px solid #f15025;
+  border-radius: 20px;
+  font-size: 24px;
+  line-height: 1.25;
+}
+.audio-notice, .audio-support header, .audio-support footer, .audio-library, .audio-support-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+.audio-notice {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20000;
+  padding: 12px;
+  width: max-content;
+  max-width: 95vw;
+}
+.audio-support { width: 1050px; max-height: 94vh; margin: auto; padding: 30px; overflow: auto; scrollbar-width: none; }
+.audio-support::backdrop { background: var(--app-surface); }
+.audio-support h2 { font-size: 38px; }
+.audio-support p, .audio-support-status { margin: 16px 0; }
+.audio-support p, .audio-support footer div { color: var(--app-text-secondary); }
+.audio-support button, .audio-notice button {
+  font: inherit;
+  min-height: 60px;
+  padding: 10px 20px;
+  border: 2px solid var(--app-border);
+  border-radius: 12px;
+  background: var(--app-surface-raised);
+  touch-action: manipulation;
+}
+.audio-notice button:first-child { background: var(--app-surface-panel); border: none; }
+.audio-support button:focus-visible, .audio-notice button:focus-visible { outline: 3px solid white; }
+.audio-support button:disabled { opacity: .5; }
+.audio-support .audio-library { width: 100%; }
+.audio-support button[aria-pressed="true"] { border-color: #f15025; }
+.audio-support footer button { background: #f15025; color: white; flex-shrink: 0; }
+.support-destination { display: flex; gap: 16px; margin-top: 16px; }
+.support-destination button { flex: 1; }
+.audio-support footer div { overflow-wrap: anywhere; }

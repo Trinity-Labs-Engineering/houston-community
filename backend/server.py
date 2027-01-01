@@ -13,6 +13,7 @@ from .startup import span, event, write_status, read_status, publish_recovered_a
 
 event("backend.imports", "started")
 
+from .audio_health import start_audio_health
 from .audio_recovery import start_managed_audio_recovery
 from .audio_session import start_resident_audio_session
 from .boot_audio_guard import boot_audio_guard_active, load_boot_audio_guard
@@ -20,7 +21,7 @@ from .firmware_heartbeat import start_firmware_heartbeat
 from .guitarix_performance import start_guitarix_performance_sampler
 from .home_button import start_home_button_service
 from .performance import start_performance_system_sampler
-from .rpc import BackendContext, RpcError, dispatch, health
+from .rpc import BackendContext, RpcError, check_support_origin, dispatch, health
 from .uart_history import flush_uart_history
 from .ws import HoustonWebSocketServer, make_ws_server
 
@@ -108,6 +109,7 @@ class HoustonRequestHandler(BaseHTTPRequestHandler):
         method = payload.get("method")
         params = payload.get("params", {})
         try:
+            check_support_origin(method, self.headers.get("Origin"), self.client_address[0])
             result = dispatch(method, params=params, context=self.context)
         except RpcError as exc:
             print(f"Houston HTTP RPC error [{method!r}]: {exc}", flush=True)
@@ -236,6 +238,7 @@ def main(argv: list[str] | None = None) -> int:
     # restart cannot race an unowned graph/relay transition during startup.
     with span("backend.audio-recovery"):
         start_managed_audio_recovery(context)
+        start_audio_health(context)
     with span("backend.system-sampler"):
         start_performance_system_sampler(context.runtime_services, context.runtime_services_lock)
     with span("backend.guitarix-sampler"):

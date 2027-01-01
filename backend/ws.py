@@ -27,7 +27,7 @@ from .artemis_acp_runtime import (
     subscribe_midi_events,
 )
 from .performance import performance_monitor
-from .rpc import BackendContext, RpcError, dispatch
+from .rpc import BackendContext, RpcError, check_support_origin, dispatch
 
 _WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 _MAX_HEADER_LINE_BYTES = 8192
@@ -74,6 +74,7 @@ def _dispatch_lane(method: Any, params: Any) -> str:
     if method_name.startswith(("runtime.led", "runtime.tunerHardware", "runtime.presetMidi")):
         return "firmware"
     if method_name.startswith("runtime.performance") or method_name in {
+        "runtime.audioHealth.status",
         "runtime.control.status",
         "system.health",
         "system.status",
@@ -804,6 +805,7 @@ class HoustonWebSocketHandler(socketserver.BaseRequestHandler):
             return _envelope_success(result, request_id)
 
         try:
+            check_support_origin(method, self._origin, self.client_address[0])
             result = dispatch(method, params=params, context=self.server.context)  # type: ignore[attr-defined]
         except RpcError as exc:
             print(f"Houston WebSocket RPC error [{method!r}]: {exc}", flush=True)
@@ -892,6 +894,7 @@ class HoustonWebSocketHandler(socketserver.BaseRequestHandler):
                 _send_http_response(sock, 404, "Not Found", "Unknown WebSocket endpoint.")
                 return
 
+            self._origin = headers.get("origin")
             key = _validate_upgrade_headers(headers)
             self._outbound = _BoundedWebSocketOutbound(
                 sock,

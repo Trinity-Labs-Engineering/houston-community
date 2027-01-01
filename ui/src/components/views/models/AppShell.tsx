@@ -19,6 +19,7 @@ import {
 } from '../../../lib/jamUtilities';
 import { compactMidiMessages } from '../../../lib/midiMessages';
 import { useState, useRef, useCallback, useEffect, useMemo, lazy, Suspense } from 'react';
+import { AudioSupport } from './help/AudioSupport';
 import { JamHelp } from './help/JamHelp';
 import { HomePowerControls } from './manager/HomePowerControls';
 import { HomePopup, HOME_POPUP_DISMISS_EVENT, type HomeDestination } from './HomePopup';
@@ -1139,6 +1140,7 @@ export function AppShell() {
     url.searchParams.delete('preset');
     window.history.replaceState(window.history.state, '', url.toString());
   }, [prototypeReturn]);
+  const [supportOpen, setSupportOpen] = useState(false);
   const [jamHelpOpen, setJamHelpOpen] = useState(false);
   const [homePopupOpen, setHomePopupOpen] = useState(false);
   const [jamHelpLedSlots, setJamHelpLedSlots] = useState<number[]>([]);
@@ -6092,8 +6094,10 @@ export function AppShell() {
         )}
       </main>
 
+      <AudioSupport open={supportOpen} setOpen={setSupportOpen} />
       {jamHelpActive && (
         <JamHelp
+          onSupport={() => setSupportOpen(true)}
           config={footswitchConfig}
           activeSlotId={activeJamPresetNavbarState?.slotId ?? null}
           onClose={closeJamHelp}

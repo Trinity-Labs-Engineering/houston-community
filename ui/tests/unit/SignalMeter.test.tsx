@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SignalMeter } from '../../src/components/views/models/audio/SignalMeter';
 
-function meterResponse(peak: number, rms: number): Response {
+function meterResponse(peak: number, rms: number, clipped = peak >= 1): Response {
   return {
     ok: true,
     json: async () => ({
@@ -14,7 +14,7 @@ function meterResponse(peak: number, rms: number): Response {
         peak_r: 0,
         rms_l: rms,
         rms_r: 0,
-        clipped_l: peak >= 1,
+        clipped_l: clipped,
         clipped_r: false,
       },
     }),
@@ -28,6 +28,15 @@ afterEach(() => {
 });
 
 describe('SignalMeter compositor updates', () => {
+  it('distinguishes a previous clip from silence on a live master', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(meterResponse(0, 0, true)));
+    render(<SignalMeter source="post" channel="left" label="Master" />);
+    const meter = screen.getByRole('meter', { name: 'Master left level' });
+    await waitFor(() => expect(meter.getAttribute('aria-valuetext')).toBe('−∞ dB, previously clipped'));
+    expect(meter.querySelector<HTMLElement>('[data-meter-layer="clip"]')?.style.opacity).toBe('0');
+    expect(meter.querySelector<HTMLElement>('[data-meter-layer="clip-history"]')?.hidden).toBe(false);
+  });
+
   it('stays at silence and does not poll while its virtual loop is bypassed', () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);

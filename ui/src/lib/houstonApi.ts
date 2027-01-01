@@ -74,7 +74,22 @@ export interface SamplePadsState {
   pads: { label: string; sample: string; note: number; missing?: string }[];
 }
 
+export interface AudioNotice {
+  id: number;
+  lane: 'primary' | 'secondary' | 'outputs';
+  kind: 'bypass' | 'limited' | 'gate' | 'codec' | 'blocked' | 'recovered';
+  retry: boolean;
+}
+
+export interface SupportExport {
+  state: 'idle' | 'saving' | 'saved' | 'failed' | 'sending' | 'sent' | 'unconfirmed';
+  name?: string;
+}
+
 export interface HoustonApiResponse {
+  audioNotice?: AudioNotice;
+  supportExport?: SupportExport;
+  uploadAvailable?: boolean;
   samplePads?: SamplePadsState;
   banks?: BankSummary[];
   bankEditor?: BankEditorInfo;
@@ -562,6 +577,9 @@ export interface HoustonApi {
     revision?: string | number,
   ) => Promise<HoustonApiResponse>;
   deactivatePresetScene: (group?: string) => Promise<HoustonApiResponse>;
+  getAudioHealth: () => Promise<HoustonApiResponse>;
+  retryAudio: () => Promise<HoustonApiResponse>;
+  saveSupportFile: (includeLibrary: boolean, send: boolean) => Promise<HoustonApiResponse>;
   getAudioSessionStatus: () => Promise<HoustonApiResponse>;
   getFirmwareRouteStatus: () => Promise<HoustonApiResponse>;
   getFirmwareRouteCapabilities: () => Promise<HoustonApiResponse>;
@@ -2182,6 +2200,11 @@ function createHoustonApiClient(): HoustonApi {
           superseded: result.superseded === true,
         };
       }),
+    getAudioHealth: () => apiCall(() => rpc<Omit<HoustonApiResponse, 'ok'>>('runtime.audioHealth.status')),
+    retryAudio: () => apiCall(() => rpc<Omit<HoustonApiResponse, 'ok'>>('runtime.audioHealth.retry')),
+    saveSupportFile: (includeLibrary, send) => apiCall(() => rpc<Omit<HoustonApiResponse, 'ok'>>(
+      'runtime.support.export', { confirmed: true, includeLibrary, send },
+    )),
     getAudioSessionStatus: async () =>
       apiCall(async () => {
         const result = await rpc<Record<string, unknown>>('runtime.audioSession.status');
