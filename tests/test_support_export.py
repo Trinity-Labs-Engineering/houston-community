@@ -7,6 +7,7 @@ from zipfile import ZipFile
 
 from backend.rpc import BackendContext, RpcError, dispatch
 from backend.support_export import SupportExport
+from backend import support_upload
 
 
 class SupportExportTests(TestCase):
@@ -16,7 +17,8 @@ class SupportExportTests(TestCase):
         self.ctx = BackendContext(Path(temp.name) / "data")
         self.drive = Path(temp.name) / "transfer"
         self.drive.mkdir()
-        for patch in (mock.patch.dict("os.environ", LAUNCHPAD_USER_FILES_ROOT=str(self.drive)),
+        for patch in (mock.patch.dict("os.environ", LAUNCHPAD_USER_FILES_ROOT=str(self.drive),
+                                     ARTEMIS_STATE_DIR=str(self.drive.parent / "state")),
                       mock.patch.object(Path, "is_mount", return_value=True)):
             patch.start()
             self.addCleanup(patch.stop)
@@ -88,7 +90,7 @@ class SupportExportTests(TestCase):
         signer, bucket = mock.Mock(), mock.Mock()
         def ticket():
             payload = json.loads(signer.request.call_args.args[2])
-            url = f'https://test.s3.eu-west-2.amazonaws.com/support/{payload["reportId"]}.zip?signature=test'
+            url = f'https://{support_upload.UPLOAD_HOST}/support/{payload["reportId"]}.zip?signature=test'
             return mock.Mock(status=200, read=lambda n: json.dumps({"url": url}))
         signer.getresponse.side_effect = ticket
         bucket.getresponse.return_value.status = 200
@@ -106,7 +108,8 @@ class SupportExportTests(TestCase):
             self.assertEqual(report["reportId"], self.export.status()["name"])
             self.assertTrue(report["libraryIncluded"])
         self.assertFalse(list(self.drive.iterdir()))
-        self.assertFalse(list((self.drive.parent / "state").iterdir()))
+        self.assertFalse(list((self.drive.parent / "state").rglob("*.zip")))
+        self.assertEqual(SupportExport(self.ctx).status()["lastReportId"], report["reportId"])
 
     def test_refuses_redirects_and_unexpected_upload_hosts(self):
         from backend.support_upload import _ticket
@@ -115,8 +118,98 @@ class SupportExportTests(TestCase):
             reply = connect.return_value.getresponse.return_value
             reply.status = 307
             with self.assertRaises(OSError):
-                _ticket("id", 200)
+                _ticket("a" * 32, 200)
             reply.status = 200
             reply.read.return_value = b'{"url":"https://unrelated.example/support/id.zip?x=1"}'
             with self.assertRaises(ValueError):
-                _ticket("id", 200)
+                _ticket("a" * 32, 200)
+
+    def test_disconnect_keeps_exact_bytes_across_restart_and_copy_never_sends(self):
+        attempted = []
+        def disconnect(stream, report_id, cancelled):
+            stream.seek(0)
+            attempted.append(stream.read())
+            raise ConnectionResetError("network interrupted")
+        with mock.patch("backend.support_upload.upload", side_effect=disconnect) as upload:
+            self.export.start(True, send=True)
+            self.export._worker.join(2)
+            self.assertEqual(self.export.status()["state"], "unconfirmed")
+            restored = SupportExport(self.ctx)
+            status = restored.status()
+            self.assertTrue(status["retainedLibrary"])
+            self.assertFalse(list(self.drive.iterdir()))
+            (self.ctx.root / "IR/cab.wav").write_bytes(b"changed after failure")
+            with self.assertRaises(ValueError):
+                restored.start(False, copy_id=status["retainedId"])
+            with self.assertRaises(ValueError):
+                restored.start(True, send=True, copy_id=status["retainedId"])
+            restored.start(True, copy_id=status["retainedId"])
+            restored._worker.join(2)
+            name = restored.status()["name"]
+            self.assertEqual(attempted, [(self.drive / "Support" / name).read_bytes()])
+            self.assertNotIn("retainedId", restored.status())
+            upload.assert_called_once()
+
+    def test_conflict_oversize_and_rate_limit_preserve_zip_without_retry(self):
+        for code, state in ((412, "conflict"), (413, "oversized"), (429, "limited")):
+            with self.subTest(code=code), mock.patch.dict("os.environ", HOUSTON_SUPPORT_SIGN_URL="https://example.com/sign"), \
+                    mock.patch("backend.support_upload.HTTPSConnection") as connect:
+                response = connect.return_value.getresponse.return_value
+                response.status = code
+                response.getheader.return_value = "120"
+                self.export.start(True, send=True)
+                self.export._worker.join(2)
+                self.assertEqual(self.export.status()["state"], state)
+                self.assertTrue(self.export.status()["retainedLibrary"])
+                if code == 429:
+                    self.assertGreater(self.export.status()["retryAfter"], 0)
+                    self.export.start(False, send=True)
+                connect.assert_called_once()
+
+    def test_precise_size_cap_before_any_ticket_or_upload(self):
+        with mock.patch.dict("os.environ", HOUSTON_SUPPORT_SIGN_URL="https://example.com/sign"), \
+                mock.patch("backend.support_upload.HTTPSConnection") as connect:
+            for size in (0, 5363466241):
+                with self.assertRaises(support_upload.UploadRejected) as caught:
+                    support_upload._ticket("a" * 32, size)
+                self.assertEqual(caught.exception.status, 413)
+            connect.assert_not_called()
+            client = connect.return_value
+            response = client.getresponse.return_value
+            response.status = 200
+            report = "a" * 32
+            url = f"https://{support_upload.UPLOAD_HOST}/support/{report}.zip?test=1"
+            response.read.return_value = json.dumps({"url": url})
+            self.assertEqual(support_upload._ticket(report, 5363466240).geturl(), url)
+            self.assertEqual(json.loads(client.request.call_args.args[2])["bytes"], 5363466240)
+            for unsafe in (url.replace(report, "b" * 32),
+                           url.replace(".com/", ".com.example.org/"),
+                           url.replace("https:", "http:"), url.replace("bundle-uploads", "other-bucket")):
+                response.read.return_value = json.dumps({"url": unsafe})
+                with self.assertRaises(ValueError):
+                    support_upload._ticket(report, 100)
+
+    def test_put_start_deadline_is_not_a_completion_timeout(self):
+        report = "1" * 32
+        url = support_upload._endpoint(f"https://{support_upload.UPLOAD_HOST}/support/{report}.zip?proof=%2Fa%2B")
+        with mock.patch.dict("os.environ", HOUSTON_SUPPORT_SIGN_URL="https://example.com/sign"), \
+                mock.patch("backend.support_upload._ticket", return_value=url), \
+                mock.patch("backend.support_upload.HTTPSConnection") as connect, \
+                mock.patch("backend.support_upload.time.monotonic") as clock:
+            client = connect.return_value
+            client.getresponse.return_value.status = 200
+            clock.side_effect = [0, 121]
+            with self.assertRaises(InterruptedError):
+                support_upload.upload(BytesIO(b"test"), report, self.export._stop)
+            client.putrequest.assert_not_called()
+            clock.side_effect = None
+            clock.return_value = 0
+            def slow_send(chunk):
+                clock.return_value += 610
+            client.send.side_effect = slow_send
+            support_upload.upload(BytesIO(b"x" * 700000), report, self.export._stop)
+            client.putrequest.assert_called_once_with("PUT", url.path + "?proof=%2Fa%2B")
+            self.assertEqual(client.send.call_count, 3)
+            client.getresponse.return_value.status = 412
+            with self.assertRaises(support_upload.UploadRejected):
+                support_upload.upload(BytesIO(b"x"), report, self.export._stop)

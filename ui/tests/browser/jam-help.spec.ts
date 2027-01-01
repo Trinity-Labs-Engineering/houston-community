@@ -14,9 +14,16 @@ test('Jam help teaches invert without activating live actions', async ({ page },
         (window as any).__audioNotice = { id: 2, lane: 'primary', kind: 'recovered', retry: false };
         return { ok: true };
       },
-      saveSupportFile: async (library: boolean, send: boolean) => {
+      saveSupportFile: async (library: boolean, send: boolean, copyId?: string) => {
+        if (copyId) {
+          calls.push(`copy-${library}-${send}-${copyId}`);
+          return { ok: true, supportExport: { state: 'saved', name: 'copied.zip' } };
+        }
         if (send) {
           calls.push(library ? 'sendLibrary' : 'sendDiagnostics');
+          if (library && calls.filter(call => call === 'sendLibrary').length === 1) {
+            return { ok: true, supportExport: { state: 'oversized', retainedLibrary: true, retainedId: 'fixture' } };
+          }
           return { ok: true, supportExport: { state: 'sent', name: '12345678123456781234567812345678' } };
         }
         calls.push(library ? 'library' : 'diagnostics');
@@ -88,6 +95,16 @@ test('Jam help teaches invert without activating live actions', async ({ page },
       await dialog.getByRole('button', { name: /Include Houston Library/ }).tap();
       await expect.poll(() => dialog.evaluate(node => node.scrollHeight <= node.clientHeight)).toBe(true);
       await dialog.getByRole('button', { name: 'Send With Library' }).tap();
+      await expect(dialog.getByText(/ZIP too large/)).toBeVisible();
+      await dialog.getByRole('button', { name: 'Send to Support' }).tap();
+      await expect.poll(() => dialog.evaluate(node => node.scrollHeight <= node.clientHeight)).toBe(true);
+      await expect(dialog.getByRole('button', { name: 'Send Diagnostics Only' })).toBeVisible();
+      await page.screenshot({ path: testInfo.outputPath('support-recovery.png') });
+      await dialog.getByRole('button', { name: 'Copy ZIP to Transfer Drive' }).tap();
+      await expect(dialog.getByText(/copied.zip/)).toBeVisible();
+      expect(await page.evaluate(() => (window as any).__utilityTestCalls.includes('copy-true-false-fixture'))).toBe(true);
+      await dialog.getByRole('button', { name: 'Send to Support' }).tap();
+      await dialog.getByRole('button', { name: 'Send Diagnostics Only' }).tap();
       await expect(dialog.getByText(/Sent · Report ID/)).toBeVisible();
       await dialog.getByRole('button', { name: 'Close' }).tap();
     }

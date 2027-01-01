@@ -4113,13 +4113,21 @@ def check_support_origin(method, origin, peer):
         raise RpcError("Use the Houston touchscreen for this action.")
 
 
+def _support_service(context):
+    from .support_export import SupportExport
+    with context.runtime_services_lock:
+        service = context.runtime_services.get("support-export")
+        if service is None:
+            service = context.runtime_services["support-export"] = SupportExport(context)
+        return service
+
+
 def _audio_health(context, params):
     from .support_upload import configured
     with context.runtime_services_lock:
         health = context.runtime_services.get("audio-health")
-        export = context.runtime_services.get("support-export")
     return {"uploadAvailable": configured(), "audioNotice": health.status() if health else {},
-            "supportExport": export.status() if export else {"state": "idle"}}
+            "supportExport": _support_service(context).status()}
 
 
 def _retry_audio(context, params):
@@ -4131,18 +4139,17 @@ def _retry_audio(context, params):
 
 
 def _export_support(context, params):
-    from .support_export import SupportExport
     from .support_upload import configured
     send = params.get("send", False)
     if type(send) is not bool or (send and not configured()):
         raise RpcError("Support upload is unavailable.")
     if params.get("confirmed") is not True or type(params.get("includeLibrary")) is not bool:
         raise RpcError("Confirm the contents of the support file first.")
-    with context.runtime_services_lock:
-        service = context.runtime_services.get("support-export")
-        if service is None:
-            service = context.runtime_services["support-export"] = SupportExport(context)
-    return {"supportExport": service.start(params["includeLibrary"], send)}
+    try:
+        status = _support_service(context).start(params["includeLibrary"], send, params.get("copyId"))
+    except ValueError as exc:
+        raise RpcError(str(exc)) from exc
+    return {"supportExport": status}
 
 
 def _method_runtime_audio_session_status(

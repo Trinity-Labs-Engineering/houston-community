@@ -60,12 +60,16 @@ export function AudioSupport({ open, setOpen }: { open: boolean; setOpen: (value
     } else dialog.current?.close();
   }, [open]);
 
-  const save = async () => {
+  const save = async (copyRetained = false) => {
+    const deliver = !copyRetained && send;
     request.current += 1;
     setError(false);
-    setFile({ state: send ? 'sending' : 'saving' });
+    setFile({ state: deliver ? 'sending' : 'saving' });
     const api = await connectHoustonApi();
-    const result = await api?.saveSupportFile(includeLibrary, send);
+    const result = await api?.saveSupportFile(
+      copyRetained ? file.retainedLibrary === true : includeLibrary, deliver,
+      copyRetained ? file.retainedId : undefined,
+    );
     request.current += 1;
     setFile(result?.supportExport ?? { state: 'failed' });
     setError(!result?.ok);
@@ -100,26 +104,35 @@ export function AudioSupport({ open, setOpen }: { open: boolean; setOpen: (value
         <button type="button" disabled={saving} aria-pressed={remote} onClick={() => setSend(true)}>Send to Support</button>
       </div>}
       <p>{remote
-        ? 'Send recent meter readings, audio faults and software versions to Trinity Labs. Include the report ID in your GitHub issue.'
+        ? 'Send meter readings, audio faults and software versions to Trinity Labs. Files expire after 14 days. Add the report ID to your GitHub issue.'
         : 'Save recent meter readings, audio faults and software versions to the transfer drive. This option stays local.'}</p>
       <button type="button" className="audio-library" aria-pressed={includeLibrary} disabled={saving}
         onClick={() => setLibrary(!includeLibrary)}>
         Include Houston Library <strong>{includeLibrary ? 'On' : 'Off'}</strong>
       </button>
-      <p>The optional library adds presets, songs, setlists, live effects, pedal settings, NAM models and IRs. Only share sounds you have permission to send. Keep the ZIP private.</p>
+      <p>The optional library adds presets, songs, setlists, live effects, pedal settings, NAM models and IRs. Share only sounds you have permission to send.</p>
+      {!saving && file.retainedId && <div className="audio-support-status">
+        <span>Last failed ZIP {file.retainedLibrary ? 'with library' : 'with diagnostics only'} kept on Artemis.</span>
+        <button type="button" onClick={() => save(true)}>Copy ZIP to Transfer Drive</button>
+      </div>}
       <footer>
         <div role="status">
           {error ? 'Request failed. Check the connection and try again.'
             : file.state === 'sending' ? 'Sending… Keep Houston open.'
             : file.state === 'sent' ? `Sent · Report ID ${file.name}`
-            : file.state === 'unconfirmed' ? 'Upload unconfirmed. Check Wi-Fi or save to the transfer drive.'
+            : file.state === 'oversized' ? 'ZIP too large. Choose Send to Support with the library off.'
+            : file.state === 'conflict' ? 'Report ID already exists. Send a new report to get a new ID.'
+            : file.retryAfter ? `Upload limit reached. Try again in ${file.retryAfter} seconds.`
+            : file.state === 'limited' ? 'You can try sending again now.'
+            : file.state === 'unconfirmed' ? 'Upload unconfirmed. Check Wi-Fi before trying again.'
             : saving ? 'Saving… Keep USB transfer off until this finishes.'
             : file.state === 'saved' ? `Saved to Support/${file.name}`
             : file.state === 'failed' ? 'Save failed. Check free space, turn off USB transfer and pause edits.'
+            : file.lastReportId ? `Last sent · Report ID ${file.lastReportId}`
             : send ? 'Only send this file if you agree to share its contents with Trinity Labs.'
             : 'Leave USB transfer off while saving. Enable it afterwards to copy the file.'}
         </div>
-        <button type="button" disabled={saving} onClick={save}>
+        <button type="button" disabled={saving || (remote && Boolean(file.retryAfter))} onClick={() => save()}>
           {saving ? (remote ? 'Sending…' : 'Saving…') : remote ? (includeLibrary ? 'Send With Library' : 'Send Diagnostics Only')
             : (includeLibrary ? 'Save With Library' : 'Save Diagnostics Only')}
         </button>

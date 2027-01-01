@@ -22,10 +22,10 @@
   width: max-content;
   max-width: 95vw;
 }
-.audio-support { width: 1050px; max-height: 94vh; margin: auto; padding: 30px; overflow: auto; scrollbar-width: none; }
+.audio-support { width: 1050px; max-height: 96vh; margin: auto; padding: 22px; overflow: auto; scrollbar-width: none; }
 .audio-support::backdrop { background: var(--app-surface); }
 .audio-support h2 { font-size: 38px; }
-.audio-support p, .audio-support-status { margin: 16px 0; }
+.audio-support p, .audio-support-status { margin: 12px 0; }
 .audio-support p, .audio-support footer div { color: var(--app-text-secondary); }
 .audio-support button, .audio-notice button {
   font: inherit;
@@ -45,3 +45,5 @@
 .support-destination { display: flex; gap: 16px; margin-top: 16px; }
 .support-destination button { flex: 1; }
 .audio-support footer div { overflow-wrap: anywhere; }
+.audio-support-status button { flex-shrink: 0; }
+.audio-support-status span { font-size: 22px; }

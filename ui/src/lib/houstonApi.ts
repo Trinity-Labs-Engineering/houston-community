@@ -82,7 +82,11 @@ export interface AudioNotice {
 }
 
 export interface SupportExport {
-  state: 'idle' | 'saving' | 'saved' | 'failed' | 'sending' | 'sent' | 'unconfirmed';
+  state: 'idle' | 'saving' | 'saved' | 'failed' | 'sending' | 'sent' | 'unconfirmed' | 'oversized' | 'conflict' | 'limited';
+  retainedId?: string;
+  retainedLibrary?: boolean;
+  lastReportId?: string;
+  retryAfter?: number;
   name?: string;
 }
 
@@ -579,7 +583,7 @@ export interface HoustonApi {
   deactivatePresetScene: (group?: string) => Promise<HoustonApiResponse>;
   getAudioHealth: () => Promise<HoustonApiResponse>;
   retryAudio: () => Promise<HoustonApiResponse>;
-  saveSupportFile: (includeLibrary: boolean, send: boolean) => Promise<HoustonApiResponse>;
+  saveSupportFile: (includeLibrary: boolean, send: boolean, copyId?: string) => Promise<HoustonApiResponse>;
   getAudioSessionStatus: () => Promise<HoustonApiResponse>;
   getFirmwareRouteStatus: () => Promise<HoustonApiResponse>;
   getFirmwareRouteCapabilities: () => Promise<HoustonApiResponse>;
@@ -2202,8 +2206,8 @@ function createHoustonApiClient(): HoustonApi {
       }),
     getAudioHealth: () => apiCall(() => rpc<Omit<HoustonApiResponse, 'ok'>>('runtime.audioHealth.status')),
     retryAudio: () => apiCall(() => rpc<Omit<HoustonApiResponse, 'ok'>>('runtime.audioHealth.retry')),
-    saveSupportFile: (includeLibrary, send) => apiCall(() => rpc<Omit<HoustonApiResponse, 'ok'>>(
-      'runtime.support.export', { confirmed: true, includeLibrary, send },
+    saveSupportFile: (includeLibrary, send, copyId) => apiCall(() => rpc<Omit<HoustonApiResponse, 'ok'>>(
+      'runtime.support.export', { confirmed: true, includeLibrary, send, copyId },
     )),
     getAudioSessionStatus: async () =>
       apiCall(async () => {

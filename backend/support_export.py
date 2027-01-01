@@ -5,7 +5,8 @@ import logging
 import os
 from pathlib import Path
 import stat
-from tempfile import TemporaryFile
+import re
+import time
 import threading
 from uuid import uuid4
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -109,45 +110,115 @@ class SupportExport:
         self._worker = None
         self._status = {"state": "idle"}
 
+        self._private = Path(os.getenv("ARTEMIS_STATE_DIR") or context.root.parent / "state") / "support"
+        self._retry_at = 0
+        self._retained = None
+        self._last_id = None
+        try:
+            for path in self._private.glob("*.zip"):
+                if re.fullmatch(r"[a-f0-9]{32}-(library|diagnostics)", path.stem) and not path.is_symlink():
+                    self._retained = path
+            receipt = (self._private / "last-id").read_text().strip()
+            if re.fullmatch("[0-9a-f]{32}", receipt):
+                self._last_id = receipt
+        except OSError:
+            pass
+
+    def _status_locked(self):
+        result = dict(self._status)
+        if self._retained:
+            result["retainedId"], kind = self._retained.stem.split("-")
+            result["retainedLibrary"] = kind == "library"
+        if self._last_id:
+            result["lastReportId"] = self._last_id
+        if self._retry_at > time.monotonic():
+            result["retryAfter"] = int(self._retry_at - time.monotonic()) + 1
+        return result
+
     def status(self):
         with self._lock:
-            return dict(self._status)
+            return self._status_locked()
 
-    def start(self, include_library, send=False):
+    def start(self, include_library, send=False, copy_id=None):
         with self._lock:
-            if not self._stop.is_set() and self._status["state"] not in {"saving", "sending"}:
-                self._status = {"state": "sending" if send else "saving"}
-                self._worker = threading.Thread(target=self._save, args=(include_library, send),
-                                                name="support-export", daemon=True)
-                self._worker.start()
-            return dict(self._status)
+            if self._stop.is_set() or self._status["state"] in {"saving", "sending"}:
+                return self._status_locked()
+            if send and time.monotonic() < self._retry_at:
+                self._status = {"state": "limited"}
+                return self._status_locked()
+            retained = None
+            if copy_id is not None:
+                # Never accept a pathname or send a past report over the network.
+                kind = "library" if include_library else "diagnostics"
+                if send or not self._retained or self._retained.stem != f"{copy_id}-{kind}":
+                    raise ValueError("Support file unavailable")
+                retained = self._retained
+            self._status = {"state": "sending" if send else "saving"}
+            self._worker = threading.Thread(target=self._save, args=(include_library, send, retained),
+                                            name="support-export", daemon=True)
+            self._worker.start()
+            return self._status_locked()
 
-    def _save(self, include_library, send):
-        # Linux nice applies to this worker only. Stay below scene planning.
+    def _save(self, include_library, send, retained):
         try:
             os.nice(10)
         except OSError:
             pass
         try:
             if send:
-                # A private scratch file also works with USB transfer active.
-                state = Path(os.getenv("ARTEMIS_STATE_DIR") or self.context.root.parent / "state")
-                state.mkdir(parents=True, exist_ok=True)
-                with TemporaryFile(dir=state) as stream:
-                    report_id = uuid4().hex
-                    self._archive(stream, report_id, include_library)
-                    support_upload.upload(stream, report_id, self._stop)
-                status = {"state": "sent", "name": report_id}
+                status = self._send(include_library)
             else:
-                status = {"state": "saved", "name": self._write(include_library)}
+                status = {"state": "saved", "name": self._write(include_library, retained)}
+                if retained:
+                    retained.unlink(missing_ok=True)
+                    with self._lock:
+                        self._retained = None
         except Exception:
-            # Never log a signed URL, bearer query or library filename.
-            logging.getLogger(__name__).warning("Support file delivery failed")
-            status = {"state": "unconfirmed" if send else "failed"}
+            # Never log a signed URL, bearer query or private library filename.
+            logging.getLogger(__name__).warning("Support file preparation failed")
+            status = {"state": "failed"}
         with self._lock:
             self._status = status
 
-    def _write(self, include_library):
+    def _send(self, include_library):
+        self._private.mkdir(mode=0o700, parents=True, exist_ok=True)
+        report_id = uuid4().hex
+        kind = "library" if include_library else "diagnostics"
+        completed = self._private / f"{report_id}-{kind}.zip"
+        part = self._private / "building.part"
+        part.unlink(missing_ok=True)
+        try:
+            with part.open("x+b") as stream:
+                self._archive(stream, report_id, include_library)
+                stream.flush()
+                os.fsync(stream.fileno())
+                try:
+                    support_upload.upload(stream, report_id, self._stop)
+                except Exception as exc:
+                    # Keep the exact failed bytes privately, even with the USB
+                    # volume exported. Only a deliberate tap can copy them out.
+                    part.replace(completed)
+                    with self._lock:
+                        previous = self._retained
+                        self._retained = completed
+                        state = "unconfirmed"
+                        if isinstance(exc, support_upload.UploadRejected):
+                            state = {412: "conflict", 413: "oversized", 429: "limited"}.get(exc.status, state)
+                            self._retry_at = time.monotonic() + exc.retry_after
+                    if previous:
+                        previous.unlink(missing_ok=True)
+                    return {"state": state}
+        finally:
+            part.unlink(missing_ok=True)
+        with self._lock:
+            self._last_id = report_id
+        try:
+            (self._private / "last-id").write_text(report_id)
+        except OSError:
+            logging.getLogger(__name__).warning("Unable to persist support receipt")
+        return {"state": "sent", "name": report_id}
+
+    def _write(self, include_library, retained=None):
         drive = Path(os.getenv("LAUNCHPAD_USER_FILES_ROOT") or os.getenv("ARTEMIS_USER_FILES_ROOT")
                      or "/data/artemis/user-files")
         if drive.is_symlink() or not drive.is_mount():
@@ -157,12 +228,21 @@ class SupportExport:
         if folder.is_symlink() or folder.stat().st_dev != drive.stat().st_dev:
             raise OSError("Invalid support directory")
         now = datetime.now(timezone.utc)
-        identifier = f"{now:%Y%m%d-%H%M%S}-{uuid4().hex[:8]}"
+        identifier = retained.stem.split("-")[0] if retained else f"{now:%Y%m%d-%H%M%S}-{uuid4().hex[:8]}"
         final = folder / f"Artemis-Support-{identifier}.zip"
+        if final.exists():
+            raise FileExistsError()
         part = final.with_suffix(".part")
         with part.open("xb") as stream:
             try:
-                self._archive(stream, identifier, include_library)
+                if retained:
+                    with os.fdopen(os.open(retained, os.O_RDONLY | os.O_NOFOLLOW), "rb") as source:
+                        while chunk := source.read(256 * 1024):
+                            if self._stop.is_set():
+                                raise InterruptedError()
+                            stream.write(chunk)
+                else:
+                    self._archive(stream, identifier, include_library)
                 stream.flush()
                 os.fsync(stream.fileno())
                 if self._stop.is_set():
