@@ -1,4 +1,6 @@
 import json
+import signal
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -8,6 +10,27 @@ from plugins.sample_pads import SamplePads
 
 
 class SamplePadsTests(unittest.TestCase):
+    def test_shutdown_requests_juce_exit_only_for_our_player_then_falls_back(self):
+        with TemporaryDirectory() as tmp:
+            pads = SamplePads(Path(tmp), Mock(), Mock())
+            pads._binary = "/usr/bin/sequencer8"
+            pads.process = proc = Mock(pid=42)
+            proc.poll.return_value = None
+            proc.wait.side_effect = subprocess.TimeoutExpired("player", .5)
+            with (patch.object(Path, "read_text", return_value="50 51 52"),
+                  patch.object(Path, "samefile", side_effect=[False, True]),
+                  patch("os.getpgid", side_effect=[99, 42, 42]),
+                  patch("os.pidfd_open", side_effect=[10, 11, 12]),
+                  patch("os.close") as close,
+                  patch("signal.pidfd_send_signal") as send,
+                  patch("plugins.sample_pads.Recorder8Bridge._terminate_process") as cleanup):
+                pads.shutdown_service()
+                send.assert_called_once_with(12, signal.SIGINT)
+                self.assertEqual(close.call_count, 3)
+                proc.wait.assert_called_once_with(timeout=.5)
+                cleanup.assert_called_once_with(proc)
+                self.assertIsNone(pads.process)
+
     def test_already_routed_pads_read_one_resident_snapshot(self):
         graph = Mock()
         peers = {

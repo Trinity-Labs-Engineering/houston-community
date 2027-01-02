@@ -2,6 +2,7 @@
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -45,6 +46,7 @@ class SamplePads:
         self.port = int(os.getenv("HOUSTON_SAMPLE_PADS_OSC_PORT", "17819"))
         self.osc = PluginBridge(sequencer_port=self.port)
         self.process = None
+        self._binary = None
         self.pid_file = runtime / "sequencer8.pid"
         self.selected = ""
         self.lanes = []
@@ -63,6 +65,7 @@ class SamplePads:
         binary = shutil.which(os.getenv("HOUSTON_SEQUENCER8_BINARY", "sequencer8"))
         if not binary:
             raise RuntimeError("Sequencer8 is missing from the device.")
+        self._binary = binary
         self.runtime.mkdir(parents=True, exist_ok=True)
         with (self.runtime / "sequencer8.log").open("ab") as log:
             self.process = subprocess.Popen(
@@ -257,9 +260,36 @@ class SamplePads:
                 raise
             return {"kit": kit, "kits": kits, "samples": samples, "pads": self.lanes}
 
+    def _request_player_exit(self):
+        # The JUCE Linux message loop treats SIGINT as a quit request. Keep
+        # Xvfb alive until the standalone player has unregistered from JACK.
+        if not self._binary or self.process.poll() is not None:
+            return
+        parent = self.process.pid
+        try:
+            children = Path(f"/proc/{parent}/task/{parent}/children").read_text().split()
+            for child in map(int, children):
+                try:
+                    fd = os.pidfd_open(child)
+                    try:
+                        if (os.getpgid(child) != parent or
+                                not Path(f"/proc/{child}/exe").samefile(self._binary)):
+                            continue
+                        signal.pidfd_send_signal(fd, signal.SIGINT)
+                    finally:
+                        os.close(fd)
+                except OSError:
+                    continue
+                self.process.wait(timeout=0.5)
+                return
+        except (AttributeError, OSError, subprocess.TimeoutExpired):
+            # Retain the bounded group cleanup for an unresponsive player.
+            pass
+
     def shutdown_service(self):
         with self.lock:
             if self.process:
+                self._request_player_exit()
                 Recorder8Bridge._terminate_process(self.process)
                 self.pid_file.unlink(missing_ok=True)
             self.process = None
