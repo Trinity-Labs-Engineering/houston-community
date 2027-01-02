@@ -1974,6 +1974,13 @@ def main(argv: list[str] | None = None) -> int:
     uart_strict = env_bool("HOUSTON_UART_STRICT", True)
 
     if args.meters_only is True:
+        if guitarix_service_managed():
+            from backend.guitarix_meters import serve_native_meters
+            serve_native_meters(
+                env_int("HOUSTON_METER_PORT_PRE", DEFAULT_METER_PORT_PRE),
+                env_int("HOUSTON_METER_PORT_POST", DEFAULT_METER_PORT_POST),
+                reporter,
+            )
         with span("audio.meters"):
             meters_ok = ensure_meters(reporter, log_dir)
             # Passive taps only: never prune/rebuild the live signal path here.

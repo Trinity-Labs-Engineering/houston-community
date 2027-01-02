@@ -11,6 +11,7 @@ import time
 
 from .audio_recovery import _env_bool
 from .boot_audio_guard import boot_audio_guard_active
+from .guitarix_meters import stereo_levels
 from .guitarix_performance import _open_diagnostic_socket
 
 _LOG = logging.getLogger(__name__)
@@ -19,6 +20,21 @@ _ENGINE = ("ok", "active", "engineReady", "engineState", "generation", "ampCallb
            "overloadAgeMs", "inputGateRequest", "inputGateAck", "outputGateRequest", "outputGateAck")
 _SESSION = ("generation", "appliedGeneration", "transition", "virtualLoop1Enabled", "virtualLoop2Enabled",
             "outputReady", "analogueStandby", "pendingSceneRecovery", "gateReleaseRetries", "codecRestorePending")
+
+
+def _pcm_triggers():
+    """ALSA updates the stream start time even on a sub-second restart."""
+    triggers = {}
+    for side, device in (("capture", "pcm0c"), ("playback", "pcm0p")):
+        path = Path("/proc/asound/CS4282P") / device / "sub0/status"
+        try:
+            for line in path.read_text().splitlines():
+                if line.startswith("trigger_time:"):
+                    triggers[side] = line.split(":", 1)[1].strip()
+                    break
+        except OSError:
+            pass
+    return triggers
 
 
 def _meter(port):
@@ -40,7 +56,7 @@ def _meter(port):
 
 def _engine(sock):
     raw = sock.request("jack_status", []).result
-    return {k: raw[k] for k in _ENGINE if k in raw}
+    return {k: raw[k] for k in (*_ENGINE, "meterPre", "meterPost") if k in raw}
 
 
 def _gate_open(status, side):
@@ -118,7 +134,7 @@ class AudioHealth:
             self._serial += 1
             event = dict(id=self._serial, time=time.time(), lane=lane, kind=kind, count=count, retry=retry)
             self._events.append(event)
-            if kind != "quiet":
+            if kind not in ("quiet", "pcm-restart"):
                 self._notices[lane] = event
             if not persist:
                 return
@@ -146,9 +162,8 @@ class AudioHealth:
         view = session.status()
         frame = {key: view.get(key) for key in _SESSION}
         failure = view.get("lastSceneFailure") or {}
-        frame.update(time=time.time(), failurePhase=failure.get("phase"),
-                     route=self.context.firmware_routes.diagnostic_route(),
-                     pre=_meter(7712), post=_meter(7713))
+        frame.update(time=time.time(), pcmTriggers=_pcm_triggers(), failurePhase=failure.get("phase"),
+                     route=self.context.firmware_routes.diagnostic_route())
         for lane, port in session._ports().items():
             try:
                 if lane not in self._sockets:
@@ -157,10 +172,24 @@ class AudioHealth:
             except Exception:
                 self._close(lane)
                 frame[lane] = {}
+        lanes = (frame.get("primary", {}), frame.get("secondary", {}))
+        for key, tap, port in (("pre", "meterPre", 7712), ("post", "meterPost", 7713)):
+            if any(tap in lane for lane in lanes):
+                frame[key] = stereo_levels(lanes, tap)
+                for lane in lanes:
+                    lane.pop(tap, None)
+            else:
+                frame[key] = _meter(port)
         with self._lock:
             previous = self._history[-1] if self._history else {}
             self._history.append(frame)
             manual, self._manual = self._manual, None
+        # A stream restart is evidence only. It cannot identify the failing
+        # client or authorize changing the route, gain or watchdog state.
+        old_triggers = previous.get("pcmTriggers", {})
+        if any(side in old_triggers and old_triggers[side] != value
+               for side, value in frame["pcmTriggers"].items()):
+            self._event("codec", "pcm-restart")
         if frame["codecRestorePending"] and not previous.get("codecRestorePending"):
             self._event("outputs", "codec", persist=True)
         elif not frame["codecRestorePending"]:

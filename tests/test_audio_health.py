@@ -121,6 +121,42 @@ class HealthTests(TestCase):
         self.health.sample()
         self.assertEqual(self.socket.attempts, [])
 
+    def test_pcm_restart_is_reportable_without_opening_a_gate_or_showing_a_notice(self):
+        self.socket.status.update(watchdogBypass=False, engineState="running")
+        before = {"capture": "8.10", "playback": "8.11"}
+        after = {"capture": "17.01", "playback": "17.02"}
+        with mock.patch("backend.audio_health._pcm_triggers", side_effect=[{}, before, after, after]):
+            for _ in range(4):
+                self.health.sample()
+        snapshot = self.health.snapshot()
+        self.assertEqual(snapshot["samples"][-1]["pcmTriggers"], after)
+        self.assertEqual([e["kind"] for e in snapshot["events"]], ["pcm-restart"])
+        self.assertFalse(self.socket.attempts)
+        self.assertFalse(self.health.status())
+
+    def test_native_lane_levels_preserve_quiet_incident_without_http_or_repair(self):
+        self.session._output_ready = True
+        self.session._ports = lambda: {"primary": 7000, "secondary": 7001}
+        other = Socket()
+        self.health._sockets = {"primary": self.socket, "secondary": other}
+        for sock, level in ((self.socket, 0.0), (other, 0.2)):
+            sock.status.update(watchdogBypass=False, engineState="running",
+                               meterPre=dict(peak=.05, rms=.03, clipped=False),
+                               meterPost=dict(peak=level, rms=level / 2, clipped=bool(level)))
+        with mock.patch("backend.audio_health._meter") as http:
+            for _ in range(3):
+                self.health.sample()
+        http.assert_not_called()
+        sample = self.health.snapshot()["samples"][-1]
+        self.assertEqual(sample["pre"]["peak_l"], .05)
+        self.assertEqual(sample["post"]["peak_l"], 0)
+        self.assertEqual(sample["post"]["rms_r"], .1)
+        self.assertTrue(sample["post"]["clipped_r"])
+        self.assertNotIn("meterPost", sample["primary"])
+        self.assertEqual(self.health.incidents()[-1]["event"]["kind"], "quiet")
+        self.assertFalse(self.health.status())
+        self.assertFalse(self.socket.attempts or other.attempts)
+
     def test_input_with_silent_output_only_collects_evidence(self):
         self.session._output_ready = True
         self.socket.status.update(watchdogBypass=False, engineState="running")
